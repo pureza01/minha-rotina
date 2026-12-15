@@ -48,7 +48,7 @@
     nav button:hover { background:var(--cor-clara); }
     nav button.ativo { background:var(--destaque); color:var(--sobre-destaque); font-weight:600; }
     nav .espaco { flex:1; min-height:12px; }
-    main { flex:1; padding:26px; max-width:1250px; min-width:0; }
+    main { flex:1; padding:26px; max-width:1900px; min-width:0; }
     .topo { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:18px; gap:12px; flex-wrap:wrap; }
     h1 { margin:0; font-size:1.7rem; }
     .subtitulo { color:var(--suave); margin-top:2px; }
@@ -144,8 +144,18 @@
     form { display:flex; flex-direction:column; gap:8px; }
     .linha { display:flex; gap:8px; flex-wrap:wrap; }
     .linha > * { flex:1; min-width:100px; }
-    input, select, textarea { padding:10px 14px; border:1px solid var(--borda); border-radius:14px; font:inherit; background:var(--fundo); color:var(--texto); }
+    input, select, textarea { min-height:50px; padding:13px 16px; border:1.5px solid color-mix(in srgb, var(--texto) 22%, transparent); border-radius:16px; font:inherit; font-size:1rem; background:var(--fundo); color:var(--texto); transition:border-color .2s, box-shadow .2s; }
+    textarea { min-height:96px; line-height:1.5; }
+    input::placeholder, textarea::placeholder { color:color-mix(in srgb, var(--texto) 58%, transparent); opacity:1; }
+    :where(input, select, textarea):focus-visible { outline:none; border-color:var(--cor); box-shadow:0 0 0 4px color-mix(in srgb, var(--cor) 25%, transparent); }
     body.escuro input, body.escuro select, body.escuro textarea { background:rgba(0,0,0,.25); }
+    /* Campos de escrever maiores e mais visíveis */
+    input[type=checkbox], input[type=radio] { min-height:0; }
+    .adicionar { gap:8px; flex-wrap:wrap; }
+    .adicionar > input:first-child:not(:only-of-type), .adicionar > select:first-child { flex:1 1 100%; }
+    .adicionar > input, .adicionar > select { flex:1 1 110px; }
+    .linha > * { min-width:140px; }
+    .adicionar .botao[type=submit] { width:50px; height:50px; min-width:50px; padding:0; border-radius:50%; font-size:1.4rem; display:grid; place-items:center; }
     .dias { display:flex; gap:4px; flex-wrap:wrap; }
     .dias label { font-size:.78rem; border:1px solid var(--borda); border-radius:8px; padding:4px 7px; cursor:pointer; user-select:none; }
     .dias input { display:none; }
@@ -211,8 +221,8 @@
     body { background-color:var(--fundo); }
     body.escuro { background-image:var(--fundoimg); background-attachment:fixed; }
     /* Tela Hoje em "mosaico": os cartões se encaixam em colunas */
-    .mosaico { columns:3 300px; column-gap:16px; }
-    .mosaico > .cartao { break-inside:avoid; margin:0 0 16px; display:inline-block; width:100%; }
+    .mosaico { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(310px,100%), 1fr)); grid-auto-rows:1px; column-gap:16px; align-items:start; }
+    .mosaico > .cartao { margin:0; width:100%; box-sizing:border-box; }
     .mosaico > .cartao[hidden] { display:none; }
     .flex { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
     .entre { display:flex; justify-content:space-between; align-items:center; gap:10px; }
@@ -412,6 +422,311 @@
       .mes .evento { display:none; }
       .mes .celula.tem::after { content:"•"; color:var(--cor); display:block; text-align:center; }
     }
+
+    /* ===== v7: TELA HOJE (estilo do vídeo) ===== */
+    .v-topo { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr); gap:16px; margin-bottom:16px; align-items:stretch; }
+    .v-dia { display:flex; flex-direction:column; }
+    .v-ola { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+    .v-ola h1 { font-size:2.1rem; }
+    .v-ola > div:first-child { flex:1; min-width:0; } .v-ola .v-pct { flex-shrink:0; }
+    .v-ola .nome-dia { border:0 !important; background:none !important; color:var(--suave); padding:0 !important; min-height:0 !important; font-size:.9rem; width:340px; max-width:100%; box-shadow:none !important; margin-top:4px; }
+    .v-pct { font-size:2.6rem; font-weight:700; line-height:1; background:linear-gradient(120deg,var(--texto),var(--cor)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .v-sem { display:flex; gap:4px; margin:16px 0 12px; padding:5px; border-radius:22px; background:var(--cor-clara); }
+    .v-sem .d { flex:1; text-align:center; padding:8px 0 6px; border-radius:17px; font-size:.72rem; color:var(--suave); }
+    .v-sem .d b { display:block; font-size:1.02rem; color:var(--texto); }
+    .v-sem .d .pt { display:block; width:5px; height:5px; border-radius:50%; margin:4px auto 0; background:transparent; }
+    .v-sem .d .pt.sim { background:var(--cor); box-shadow:0 0 6px var(--cor); }
+    .v-sem .d.hoje { background:linear-gradient(160deg,#fff,#ece6ff); color:#4a3a6a; box-shadow:0 6px 22px rgba(200,170,255,.45); }
+    .v-sem .d.hoje b { color:#21183a; }
+    .v-agora:empty { display:none; }
+    .v-agora { margin-bottom:6px; }
+    .v-agora .ag { display:flex; align-items:center; gap:14px; padding:14px; border-radius:20px; background:linear-gradient(100deg,color-mix(in srgb,var(--cor) 26%,transparent),rgba(255,255,255,.03)); box-shadow:inset 0 0 0 1px var(--aro); }
+    .v-agora .ag .icone { width:52px; height:52px; font-size:1.5rem; }
+    .v-agora .ag small { display:block; font-size:.7rem; letter-spacing:.08em; color:var(--suave); font-weight:700; }
+    .v-agora .deslizar { height:58px; margin-top:10px; background:linear-gradient(100deg,#f8a5c2,#fbd3e0); box-shadow:0 8px 24px #f8a5c240; }
+    .v-agora .deslizar span { color:#5a2840; font-weight:700; font-size:.95rem; }
+    .v-agora .deslizar input[type=range]::-webkit-slider-thumb { width:48px; height:48px; background:#fff; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+    .v-agora .deslizar input[type=range]::-moz-range-thumb { width:48px; height:48px; background:#fff; }
+    .v-linha { position:relative; padding-left:22px; flex:1; }
+    .v-linha:before { content:""; position:absolute; left:7px; top:30px; bottom:12px; width:2px; background:linear-gradient(var(--cor),transparent); opacity:.7; }
+    .v-linha .periodo { margin:12px 0 4px; }
+    .v-linha ul li { position:relative; padding:10px 12px; border-radius:15px; margin-bottom:6px; background:rgba(255,255,255,.04); border-bottom:0 !important; flex-wrap:wrap; }
+    body:not(.escuro) .v-linha ul li { background:rgba(255,255,255,.55); }
+    .v-linha ul li:before { content:""; position:absolute; left:-20px; top:22px; width:10px; height:10px; border-radius:50%; background:var(--fundo); border:2px solid var(--cor); }
+    .v-linha ul li.feito:before { background:var(--cor); box-shadow:0 0 8px var(--cor); }
+    .v-linha ul li.agora { background:linear-gradient(100deg,color-mix(in srgb,var(--cor) 24%,transparent),rgba(255,255,255,.04)); box-shadow:inset 0 0 0 1px var(--aro); }
+    .v-linha .passos { flex-basis:100%; }
+    .v-tag { font-size:.66rem; padding:3px 8px; border-radius:99px; background:var(--destaque); color:var(--sobre-destaque); font-weight:800; letter-spacing:.04em; }
+    .v-rev { display:flex; justify-content:space-between; align-items:center; margin-top:8px; }
+    .v-lado { display:flex; flex-direction:column; gap:16px; }
+    .v-lado textarea { width:100%; min-height:96px; resize:none; }
+    .v-anotar { width:100%; padding:14px; margin:10px 0 8px; font-size:1rem; box-shadow:0 8px 26px color-mix(in srgb,var(--cor) 40%,transparent); }
+    .v-abas { display:flex; gap:4px; background:var(--cor-clara); border-radius:14px; padding:4px; margin-bottom:8px; }
+    .v-abas button { flex:1; border:0; border-radius:11px; padding:9px; background:none; color:var(--suave); font-weight:700; }
+    .v-abas button.on { background:var(--destaque); color:var(--sobre-destaque); }
+    .v-aneis { display:flex; align-items:center; gap:16px; }
+    .v-aneis .legenda { flex:1; min-width:0; }
+    .v-bts { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+    .v-bts button { border:0; border-radius:24px; padding:18px 22px; text-align:left; color:#2a1530; font-weight:700; font-size:1.08rem; display:flex; align-items:center; gap:14px; transition:transform .2s, box-shadow .2s; }
+    .v-bts button:hover { transform:translateY(-2px); }
+    .v-bts button small { display:block; font-weight:500; font-size:.8rem; opacity:.75; }
+    .v-bts .rosa { background:linear-gradient(100deg,#f8a5c2,#f6c1d4 60%,#fbd3e0); box-shadow:0 10px 30px #f8a5c255; }
+    .v-bts .rosa.ligado { background:linear-gradient(100deg,#f472b6,#f9a8d4); }
+    .v-bts .lila { background:linear-gradient(100deg,#b9a2ff,#d6c8ff 60%,#e7defe); box-shadow:0 10px 30px #b9a2ff55; }
+    .v-bts i { font-style:normal; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.55); display:grid; place-items:center; font-size:1.3rem; flex-shrink:0; }
+    .v-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr)); gap:16px; margin-bottom:16px; align-items:stretch; }
+    .v-cards > .cartao { display:flex; flex-direction:column; }
+    .v-pix { display:inline-block; vertical-align:bottom; }
+    .v-btn3 { display:flex; gap:6px; flex-wrap:wrap; }
+    .v-btn3 button { border:0; border-radius:99px; padding:8px 12px; background:var(--cor-clara); color:var(--texto); font-size:.82rem; box-shadow:inset 0 0 0 1px var(--aro); }
+    .v-seg { display:flex; gap:4px; margin:10px 0; }
+    .v-seg i { flex:1; height:7px; border-radius:4px; background:var(--cor-clara); }
+    .v-seg i.sim { background:#8fc4ff; box-shadow:0 0 8px #8fc4ff; }
+    .v-sono-h { display:flex; justify-content:center; align-items:flex-end; gap:4px; margin-top:-40px; position:relative; }
+    .v-horas { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+    .v-horas label { display:flex; flex-direction:column; gap:3px; font-size:.72rem; color:var(--suave); }
+    .v-horas input { min-height:42px !important; padding:8px 10px !important; font-size:.9rem !important; width:104px; }
+    .v-horas input[type=number] { width:70px; }
+    .v-mente { display:grid; grid-template-columns:auto 1fr 1fr; gap:36px; align-items:start; margin-top:6px; }
+    .v-mente small { display:block; color:var(--suave); font-size:.75rem; }
+    .v-big { font-size:2.3rem; font-weight:700; line-height:1; margin-top:8px; }
+    .v-big sup { font-size:.85rem; color:var(--suave); }
+    .v-heat { display:grid; grid-template-columns:repeat(14,14px); gap:3px; margin:10px 0 4px; }
+    .v-heat i { aspect-ratio:1; border-radius:3px; background:rgba(249,168,212,.08); }
+    .v-luz { height:12px; border-radius:9px; background:var(--cor-clara); margin:34px 0 26px; position:relative; }
+    .v-luz i { position:absolute; left:0; top:0; bottom:0; border-radius:9px; background:linear-gradient(90deg,transparent,#fff); box-shadow:0 0 16px #fff,0 0 30px #c4b5fd; transition:width .6s; }
+    .v-dots { display:flex; gap:6px; margin-top:10px; }
+    .v-dots button { width:24px; height:24px; border-radius:50%; border:2px solid var(--cor); background:none; padding:0; }
+    .v-dots button.sim { background:var(--cor); box-shadow:0 0 8px var(--cor); }
+    .v-titulo { text-transform:none; letter-spacing:0; font-size:1.3rem; color:var(--texto); font-weight:600; }
+    .v-frase { display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+    .v-frase > span { font-size:1.6rem; }
+    .v-frase .frase { margin:0; }
+    .v-mais { text-align:center; margin:6px 0 10px; }
+    .v-medalha { display:flex; align-items:center; justify-content:space-between; gap:10px; flex:1; }
+    @media (max-width:900px) { .v-topo { grid-template-columns:1fr; } .v-mente { grid-template-columns:1fr; gap:18px; } }
+    @media (max-width:760px) { .v-bts { grid-template-columns:1fr; } .v-ola h1 { font-size:1.7rem; } .v-pct { font-size:2rem; } .v-sem { gap:2px; } }
+
+    /* ===== v7: páginas com painel lateral (Hábitos, Metas, Finanças, Listas) ===== */
+    .pg-topo { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+    .pg-topo h1 { font-size:1.9rem; }
+    .pg-dupla { display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:20px; align-items:start; }
+    .painel { position:sticky; top:16px; display:flex; flex-direction:column; gap:16px; max-height:calc(100vh - 32px); overflow:auto; padding:20px; }
+    .painel .entre b { font-size:1.15rem; }
+    .painel .x { width:38px; height:38px; border-radius:12px; border:0; background:var(--cor-clara); color:var(--texto); font-size:1rem; }
+    .rot { font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--suave); font-weight:700; margin-bottom:8px; }
+    .chips { display:flex; gap:6px; flex-wrap:wrap; }
+    .chips button { border:0; border-radius:99px; padding:9px 14px; background:var(--cor-clara); color:var(--texto); font-weight:600; font-size:.88rem; box-shadow:inset 0 0 0 1px var(--aro); }
+    .chips button.on { background:var(--destaque); color:var(--sobre-destaque); box-shadow:none; }
+    .chips.cor button.on { background:var(--c); color:#1c1628; }
+    .seg { display:grid; grid-template-columns:repeat(3,1fr); background:var(--cor-clara); border-radius:14px; padding:4px; gap:4px; }
+    .seg button { border:0; border-radius:11px; padding:11px 4px; background:none; color:var(--suave); font-weight:700; font-size:.9rem; }
+    .seg button.on { background:var(--destaque); color:var(--sobre-destaque); }
+    .diasc { display:flex; gap:6px; justify-content:space-between; }
+    .diasc button { width:42px; height:42px; border-radius:50%; border:0; background:var(--cor-clara); color:var(--suave); font-weight:700; }
+    .diasc button.on { background:var(--destaque); color:var(--sobre-destaque); }
+    .atalhos { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+    .atalhos button { border:0; border-radius:99px; padding:6px 11px; font-size:.78rem; background:none; box-shadow:inset 0 0 0 1px var(--borda); color:var(--suave); }
+    .emojis { display:grid; grid-template-columns:repeat(8,1fr); gap:6px; margin-top:10px; }
+    .emojis button { aspect-ratio:1; border:0; border-radius:12px; background:var(--cor-clara); font-size:1.2rem; padding:0; }
+    .emojis button.on { background:var(--destaque); box-shadow:0 0 0 2px var(--destaque); }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px; }
+    .stats .cartao { padding:16px 18px; }
+    .stats b { display:block; font-size:1.7rem; line-height:1.1; }
+    .stats span { color:var(--suave); font-size:.8rem; }
+    .filtros { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+    .filtros button { border:0; border-radius:99px; padding:9px 15px; background:var(--cor-clara); color:var(--suave); font-weight:700; font-size:.88rem; }
+    .filtros button.on { background:var(--destaque); color:var(--sobre-destaque); }
+    .linhas-edit { display:flex; flex-direction:column; gap:6px; }
+    .linhas-edit .li { display:flex; align-items:center; gap:8px; padding:6px 6px 6px 12px; border-radius:14px; background:var(--cor-clara); }
+    .linhas-edit .li span.n { color:var(--suave); font-weight:700; font-size:.85rem; }
+    .linhas-edit .li input { flex:1; min-height:40px !important; padding:8px 10px !important; border:0 !important; background:none !important; box-shadow:none !important; }
+    .linhas-edit .li button { border:0; background:none; color:var(--suave); font-size:.9rem; padding:6px; }
+    .switch { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:16px; background:var(--cor-clara); cursor:pointer; }
+    .switch small { display:block; color:var(--suave); font-size:.75rem; }
+    .switch i { width:50px; height:30px; border-radius:99px; background:var(--borda); position:relative; flex-shrink:0; transition:background .2s; }
+    .switch i:after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:left .2s; }
+    .switch.on i { background:#8fe0b0; } .switch.on i:after { left:23px; }
+    .painel .botao.grande { padding:15px; font-size:1rem; }
+    .cards-h { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:14px; }
+    .hab { display:flex; flex-direction:column; gap:12px; }
+    .hab .topo-h { display:flex; align-items:center; gap:12px; }
+    .hab .em { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; font-size:1.35rem; background:color-mix(in srgb,var(--c) 28%,transparent); flex-shrink:0; }
+    .hab .nm { flex:1; min-width:0; } .hab .nm b { display:block; } .hab .nm small { color:var(--suave); font-size:.78rem; }
+    .hab .mais3 { width:36px; height:36px; border-radius:12px; border:0; background:var(--cor-clara); color:var(--texto); }
+    .q7 { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center; font-size:.66rem; color:var(--suave); }
+    .q7 button { display:block; width:100%; aspect-ratio:1; max-width:34px; margin:0 auto 3px; border-radius:9px; border:0; background:var(--cor-clara); padding:0; }
+    .q7 button.prog { box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 60%,transparent); }
+    .q7 button.sim { background:var(--c); box-shadow:0 0 10px color-mix(in srgb,var(--c) 60%,transparent); }
+    .q7 button.off { opacity:.35; }
+    .hab .pe { display:flex; justify-content:space-between; align-items:center; font-size:.82rem; }
+    .tagc { font-size:.72rem; padding:3px 10px; border-radius:99px; background:color-mix(in srgb,var(--c) 22%,transparent); color:var(--texto); }
+    .veu2 { position:fixed; inset:0; background:rgba(5,8,20,.55); backdrop-filter:blur(3px); z-index:79; opacity:0; pointer-events:none; transition:opacity .25s; }
+    @media (max-width:900px) { .veu2.aberto { opacity:1; pointer-events:auto; } }
+    body:has(.inst.aberto) .veu2.aberto { opacity:1; pointer-events:auto; }
+    .so-movel { display:none !important; }
+    @media (max-width:1100px) { .pg-dupla { grid-template-columns:minmax(0,1fr) 360px; } }
+    @media (max-width:900px) {
+      .pg-dupla { grid-template-columns:1fr; }
+      .painel { position:fixed; left:0; right:0; bottom:0; top:auto; max-height:88vh; border-radius:28px 28px 0 0 !important; transform:translateY(105%); transition:transform .3s cubic-bezier(.2,.8,.2,1); z-index:80; padding-bottom:28px; background:var(--fundo) !important; }
+      body.escuro .painel { background:linear-gradient(170deg,color-mix(in srgb,var(--fundo) 92%,#fff),var(--fundo)) !important; }
+      .painel.aberto { transform:none; }
+      .animar .painel { animation:none !important; }
+      .so-movel { display:inline-flex !important; }
+      .emojis { grid-template-columns:repeat(8,1fr); }
+    }
+
+    .meta-c { display:flex; flex-direction:column; gap:12px; margin-bottom:14px; }
+    .meta-c .topo-m { display:flex; gap:14px; align-items:center; }
+    .meta-c .anel-m { position:relative; width:66px; height:66px; flex-shrink:0; }
+    .meta-c .anel-m b { position:absolute; inset:0; display:grid; place-items:center; font-size:.95rem; }
+    .meta-c .nm { flex:1; min-width:0; } .meta-c .nm b { font-size:1.08rem; }
+    .meta-c .tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; align-items:center; }
+    .meta-c .tagx { font-size:.72rem; padding:3px 9px; border-radius:99px; background:var(--cor-clara); color:var(--suave); }
+    .prox-p { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:16px; background:var(--cor-clara); box-shadow:inset 0 0 0 1px var(--aro); }
+    .prox-p small { display:block; color:var(--suave); font-size:.72rem; }
+    .marcos-h { display:flex; align-items:flex-start; position:relative; padding:8px 6px 0; overflow-x:auto; }
+    .marcos-h .mk { flex:1; min-width:78px; text-align:center; position:relative; font-size:.74rem; }
+    .marcos-h .mk:before { content:""; position:absolute; top:8.5px; left:-50%; right:50%; height:3px; background:var(--borda); }
+    .marcos-h .mk:first-child:before { display:none; }
+    .marcos-h .mk.feito:before, .marcos-h .mk.agora:before { background:var(--c); }
+    .marcos-h .mk b { display:block; padding:0 4px; }
+    .marcos-h .mk button { display:block; margin:0 auto 6px; position:relative; z-index:1; width:20px; height:20px; border-radius:50%; border:2px solid var(--borda); background:var(--fundo); padding:0; margin-bottom:6px; }
+    .marcos-h .mk.feito button { background:var(--c); border-color:var(--c); }
+    .marcos-h .mk.agora button { border-color:var(--c); box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent); }
+    .marcos-h .mk small { display:block; color:var(--suave); }
+    .meta-c details summary { cursor:pointer; color:var(--suave); font-size:.85rem; }
+    .marco-li { display:grid; grid-template-columns:minmax(0,1fr) 128px 46px; gap:6px; align-items:center; }
+    .marco-li input { min-height:42px !important; padding:8px 10px !important; font-size:.9rem !important; }
+    .marco-li button { border:0; background:none; color:var(--suave); }
+    .extras-metas { margin-top:16px; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:16px; align-items:start; }
+
+    .fn-hero { display:grid; grid-template-columns:1fr auto; gap:20px; align-items:center; margin-bottom:16px; padding:22px; }
+    .fn-io { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+    .fn-io div { padding:10px 14px; border-radius:14px; background:var(--cor-clara); min-width:120px; }
+    .fn-io small { display:block; color:var(--suave); font-size:.75rem; }
+    .fn-io b.up { color:#8fe0b0; } .fn-io b.down { color:#f5a3a3; }
+    .fn-acoes { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+    .fn-acoes button { border:0; border-radius:18px; padding:14px; display:flex; align-items:center; gap:10px; font-weight:700; color:var(--texto); background:linear-gradient(160deg,var(--vidro),transparent 50%),var(--cartao); box-shadow:inset 0 0 0 1px var(--aro); font-size:1rem; }
+    .fn-acoes i { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-style:normal; font-size:1.1rem; }
+    .fn-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch; }
+    .fn-grid .colunas > .cartao:last-child { flex:1; display:flex; flex-direction:column; }
+    .fn-grid .fn-meses { flex:1; min-height:130px; }
+    .fn-cat { display:grid; grid-template-columns:34px 1fr auto; gap:4px 10px; align-items:center; margin-bottom:12px; width:100%; border:0; background:none; color:var(--texto); text-align:left; padding:0; font:inherit; }
+    .fn-cat .em { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; grid-row:span 2; background:color-mix(in srgb,var(--c) 22%,transparent); }
+    .fn-cat .bar { grid-column:2/4; height:7px; border-radius:9px; background:var(--cor-clara); overflow:hidden; }
+    .fn-cat .bar i { display:block; height:100%; border-radius:9px; background:var(--c); }
+    .fn-cat small { color:var(--suave); font-size:.75rem; }
+    .fn-conta { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--borda); }
+    .fn-conta:last-child { border:0; }
+    .fn-conta .nome { flex:1; min-width:0; }
+    .fn-conta.feito .nome b { color:var(--suave); }
+    .fn-dia { width:46px; height:46px; border-radius:13px; background:var(--cor-clara); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:.62rem; color:var(--suave); line-height:1.1; flex-shrink:0; }
+    .fn-dia b { font-size:1rem; color:var(--texto); }
+    .fn-badge { font-size:.7rem; padding:3px 9px; border-radius:99px; white-space:nowrap; }
+    .fn-dia-t { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--suave); margin:12px 0 4px; font-weight:700; }
+    .fn-dia-t:first-child { margin-top:0; }
+    .fn-g { display:flex; align-items:center; gap:12px; padding:8px 0; }
+    .fn-g .nome { flex:1; min-width:0; }
+    .fn-g .em { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:color-mix(in srgb,var(--c) 22%,transparent); flex-shrink:0; }
+    .fn-g .apagar, .fn-conta .apagar { opacity:.4; }
+    .fn-meses { display:flex; align-items:flex-end; gap:10px; height:130px; }
+    .fn-meses div { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.72rem; color:var(--suave); height:100%; justify-content:flex-end; }
+    .fn-meses span { display:flex; gap:3px; align-items:flex-end; width:100%; justify-content:center; flex:1; }
+    .fn-meses i { width:12px; border-radius:5px; min-height:3px; }
+    .fn-tipo { display:grid; grid-template-columns:repeat(3,1fr); background:var(--cor-clara); border-radius:14px; padding:4px; gap:4px; }
+    .fn-tipo button { border:0; border-radius:11px; padding:11px 4px; background:none; color:var(--suave); font-weight:700; }
+    .fn-tipo button.on.gasto { background:#f5a3a3; color:#2c1520; }
+    .fn-tipo button.on.entrada { background:#8fe0b0; color:#0f2a1c; }
+    .fn-tipo button.on.conta { background:#9cc3ec; color:#0f1d2e; }
+    .fn-valor { display:flex; justify-content:center; align-items:baseline; gap:8px; padding:6px 0; }
+    .fn-valor span { font-size:1.3rem; color:var(--suave); }
+    .fn-valor input { font-size:2.6rem !important; font-weight:700; text-align:left; width:180px; border:0 !important; background:none !important; box-shadow:none !important; padding:0 !important; min-height:0 !important; color:var(--texto); }
+    .fn-cats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .fn-cats button { border:0; border-radius:16px; padding:10px 4px; display:flex; flex-direction:column; align-items:center; gap:5px; font-size:.74rem; color:var(--texto); background:var(--cor-clara); }
+    .fn-cats button span { font-size:1.3rem; }
+    .fn-cats button.on { background:color-mix(in srgb,var(--c) 35%,transparent); box-shadow:inset 0 0 0 2px var(--c); }
+    .fn-rep { display:flex; flex-direction:column; gap:8px; }
+    .fn-rep button { border:0; border-radius:14px; padding:10px 12px; display:flex; align-items:center; gap:10px; background:var(--cor-clara); color:var(--texto); font-size:.9rem; text-align:left; }
+    .fn-rep button b { margin-left:auto; color:#f5a3a3; }
+    .fn-rep .em { width:32px; height:32px; border-radius:10px; display:grid; place-items:center; background:color-mix(in srgb,var(--c) 25%,transparent); }
+    @media (min-width:901px) { #financas .pg-dupla, #listas .pg-dupla { align-items:stretch; } #financas .painel, #listas .painel { position:relative; top:0; max-height:none; } }
+    @media (max-width:760px) { .fn-hero { grid-template-columns:1fr; } .fn-hero #finRosca { justify-self:center; } .fn-grid { grid-template-columns:1fr; } .fn-acoes button { flex-direction:column; font-size:.88rem; padding:12px 6px; } }
+
+    .ls-wrap { display:grid; grid-template-columns:250px minmax(0,1fr); gap:16px; align-items:stretch; }
+    .ls-cards { display:flex; flex-direction:column; gap:10px; }
+    .ls-card { border:0; text-align:left; border-radius:20px; padding:14px; display:grid; grid-template-columns:44px 1fr; gap:3px 12px; align-items:center; color:var(--texto); background:linear-gradient(160deg,var(--vidro),transparent 50%),var(--cartao); box-shadow:inset 0 0 0 1px var(--aro); }
+    .ls-card.on { box-shadow:inset 0 0 0 2px var(--c); background:color-mix(in srgb,var(--c) 16%,var(--cartao)); }
+    .ls-card .em { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; font-size:1.3rem; grid-row:span 2; background:color-mix(in srgb,var(--c) 28%,transparent); }
+    .ls-card small { color:var(--suave); font-size:.76rem; }
+    .ls-card .bar { grid-column:1/3; height:6px; border-radius:9px; background:var(--cor-clara); overflow:hidden; margin-top:6px; }
+    .ls-card .bar i { display:block; height:100%; background:var(--c); border-radius:9px; }
+    .ls-nova { border:1.5px dashed var(--borda); background:none; color:var(--suave); border-radius:20px; padding:14px; font-weight:700; }
+    .ls-aberta { display:flex; flex-direction:column; }
+    .ls-topo { display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+    .ls-topo .em { width:54px; height:54px; border-radius:17px; display:grid; place-items:center; font-size:1.6rem; background:color-mix(in srgb,var(--c) 28%,transparent); flex-shrink:0; }
+    .ls-topo h2 { margin:0; font-size:1.45rem; }
+    .ls-topo .acoes { margin-left:auto; } .ls-topo .acoes button { border:0; border-radius:99px; padding:10px 14px; background:var(--cor-clara); color:var(--texto); font-weight:600; font-size:.85rem; }
+    .ls-prog { height:10px; border-radius:9px; background:var(--cor-clara); overflow:hidden; margin-bottom:14px; }
+    .ls-prog i { display:block; height:100%; background:var(--c); border-radius:9px; transition:width .4s; }
+    .ls-add { display:flex; gap:8px; flex-direction:row !important; }
+    .ls-add input { flex:1; min-width:0; min-height:56px !important; font-size:1.05rem !important; border-radius:18px !important; }
+    .ls-add button { width:56px; height:56px; border-radius:50%; border:0; background:var(--destaque); color:var(--sobre-destaque); font-size:1.5rem; font-weight:700; flex-shrink:0; }
+    .ls-sug { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 4px; align-items:center; }
+    .ls-sug button { border:0; border-radius:99px; padding:8px 12px; background:var(--cor-clara); color:var(--texto); font-size:.85rem; box-shadow:inset 0 0 0 1px var(--aro); }
+    .ls-itens { margin-top:8px; }
+    .ls-sec { width:100%; border:0; background:none; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--suave); margin:14px 0 4px; font-weight:700; display:flex; justify-content:space-between; padding:6px 0; }
+    .ls-item { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--borda); }
+    .ls-item .ck { width:30px; height:30px; border-radius:50%; border:2px solid var(--c); flex-shrink:0; display:grid; place-items:center; font-size:.8rem; background:none; color:#1c1628; padding:0; }
+    .ls-item.feito .ck { background:var(--c); }
+    .ls-item.feito .tx { text-decoration:line-through; color:var(--suave); }
+    .ls-item .tx { flex:1; min-width:0; font-size:1rem; } .ls-item .tx small { display:block; color:var(--suave); font-size:.75rem; }
+    .ls-item .apagar { opacity:.4; }
+    .ls-step { display:flex; align-items:center; gap:2px; background:var(--cor-clara); border-radius:99px; padding:3px; }
+    .ls-step button { width:30px; height:30px; border:0; border-radius:50%; background:none; color:var(--texto); font-size:1rem; padding:0; }
+    .ls-step b { min-width:22px; text-align:center; font-size:.9rem; }
+    .ls-rod { display:flex; gap:10px; margin-top:auto; padding-top:16px; }
+    .ls-rod button { flex:1; border:0; border-radius:16px; padding:13px; font-weight:700; color:var(--texto); background:var(--cor-clara); }
+    .ls-rod button:disabled { opacity:.4; }
+    .ls-rod .zap { background:#25d36633; color:#8ff0b4; }
+    body:not(.escuro) .ls-rod .zap { color:#11804a; }
+    .ls-modelos { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .ls-modelos button { border:0; border-radius:16px; padding:12px; text-align:left; background:var(--cor-clara); color:var(--texto); font-size:.9rem; font-weight:600; }
+    .ls-modelos button.on { box-shadow:inset 0 0 0 2px var(--destaque); }
+    .ls-modelos small { display:block; color:var(--suave); font-size:.72rem; font-weight:400; margin-top:2px; }
+    .ls-cores { display:flex; gap:10px; }
+    .ls-cores button { width:36px; height:36px; border-radius:50%; border:0; padding:0; }
+    .ls-cores button.on { box-shadow:0 0 0 3px var(--fundo),0 0 0 5px var(--texto); }
+    @media (max-width:760px) {
+      .ls-wrap { grid-template-columns:1fr; }
+      .ls-cards { display:grid; grid-template-columns:1fr 1fr; }
+      .ls-card { grid-template-columns:38px 1fr; padding:12px; } .ls-card .em { width:38px; height:38px; }
+      #listas .ls-nova { display:none; }
+    }
+
+    /* ===== v7: instalar e lembretes ===== */
+    .flut { position:fixed; left:12px; right:12px; bottom:96px; z-index:45; display:flex; align-items:center; gap:12px; padding:10px 10px 10px 12px; border-radius:22px; background:linear-gradient(110deg,rgba(185,162,255,.96),rgba(246,193,212,.96)); color:#2a1530; box-shadow:0 14px 40px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.35); backdrop-filter:blur(14px); animation:subirFlut .5s cubic-bezier(.2,.8,.2,1); }
+    .flut[hidden] { display:none; }
+    @keyframes subirFlut { from { transform:translateY(30px); opacity:0; } }
+    .flut .ap { width:44px; height:44px; border-radius:13px; overflow:hidden; flex-shrink:0; background:#2c2340; }
+    .flut .ap img { width:100%; height:100%; display:block; }
+    .flut b { display:block; font-size:.95rem; } .flut small { font-size:.75rem; opacity:.8; }
+    .flut .bt { margin-left:auto; border:0; border-radius:99px; padding:11px 16px; background:#2a1530; color:#fff; font-weight:700; font-size:.9rem; white-space:nowrap; }
+    .flut .x { border:0; background:none; color:#2a1530; opacity:.6; font-size:1rem; padding:4px; }
+    .inst { position:fixed !important; left:50% !important; top:50% !important; bottom:auto !important; right:auto !important; width:min(440px,92vw); transform:translate(-50%,-46%) scale(.96) !important; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s !important; z-index:81; max-height:90vh; background:var(--fundo) !important; }
+    body.escuro .inst { background:linear-gradient(170deg,color-mix(in srgb,var(--fundo) 90%,#fff),var(--fundo)) !important; }
+    .inst.aberto { opacity:1; pointer-events:auto; transform:translate(-50%,-50%) !important; }
+    @media (max-width:900px) { .inst { left:0 !important; right:0 !important; top:auto !important; bottom:0 !important; width:auto; transform:translateY(105%) !important; opacity:1; border-radius:28px 28px 0 0 !important; } .inst.aberto { transform:none !important; } }
+    .in-passo { display:flex; gap:14px; align-items:flex-start; padding:12px 0; border-bottom:1px solid var(--borda); }
+    .in-passo:last-child { border:0; }
+    .in-passo .n { width:34px; height:34px; border-radius:50%; background:var(--destaque); color:var(--sobre-destaque); display:grid; place-items:center; font-weight:800; flex-shrink:0; }
+    .in-passo b { display:block; } .in-passo small { color:var(--suave); font-size:.84rem; }
+    .in-lin { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--borda); cursor:pointer; }
+    .in-lin:last-child { border:0; }
+    .in-lin .tx { flex:1; } .in-lin .tx small { display:block; color:var(--suave); font-size:.78rem; }
+    .in-lin input[type=time] { min-height:40px !important; padding:6px 10px !important; width:110px; font-size:.9rem !important; }
+    .in-lin .switch { padding:0; background:none; }
+    @media (min-width:761px) { .flut { display:none !important; } }
   </style>
 </head>
 <body>
@@ -433,6 +748,18 @@
   <button data-rapido="mais" class="mais" title="Adicionar"><i data-ico="plus"></i></button>
   <button data-rapido="rotina" title="Rotina de hoje"><i data-ico="circle-check-big"></i></button>
   <button data-rapido="semana" title="Minha semana"><i data-ico="calendar-range"></i></button>
+</div>
+<div class="flut" id="barraInstalar" hidden>
+  <div class="ap"><img src="icones/icone-192.png" alt=""></div>
+  <div><b>Instale o app</b><small>ícone na tela + lembretes</small></div>
+  <button class="bt" id="instalarBt">Instalar</button><button class="x" id="instalarX" title="Agora não">✕</button>
+</div>
+<div class="cartao painel inst" id="folhaInstalar">
+  <div class="entre"><b>Instalar o Minha Rotina</b><button class="x" id="fecharInstalar">✕</button></div>
+  <div class="info">Leva 10 segundos e quase não ocupa espaço. Depois é só abrir pelo ícone, como um app.</div>
+  <div class="seg" style="grid-template-columns:1fr 1fr" id="instAbas"><button data-so="android">🤖 Android</button><button data-so="iphone"> iPhone</button></div>
+  <div id="instPassos"></div>
+  <button class="botao grande" id="instOk">Entendi</button>
 </div>
 <div class="folha" id="folha">
   <div class="alca"></div>
@@ -467,82 +794,74 @@
   <main>
     <!-- ===== PÁGINA HOJE ===== -->
     <section class="pagina ativa" id="hoje">
-      <div class="cartao" style="margin-bottom:16px">
-        <div class="heroi">
-          <div>
-            <h1 id="saudacao"></h1>
-            <div class="subtitulo" id="dataHoje"></div>
-            <input class="nome-dia" id="nomeDia" placeholder="✏️ Dê um nome ao dia (ex.: dia de descanso)">
+      <div class="v-topo">
+        <div class="cartao v-dia">
+          <div class="v-ola">
+            <div><h1 id="saudacao"></h1><div class="subtitulo"><span id="dataHoje"></span> · <span id="resumoDia"></span></div>
+              <input class="nome-dia" id="nomeDia" placeholder="✏️ Dê um nome ao dia (ex.: dia de descanso)"></div>
+            <div class="v-pct" id="pctDia">0%</div>
           </div>
-          <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
-            <div><div class="grande" id="pctDia">0%</div><div class="info" id="resumoDia"></div></div>
-            <div class="legenda" id="legendaDia"></div>
+          <div class="v-sem" id="faixaSemana"></div>
+          <div class="proximo" id="proximo"></div>
+          <div class="v-agora" id="agora" data-widget="agora"></div>
+          <div id="rotinaHoje" class="v-linha"></div>
+          <div class="v-rev"><button class="mini" onclick="irPara('semana')">↺ Revisar a minha semana</button><span id="contagemHoje" class="info"></span></div>
+        </div>
+        <div class="v-lado">
+          <div class="cartao" data-widget="checkin">
+            <h3 data-ico="notebook-pen"><span>Conte o seu dia</span></h3>
+            <div class="info" style="margin-bottom:10px">Escreva o que fez e o app marca tudo sozinho.</div>
+            <textarea id="checkinTexto" rows="3" placeholder="ex.: bebi 2 copos de água, fui na academia e dormi 7 horas"></textarea>
+            <button class="botao v-anotar" id="checkinBotao">Anotar o meu dia ✓</button>
+            <div class="resposta" id="checkinResposta"></div>
+            <div class="sugestoes" id="sugestoes"></div>
           </div>
-        </div>
-        <div class="proximo" id="proximo"></div>
-        <div class="checkin">
-          <input id="checkinTexto" placeholder="Conte o que fez… ex.: bebi 2 copos de água e fui na academia">
-          <button class="microfone" id="microfone" title="Falar"><i data-ico="mic"></i></button>
-          <button class="botao" id="checkinBotao">Enviar</button>
-        </div>
-        <div class="resposta" id="checkinResposta"></div>
-        <div class="sugestoes" id="sugestoes"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-          <div class="info" id="textoDificil">Dia pesado? Ative o modo mínimo e faça só o essencial.</div>
-          <button class="botao-leve" id="botaoDificil">Dia difícil</button>
-        </div>
-      </div>
-
-      <div class="semana" id="faixaSemana" style="margin-bottom:16px"></div>
-
-      <div class="mosaico" id="mosaico">
-        <div class="cartao" data-widget="agora"><h3 data-ico="zap"><span>Fazer agora</span></h3><div id="agora"></div></div>
-        <div class="cartao" data-widget="aneis"><h3 data-ico="activity"><span>Anéis do dia</span></h3><div id="aneis"></div></div>
-        <div class="cartao" data-widget="rotina"><h3 data-ico="sunrise"><span>Rotina de hoje</span><span id="contagemHoje"></span></h3><div id="rotinaHoje"></div></div>
-        <div class="cartao" data-widget="agua"><h3 data-ico="droplet"><span>Água</span><span id="aguaTexto"></span></h3><div id="agua"></div></div>
-        <div class="cartao" data-widget="tarefas">
-          <h3 data-ico="list-todo"><span>Tarefas</span><span id="contagemTarefas"></span></h3>
-          <ul id="listaTarefas"></ul>
+          <div class="cartao" data-widget="tarefas">
+            <h3 data-ico="list-todo"><span>Pra fazer hoje</span><span id="contagemTarefas"></span></h3>
+            <div class="v-abas" id="abasHoje"><button data-aba="tarefas" class="on">Tarefas</button><button data-aba="lembretes">Lembretes</button></div>
+            <div data-painel="tarefas"><ul id="listaTarefas"></ul>
           <form class="adicionar" id="formTarefa">
             <input id="novaTarefa" placeholder="Nova tarefa">
             <input type="date" id="dataTarefa" title="Para quando? (vazio = hoje)" style="flex:0 0 132px;padding:8px">
             <button class="botao" type="submit">+</button>
-          </form>
-        </div>
-        <div class="cartao" data-widget="sono"><h3 data-ico="moon"><span>Sono</span><span id="sonoTexto"></span></h3><div id="sonoBox"></div></div>
-        <div class="cartao" data-widget="vence"><h3 data-ico="hourglass"><span>Vence em breve</span></h3><div id="vence"></div></div>
-        <div class="cartao" data-widget="mente">
-          <h3 data-ico="cloud-sun"><span>Minha mente hoje</span><span id="nomeHumor" style="text-transform:none;letter-spacing:0"></span></h3>
-          <div class="humores" id="humores" style="margin-bottom:6px"></div>
-          <div id="escalas"></div>
-        </div>
-        <div class="cartao" data-widget="medalhasSemana"><h3 data-ico="medal"><span>Medalhas da semana</span><span id="medSemTexto"></span></h3><div id="medalhasSemana"></div></div>
-        <div class="cartao" data-widget="desafioMes"><h3 data-ico="flag"><span>Desafio do mês</span></h3><div id="desafioMes"></div></div>
-        <div class="cartao" data-widget="missoes"><h3 data-ico="target"><span>Missões principais</span><button class="botao-leve" onclick="irPara('metas')">Metas</button></h3><div id="metasHoje"></div></div>
-        <div class="cartao" data-widget="foco"><h3 data-ico="compass"><span>Foco da vida</span></h3><div id="foco"></div></div>
-        <div class="cartao" data-widget="diasSem"><h3 data-ico="timer"><span>Dias sem…</span></h3><div id="diasSem"></div></div>
-        <div class="cartao" data-widget="desafios"><h3 data-ico="flame"><span>Desafios</span><button class="botao-leve" id="verCatalogo">Catálogo</button></h3><div id="desafios"></div></div>
-        <div class="cartao" data-widget="suplementos"><h3 data-ico="pill"><span>Suplementos</span></h3><div id="suplementos"></div></div>
-        <div class="cartao" data-widget="lembretes">
-          <h3 data-ico="bell"><span>Lembretes</span> <span class="info" style="text-transform:none;letter-spacing:0">ficam até você marcar</span></h3>
-          <ul id="listaLembretes"></ul>
+          </form></div>
+            <div data-painel="lembretes" hidden><ul id="listaLembretes"></ul>
           <form class="adicionar" id="formLembrete">
             <input id="novoLembrete" placeholder="Novo lembrete">
             <button class="botao" type="submit">+</button>
-          </form>
+          </form></div>
+          </div>
+          <div class="cartao" data-widget="aneis"><h3 data-ico="activity"><span>Anéis do dia</span></h3><div id="aneis"></div></div>
         </div>
-        <div class="cartao" data-widget="eventos"><h3 data-ico="calendar-clock"><span>Próximos 7 dias</span><button class="botao-leve" onclick="irPara('calendario')">Calendário</button></h3><div id="proximosEventos"></div></div>
-        <div class="cartao" data-widget="areas"><h3 data-ico="chart-column"><span>Progresso por área</span></h3><div id="areasHoje"></div></div>
-        <div class="cartao" data-widget="ciclo"><h3 data-ico="flower-2"><span>Ciclo</span></h3><div id="ciclo"></div></div>
-        <div class="cartao" data-widget="pensamento"><h3 data-ico="quote"><span>Pensamento do dia</span></h3><div class="frase serifa" id="pensamento"></div></div>
+      </div>
+
+      <div class="v-bts">
+        <button class="rosa" id="botaoDificil"></button>
+        <button class="lila" id="botaoAmanha"><i>✨</i><span>Planejar amanhã<small>monte o dia de amanhã em 1 minuto</small></span></button>
+      </div>
+
+      <div class="v-cards">
+        <div class="cartao" data-widget="sono"><h3 data-ico="moon"><span>Sono</span><span id="sonoTexto"></span></h3><div id="sonoBox"></div></div>
+        <div class="cartao" data-widget="agua"><h3 data-ico="droplet"><span>Água</span><span id="aguaTexto"></span></h3><div id="agua"></div></div>
+        <div class="cartao" data-widget="semHoje"><h3 data-ico="timer"><span id="semTitulo">Dias sem…</span><button class="mini" onclick="irPara('bemestar')">ver todos</button></h3><div id="semHoje"></div></div>
         <div class="cartao" data-widget="missao"><h3 data-ico="sparkles"><span>Missão do dia</span></h3><div id="missao"></div></div>
       </div>
+
+      <div class="cartao" data-widget="mente" style="margin-bottom:16px">
+        <h3><span class="serifa v-titulo">Minha mente hoje</span><span id="nomeHumor" style="text-transform:none;letter-spacing:0"></span></h3>
+        <div class="humores" id="humores" style="margin-bottom:6px"></div>
+        <div class="v-mente" id="escalas"></div>
+      </div>
+
+      <div class="cartao v-frase" data-widget="pensamento"><span>✨</span><div class="frase serifa" id="pensamento"></div></div>
+      <div class="v-mais"><button class="mini" onclick="irPara('personalizar')">Quer esconder ou mostrar quadros? Vá em Personalizar → Tela Hoje</button></div>
     </section>
 
     <!-- ===== PÁGINA SEMANA ===== -->
     <section class="pagina" id="semana">
       <div class="topo"><div><h1>Minha semana</h1><div class="subtitulo">Como foram os últimos dias</div></div></div>
       <div class="grade">
+        <div class="cartao" data-widget="areas"><h3 data-ico="chart-column"><span>Progresso por área</span></h3><div id="areasHoje"></div></div>
         <div class="cartao largo"><h3>Sua semana em 3 linhas</h3><div class="serifa" id="tresLinhas" style="font-size:1.1rem;line-height:1.5"></div></div>
         <div class="cartao"><h3><span>Hábitos por dia</span><span id="mediaHabitos"></span></h3><div class="grafico" id="graficoHabitos"></div></div>
         <div class="cartao"><h3><span>Tarefas feitas</span><span id="totalTarefasSemana"></span></h3><div class="grafico" id="graficoTarefas"></div></div>
@@ -582,63 +901,73 @@
           </form>
         </div>
       </div>
+      <div class="grade" style="margin-top:16px"><div class="cartao" data-widget="vence"><h3 data-ico="hourglass"><span>Vence em breve</span></h3><div id="vence"></div></div><div class="cartao" data-widget="eventos"><h3 data-ico="calendar-clock"><span>Próximos 7 dias</span><button class="botao-leve" onclick="irPara('calendario')">Calendário</button></h3><div id="proximosEventos"></div></div></div>
     </section>
 
     <!-- ===== PÁGINA HÁBITOS ===== -->
     <section class="pagina" id="habitos">
-      <div class="topo"><div><h1>Hábitos e rotinas</h1><div class="subtitulo">Crie, edite e organize</div></div></div>
-      <div class="grade">
-        <div class="cartao">
-          <h3 id="tituloFormHabito">Novo hábito</h3>
-          <form id="formHabito">
-            <div class="linha">
-              <input id="hIcone" maxlength="2" placeholder="🙂" title="Emoji (opcional)" style="flex:0 0 56px;min-width:56px;text-align:center">
-              <input id="hNome" placeholder="Ex.: Academia, Skincare da manhã" required>
-            </div>
-            <div class="linha">
-              <select id="hPeriodo">
-                <option value="manha">🌅 Manhã</option>
-                <option value="tarde">☀️ Tarde</option>
-                <option value="noite">🌙 Noite</option>
-              </select>
-              <input type="time" id="hHorario" title="Horário (opcional)">
-              <select id="hArea"></select>
-            </div>
-            <div class="dias" id="hDias"></div>
-            <textarea id="hPassos" rows="3" placeholder="Passos da rotina, um por linha (opcional)&#10;Ex.: Limpar o rosto&#10;Sérum&#10;Protetor solar"></textarea>
-            <label class="marcar"><input type="checkbox" id="hEssencial"> ⭐ Essencial (aparece no modo dia difícil)</label>
-            <div class="linha">
-              <button class="botao" type="submit" id="botaoSalvarHabito">Adicionar hábito</button>
-              <button class="botao-leve" type="button" id="cancelarEdicao" style="display:none">Cancelar</button>
-            </div>
-          </form>
+      <div class="pg-topo">
+        <div><h1>Meus hábitos</h1><div class="subtitulo" id="habResumo"></div></div>
+        <button class="botao" id="novoHabitoBt">+ Novo hábito</button>
+      </div>
+      <div class="pg-dupla">
+        <div>
+          <div class="stats" id="habStats"></div>
+          <div class="cartao" style="margin-bottom:16px"><div class="rot">Comece com um toque</div><div class="chips" id="habPresets"></div></div>
+          <div class="filtros" id="habFiltros"></div>
+          <div class="cards-h" id="todosHabitos"></div>
         </div>
-        <div class="cartao">
-          <h3>Todos os hábitos <span class="info" style="text-transform:none;letter-spacing:0">clique no ✏️ para editar</span></h3>
-          <ul id="todosHabitos"></ul>
+        <div class="cartao painel" id="painelHabito">
+          <div class="entre"><b id="tituloFormHabito">Novo hábito</b><button class="x" id="fecharHabito" title="Fechar">✕</button></div>
+          <div><div class="rot">1 · O que você quer fazer?</div><input id="hNome" placeholder="Ex.: Correr 20 minutos" style="width:100%"><div class="emojis" id="hEmojis"></div></div>
+          <div><div class="rot">2 · Quando?</div><div class="seg" id="hPeriodo"></div>
+            <div class="entre" style="margin-top:10px;gap:10px"><span class="info">Horário</span><input type="time" id="hHorario" style="flex:1"><span class="info">opcional</span></div></div>
+          <div><div class="rot">3 · Em quais dias?</div><div class="diasc" id="hDias"></div>
+            <div class="atalhos"><button data-d="0123456">Todo dia</button><button data-d="12345">Dias úteis</button><button data-d="06">Fim de semana</button></div></div>
+          <div><div class="rot">4 · Área da vida</div><div class="chips cor" id="hArea"></div></div>
+          <div><div class="rot">Passos (opcional)</div><div class="linhas-edit" id="hPassos"></div>
+            <div class="adicionar" style="margin-top:6px"><input id="hPassoNovo" placeholder="+ adicionar passo (ex.: Alongar 3 min)"><button class="botao" type="button" id="hPassoAdd">+</button></div></div>
+          <div class="switch" id="hEssencial"><div><b>⭐ Essencial</b><small>aparece mesmo no modo dia difícil</small></div><i></i></div>
+          <button class="botao grande" id="botaoSalvarHabito">Criar hábito</button>
+          <button class="botao-leve" id="apagarHabito" style="display:none">Apagar este hábito</button>
         </div>
       </div>
     </section>
 
     <!-- ===== PÁGINA METAS ===== -->
     <section class="pagina" id="metas">
-      <div class="topo"><div><h1>Missões e metas</h1><div class="subtitulo">Objetivos maiores, divididos em passos e marcos</div></div></div>
-      <div class="grade">
-        <div class="cartao">
-          <h3>Nova meta</h3>
-          <form id="formMeta">
-            <input id="mNome" placeholder="Ex.: Ler 12 livros em 2027" required>
-            <input id="mComo" placeholder="Como vou saber que consegui? (opcional)">
-            <div class="linha">
-              <select id="mArea"></select>
-              <input type="date" id="mPrazo" title="Prazo (opcional)">
-            </div>
-            <textarea id="mPassos" rows="3" placeholder="Passos, um por linha (opcional)&#10;Ex.: Escolher a lista de livros&#10;Ler o 1º livro"></textarea>
-            <textarea id="mMarcos" rows="3" placeholder="Marcos com data, um por linha (opcional)&#10;Ex.: Terminar o 3º livro - 30/03&#10;Metade do caminho - 30/06/2027"></textarea>
-            <button class="botao" type="submit">Adicionar meta</button>
-          </form>
+      <div class="pg-topo">
+        <div><h1>Minhas metas</h1><div class="subtitulo" id="metResumo"></div></div>
+        <button class="botao" id="novaMetaBt">+ Nova meta</button>
+      </div>
+      <div class="pg-dupla">
+        <div>
+          <div class="stats" id="metStats"></div>
+          <div class="filtros" id="metFiltros"></div>
+          <div id="listaMetas"></div>
+          <div class="extras-metas">
+        <div class="cartao" data-widget="desafioMes"><h3 data-ico="flag"><span>Desafio do mês</span></h3><div id="desafioMes"></div></div>
+        <div class="cartao" data-widget="desafios"><h3 data-ico="flame"><span>Desafios</span><button class="botao-leve" id="verCatalogo">Catálogo</button></h3><div id="desafios"></div></div>
+        <div class="cartao" data-widget="foco"><h3 data-ico="compass"><span>Foco da vida</span></h3><div id="foco"></div></div>
+          </div>
+          <div hidden><div class="cartao"><h3 data-ico="target"><span>Missões principais</span><button class="botao-leve" onclick="irPara('metas')">Metas</button></h3><div id="metasHoje"></div></div></div>
         </div>
-        <div id="listaMetas" class="colunas"></div>
+        <div class="cartao painel" id="painelMeta">
+          <div class="entre"><b id="tituloFormMeta">Nova meta</b><button class="x" id="fecharMeta">✕</button></div>
+          <div><div class="rot">1 · Qual é a sua meta?</div><input id="mNome" placeholder="Ex.: Correr 5 km sem parar" style="width:100%">
+            <div class="emojis" id="mEmojis"></div>
+            <div class="info" style="margin:10px 0 6px">Ideias:</div><div class="chips" id="mIdeias"></div></div>
+          <div><div class="rot">2 · Área da vida</div><div class="chips cor" id="mArea"></div></div>
+          <div><div class="rot">3 · Até quando?</div><input type="date" id="mPrazo" style="width:100%">
+            <div class="atalhos" id="mPrazos"><button data-m="1">1 mês</button><button data-m="3">3 meses</button><button data-m="6">6 meses</button><button data-m="fim">Fim do ano</button></div></div>
+          <div><div class="rot">4 · Como vou saber que consegui?</div><input id="mComo" placeholder="Ex.: Completar 5 km numa corrida" style="width:100%"></div>
+          <div><div class="rot">Passos (opcional)</div><div class="linhas-edit" id="mPassos"></div>
+            <div class="adicionar" style="margin-top:6px"><input id="mPassoNovo" placeholder="+ adicionar passo"><button class="botao" type="button" id="mPassoAdd">+</button></div></div>
+          <div><div class="rot">Marcos com data (opcional)</div><div class="linhas-edit" id="mMarcos"></div>
+            <div class="marco-li" style="margin-top:6px"><input id="mMarcoTxt" placeholder="+ marco (ex.: Correr 3 km)"><input type="date" id="mMarcoData"><button class="botao" type="button" id="mMarcoAdd" style="width:46px;height:46px;padding:0;border-radius:50%">+</button></div></div>
+          <button class="botao grande" id="salvarMeta">Criar meta</button>
+          <button class="botao-leve" id="apagarMeta" style="display:none">Apagar esta meta</button>
+        </div>
       </div>
     </section>
 
@@ -646,6 +975,7 @@
     <section class="pagina" id="visao">
       <div class="topo"><div><h1>Visão</h1><div class="subtitulo">O quadro geral do seu ano</div></div></div>
       <div class="grade">
+        <div class="cartao" data-widget="medalhasSemana"><h3 data-ico="medal"><span>Medalhas da semana</span><span id="medSemTexto"></span></h3><div id="medalhasSemana"></div></div>
         <div class="cartao largo">
           <h3>Minha frase</h3>
           <input class="serifa" id="fraseVisao" style="width:100%;font-size:1.4rem;border:0;background:none;padding:0" placeholder="✏️ Escreva aqui a frase que te guia este ano">
@@ -683,6 +1013,9 @@
         <div class="subtitulo">Sono, clima interno, energia e água do mês</div>
       </div>
       <div class="grade">
+        <div class="cartao" data-widget="diasSem"><h3 data-ico="timer"><span>Dias sem…</span></h3><div id="diasSem"></div></div>
+        <div class="cartao" data-widget="suplementos"><h3 data-ico="pill"><span>Suplementos</span></h3><div id="suplementos"></div></div>
+        <div class="cartao" data-widget="ciclo"><h3 data-ico="flower-2"><span>Ciclo</span></h3><div id="ciclo"></div></div>
         <div class="cartao largo"><div class="numeros" id="numerosBem" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div></div>
         <div class="cartao largo"><h3>Horas de sono por noite</h3><div class="grafico" id="sonoMes"></div></div>
         <div class="cartao"><h3>Clima de cada dia</h3><div class="mapa" id="mapaClima"></div></div>
@@ -693,62 +1026,69 @@
 
     <!-- ===== PÁGINA FINANÇAS ===== -->
     <section class="pagina" id="financas">
-      <div class="topo">
+      <div class="pg-topo">
         <div style="display:flex;align-items:center;gap:10px">
           <button class="botao-leve" id="finAnterior">‹</button>
           <h1 id="tituloFin"></h1>
           <button class="botao-leve" id="finSeguinte">›</button>
         </div>
       </div>
-      <div class="cartao" style="margin-bottom:16px">
-        <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center">
-          <div><div class="info">Sobra no mês</div><div class="valor-grande" id="sobra"></div><div class="info" id="resumoFin"></div></div>
-          <div style="flex:1;min-width:260px"><div class="barra alta" id="barraCats"></div><div class="info" id="legendaCats" style="margin-top:8px;display:flex;gap:12px;flex-wrap:wrap"></div></div>
+      <div class="pg-dupla">
+        <div>
+          <div class="cartao fn-hero">
+            <div><div class="info">Sobra no mês</div><div class="valor-grande" id="sobra"></div><div class="info" id="resumoFin"></div>
+              <div class="fn-io" id="finIO"></div></div>
+            <div id="finRosca"></div>
+          </div>
+          <div class="fn-acoes">
+            <button data-tipo="gasto"><i style="background:#f5a3a333">➖</i>Gasto</button>
+            <button data-tipo="entrada"><i style="background:#8fe0b033">➕</i>Entrada</button>
+            <button data-tipo="conta"><i style="background:#7aa6db33">📅</i>Conta fixa</button>
+          </div>
+          <div class="fn-grid">
+            <div class="colunas">
+              <div class="cartao"><h3><span>Contas do mês</span><span id="contasPagas"></span></h3><div id="listaContas"></div></div>
+              <div class="cartao"><h3><span>Limite por categoria</span><span class="info" style="text-transform:none;letter-spacing:0">toque para definir</span></h3><div id="finLimites"></div></div>
+            </div>
+            <div class="colunas">
+              <div class="cartao"><h3><span>Movimentações</span><span id="totalEntradas"></span></h3><div id="listaGastos"></div></div>
+              <div class="cartao"><h3><span>Últimos 6 meses</span><span class="info" style="text-transform:none;letter-spacing:0"><i class="ponto" style="background:#8fe0b0"></i>entrou <i class="ponto" style="background:#f5a3a3;margin-left:8px"></i>saiu</span></h3><div class="fn-meses" id="finMeses"></div><div class="info" id="finComp" style="margin-top:8px"></div></div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="grade">
-        <div class="cartao">
-          <h3>Gastos</h3>
-          <form id="formGasto">
-            <div class="linha"><input type="number" step="0.01" min="0" id="gValor" placeholder="R$ 0,00" required><input id="gDesc" placeholder="Com o quê? (opcional)"></div>
-            <input type="date" id="gData">
-            <div class="cats" id="gCats"></div>
-            <button class="botao" type="submit">Adicionar gasto</button>
-          </form>
-          <ul id="listaGastos" style="margin-top:12px"></ul>
-        </div>
-        <div class="cartao">
-          <h3><span>Contas do mês</span><span id="contasPagas"></span></h3>
-          <ul id="listaContas"></ul>
-          <form class="adicionar" id="formConta">
-            <input id="cNome" placeholder="Conta (ex.: Luz)" required>
-            <input type="number" step="0.01" min="0" id="cValor" placeholder="R$" required style="flex:0 0 80px">
-            <input type="number" min="1" max="31" id="cDia" placeholder="Dia" required style="flex:0 0 62px">
-            <button class="botao" type="submit">+</button>
-          </form>
-        </div>
-        <div class="cartao">
-          <h3><span>Entradas</span><span id="totalEntradas"></span></h3>
-          <ul id="listaEntradas"></ul>
-          <form class="adicionar" id="formEntrada">
-            <input id="rDesc" placeholder="Ex.: Salário" required>
-            <input type="number" step="0.01" min="0" id="rValor" placeholder="R$" required style="flex:0 0 100px">
-            <button class="botao" type="submit">+</button>
-          </form>
+        <div class="cartao painel" id="painelFin">
+          <div class="entre"><b>Novo lançamento</b><button class="x" id="fecharFin">✕</button></div>
+          <div class="fn-tipo" id="fTipo"><button data-t="gasto">➖ Gasto</button><button data-t="entrada">➕ Entrada</button><button data-t="conta">📅 Conta</button></div>
+          <div class="fn-valor"><span>R$</span><input id="fValor" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00"></div>
+          <input id="fDesc" placeholder="Descrição (ex.: Almoço)" style="width:100%">
+          <div id="fCatBox"><div class="rot">Categoria</div><div class="fn-cats" id="fCats"></div></div>
+          <div id="fQuandoBox"><div class="rot">Quando?</div><div class="chips" id="fQuando"><button data-q="0">Hoje</button><button data-q="1">Ontem</button><button data-q="x">📅 Outro dia</button></div><input type="date" id="fData" style="width:100%;margin-top:8px;display:none"></div>
+          <div id="fDiaBox" style="display:none"><div class="rot">Vence todo dia…</div><input type="number" id="fDia" min="1" max="31" placeholder="Ex.: 10" style="width:100%"></div>
+          <div id="fRepBox"><div class="rot">Repetir um gasto de sempre</div><div class="fn-rep" id="fRep"></div></div>
+          <button class="botao grande" id="salvarFin" style="margin-top:auto">Salvar gasto</button>
         </div>
       </div>
     </section>
 
     <!-- ===== PÁGINA LISTAS ===== -->
     <section class="pagina" id="listas">
-      <div class="topo"><div><h1>Minhas listas</h1><div class="subtitulo">Mercado, casa, ideias… o que precisar</div></div></div>
-      <div class="abas" id="abasListas"></div>
-      <div class="cartao" style="max-width:640px">
-        <ul id="itensLista"></ul>
-        <form class="adicionar" id="formItem"><input id="novoItem" placeholder="Novo item"><button class="botao" type="submit">+</button></form>
-        <div style="display:flex;justify-content:space-between;margin-top:12px">
-          <button class="botao-leve" id="limparFeitos">Limpar itens marcados</button>
-          <button class="botao-leve" id="apagarLista">Apagar esta lista</button>
+      <div class="pg-topo">
+        <div><h1>Minhas listas</h1><div class="subtitulo">Mercado, casa, viagem… tudo num lugar só</div></div>
+        <button class="botao so-movel" id="novaListaBt2">+ Nova lista</button>
+      </div>
+      <div class="pg-dupla">
+        <div class="ls-wrap">
+          <div class="ls-cards" id="abasListas"></div>
+          <div class="cartao ls-aberta" id="listaAberta"></div>
+        </div>
+        <div class="cartao painel" id="painelLista">
+          <div class="entre"><b id="tituloFormLista">Nova lista</b><button class="x" id="fecharLista">✕</button></div>
+          <div id="lsModelosBox"><div class="rot">Comece com um modelo</div><div class="ls-modelos" id="lsModelos"></div></div>
+          <div><div class="rot">Nome da lista</div><input id="lsNome" placeholder="Ex.: Presentes de Natal" style="width:100%"></div>
+          <div><div class="rot">Ícone</div><div class="emojis" id="lsEmojis"></div></div>
+          <div><div class="rot">Cor</div><div class="ls-cores" id="lsCores"></div></div>
+          <button class="botao grande" id="salvarLista" style="margin-top:auto">Criar lista</button>
+          <button class="botao-leve" id="apagarLista" style="display:none">Apagar esta lista</button>
         </div>
       </div>
     </section>
@@ -758,6 +1098,12 @@
       <div class="topo"><div><h1>Personalizar</h1><div class="subtitulo">Deixe o app com a sua cara</div></div></div>
       <div class="grade">
         <div class="cartao largo"><h3>Cores do app</h3><div class="paletas" id="paletas"></div></div>
+        <div class="cartao">
+          <h3 data-ico="bell"><span>Lembretes no celular</span></h3>
+          <div id="cfgAvisos"></div>
+          <div class="flex" style="margin-top:12px"><button class="botao-leve" id="testarAviso">🔔 Testar notificação</button><button class="botao-leve" id="abrirInstalar2">📲 Instalar o app</button></div>
+          <div class="info" id="avisoStatus" style="margin-top:10px"></div>
+        </div>
         <div class="cartao"><h3>Cartões da tela Hoje</h3><div class="opcoes" id="opcoesWidgets"></div></div>
         <div class="colunas">
           <div class="cartao">
@@ -935,6 +1281,7 @@ function tarefasDeHoje() { return tarefas.filter(t => (!t.feitaEm && t.data <= H
 /* ================================================================
    PÁGINA HOJE
    ================================================================ */
+let abaHoje = "tarefas";
 function desenharHoje() {
   const hora = hoje.getHours();
   const d = dia();
@@ -948,14 +1295,13 @@ function desenharHoje() {
   const feitosH = hs.filter(h => h.feitos.includes(HOJE)).length, feitosT = ts.filter(t => t.feitaEm).length;
   const total = hs.length + ts.length, feitos = feitosH + feitosT;
   document.getElementById("pctDia").textContent = (total ? Math.round(feitos / total * 100) : 0) + "%";
-  document.getElementById("resumoDia").textContent = total ? `${feitos} de ${total} feitos · ${total - feitos} faltando` : "Nada planejado ainda";
+  document.getElementById("resumoDia").textContent = total ? `${feitos} de ${total} feitos` : "nada planejado ainda";
   let legenda = AREAS.map(a => {
     const daArea = hs.filter(h => h.area === a);
     return daArea.length ? `<div><span><i class="ponto" style="background:${corDaArea(a)}"></i>${a}</span><span>${daArea.filter(h => h.feitos.includes(HOJE)).length}/${daArea.length}</span></div>` : "";
   }).join("");
   if (ts.length) legenda += `<div><span><i class="ponto" style="background:var(--suave)"></i>Tarefas</span><span>${feitosT}/${ts.length}</span></div>`;
   legenda += `<div><span><i class="ponto" style="background:#6b8fc9"></i>Água</span><span>${d.agua}/${config.metaAgua}</span></div>`;
-  document.getElementById("legendaDia").innerHTML = legenda;
 
   // Próximo compromisso (hábito com horário ou evento de hoje)
   const agora = `${String(hora).padStart(2, "0")}:${String(hoje.getMinutes()).padStart(2, "0")}`;
@@ -981,16 +1327,12 @@ function desenharHoje() {
   // Modo dia difícil
   const bd = document.getElementById("botaoDificil");
   bd.classList.toggle("ligado", !!d.dificil);
-  bd.innerHTML = `<i data-ico="heart-handshake"></i>${d.dificil ? "Sair do modo mínimo" : "Dia difícil"}`;
-  document.getElementById("textoDificil").textContent = d.dificil
-    ? "Modo mínimo ligado: só o essencial hoje. Já está ótimo."
-    : "Dia pesado? Ative o modo mínimo e faça só o essencial.";
+  bd.innerHTML = `<i>💗</i><span>${d.dificil ? "Sair do modo mínimo" : "Dia difícil"}<small>${d.dificil ? "só o essencial hoje. Já está ótimo." : "ativa o modo mínimo: só o essencial"}</small></span>`;
 
   // Faixa da semana
   document.getElementById("faixaSemana").innerHTML = diasDaSemanaAtual().map(dd => {
     const chave = chaveDoDia(dd), futuro = chave > HOJE, pct = futuro ? 0 : pctHabitosDia(dd);
-    return `<div class="dia ${chave === HOJE ? "hoje" : ""}">${NOMES_DIAS[dd.getDay()]}<b>${dd.getDate()}</b>
-      <div class="anel"><i style="background:conic-gradient(${chave === HOJE ? "currentColor" : "var(--cor)"} ${pct}%, ${chave === HOJE ? "rgba(128,128,128,.35)" : "var(--borda)"} 0)"></i><span>${futuro ? "" : pct + "%"}</span></div></div>`;
+    return `<div class="d ${chave === HOJE ? "hoje" : ""}" title="${futuro ? "" : pct + "% dos hábitos"}">${NOMES_DIAS[dd.getDay()].slice(0, 3)}<b>${dd.getDate()}</b><i class="pt ${pct >= 50 ? "sim" : ""}"></i></div>`;
   }).join("");
 
   // Rotina do dia por período
@@ -999,13 +1341,15 @@ function desenharHoje() {
   rotina.innerHTML = hs.length ? "" : (d.dificil
     ? '<div class="vazio">Nenhum hábito marcado como ⭐ essencial. Edite um hábito em "Hábitos" para marcar.</div>'
     : '<div class="vazio">Nenhum hábito para hoje.<br><button class="botao-leve" onclick="irPara(\'habitos\')" style="margin-top:8px">Criar meu primeiro hábito</button></div>');
+  const horaP = { manha: "08:00", tarde: "14:00", noite: "20:00" };
+  const proximoHabito = hs.filter(h => !h.feitos.includes(HOJE)).sort((a, b) => (a.horario || horaP[a.periodo]).localeCompare(b.horario || horaP[b.periodo]))[0];
   PERIODOS.forEach(p => {
     const doPeriodo = hs.filter(h => h.periodo === p.id).sort((a, b) => (a.horario || "99").localeCompare(b.horario || "99"));
     if (!doPeriodo.length) return;
     const n = doPeriodo.filter(h => h.feitos.includes(HOJE)).length;
     rotina.insertAdjacentHTML("beforeend", `<div class="periodo"><span>${p.titulo}</span><span>${n}/${doPeriodo.length}</span></div>`);
     const ul = document.createElement("ul");
-    doPeriodo.forEach(h => ul.appendChild(itemHabito(h)));
+    doPeriodo.forEach(h => { const li = itemHabito(h); if (h === proximoHabito) { li.classList.add("agora"); li.querySelector(".check").insertAdjacentHTML("beforebegin", '<span class="v-tag">AGORA</span>'); } ul.appendChild(li); });
     rotina.appendChild(ul);
   });
 
@@ -1021,6 +1365,12 @@ function desenharHoje() {
 
   desenharTarefas(ts);
   desenharLembretes();
+  document.querySelectorAll("#abasHoje button").forEach(b => {
+    b.classList.toggle("on", b.dataset.aba === abaHoje);
+    b.textContent = b.dataset.aba === "tarefas" ? `Tarefas ${ts.filter(t => !t.feitaEm).length || ""}` : `Lembretes ${lembretes.length || ""}`;
+    b.onclick = () => { abaHoje = b.dataset.aba; desenharHoje(); colocarIcones(); };
+  });
+  document.querySelectorAll("#hoje [data-painel]").forEach(p => p.hidden = p.dataset.painel !== abaHoje);
 
   // Próximos 7 dias (eventos do calendário)
   const limite = chaveDoDia(somarDias(hoje, 7));
@@ -1033,9 +1383,16 @@ function desenharHoje() {
   document.getElementById("humores").innerHTML = HUMORES.map((e, i) => `<button class="${d.humor === i ? "escolhido" : ""}" data-i="${i}" title="${NOMES_HUMOR[i]}">${e}</button>`).join("");
   document.getElementById("nomeHumor").textContent = d.humor !== undefined && d.humor !== null ? NOMES_HUMOR[d.humor] : "";
   document.querySelectorAll("#humores button").forEach(b => b.onclick = () => { d.humor = Number(b.dataset.i); mudou(); });
-  document.getElementById("escalas").innerHTML = [["energia", "⚡ Energia"], ["foco", "🎯 Foco"], ["cansaco", "🥱 Cansaço"]].map(([k, t]) =>
-    `<div class="escala"><span>${t}</span><span class="bolas">${[1, 2, 3, 4, 5].map(n =>
-      `<button class="${(d[k] || 0) >= n ? "sim" : ""}" data-k="${k}" data-n="${n}" title="${n}"></button>`).join("")}</span></div>`).join("");
+  const bolinhas = k => `<div class="v-dots">${[1, 2, 3, 4, 5].map(n => `<button class="${(d[k] || 0) >= n ? "sim" : ""}" data-k="${k}" data-n="${n}" title="${n} de 5"></button>`).join("")}</div>`;
+  const dias98 = ultimosDias(98);
+  const heat = dias98.map(dd => { const e = (diario[chaveDoDia(dd)] || {}).energia; return `<i style="${e ? `background:rgba(249,168,212,${0.15 + e * 0.17})` : ""}"></i>`; }).join("");
+  const ult10 = ultimosDias(10).map(dd => (diario[chaveDoDia(dd)] || {}).cansaco || 0);
+  const pts = ult10.map((v, i) => [i * 22, 34 - v * 6]);
+  const caminho = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" ");
+  document.getElementById("escalas").innerHTML = `
+    <div><b>⚡ Energia</b><small>seus últimos 3 meses</small><div class="v-heat">${heat}</div><div class="v-big">${d.energia ? d.energia * 20 : "–"}<sup>%</sup></div>${bolinhas("energia")}</div>
+    <div><b>🎯 Foco</b><small>como está sua atenção hoje</small><div class="v-luz"><i style="width:${(d.foco || 0) * 20}%"></i></div><div class="v-big">${d.foco ? d.foco * 20 : "–"}<sup>%</sup></div>${bolinhas("foco")}</div>
+    <div><b>🥱 Cansaço</b><small>últimos 10 dias</small><svg viewBox="-4 0 206 40" width="100%" height="40" style="margin:22px 0 14px;overflow:visible"><path d="${caminho}" fill="none" stroke="#e9d5ff" stroke-width="2.2" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px #c4b5fd)"/>${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#fff"/>`).join("")}</svg><div class="v-big">${d.cansaco || 0}<sup>/5</sup></div>${bolinhas("cansaco")}</div>`;
   document.querySelectorAll("#escalas button").forEach(b => b.onclick = () => {
     const n = Number(b.dataset.n); d[b.dataset.k] = d[b.dataset.k] === n ? 0 : n; mudou();
   });
@@ -1196,21 +1553,8 @@ function fazerCheckin(textoOriginal) {
   mudou();
 }
 document.getElementById("checkinBotao").onclick = () => fazerCheckin(document.getElementById("checkinTexto").value);
-document.getElementById("checkinTexto").onkeydown = e => { if (e.key === "Enter") fazerCheckin(e.target.value); };
-
-// Voz: usa o reconhecimento de fala do próprio navegador (funciona no Chrome e no Edge)
-const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
-const mic = document.getElementById("microfone");
-if (!Reconhecimento) mic.style.display = "none";
-else mic.onclick = () => {
-  const r = new Reconhecimento();
-  r.lang = "pt-BR";
-  r.onstart = () => { mic.classList.add("ouvindo"); document.getElementById("checkinResposta").textContent = "Ouvindo… pode falar."; };
-  r.onend = () => mic.classList.remove("ouvindo");
-  r.onerror = () => { document.getElementById("checkinResposta").textContent = "Não consegui ouvir. Verifique a permissão do microfone."; };
-  r.onresult = ev => { const t = ev.results[0][0].transcript; document.getElementById("checkinTexto").value = t; fazerCheckin(t); };
-  r.start();
-};
+document.getElementById("checkinTexto").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); fazerCheckin(e.target.value); } };
+document.getElementById("botaoAmanha").onclick = () => { diaSelecionado = chaveDoDia(somarDias(hoje, 1)); mesVisto = new Date(somarDias(hoje, 1).getFullYear(), somarDias(hoje, 1).getMonth(), 1); irPara("calendario"); desenharCalendario(); colocarIcones(); setTimeout(() => document.getElementById("eTitulo").focus(), 300); };
 
 /* ================================================================
    PÁGINA SEMANA
@@ -1326,67 +1670,108 @@ document.getElementById("formEvento").onsubmit = e => {
 /* ================================================================
    PÁGINA HÁBITOS (criar e editar)
    ================================================================ */
-let editando = null;
+let editando = null, filtroHab = "todos";
+const EMOJIS_HAB = ["🏃", "💧", "📖", "🧘", "🏋️", "🥗", "😴", "🧴", "💊", "✍️", "🎨", "🎸", "💼", "🧹", "💰", "🙏"];
+const PRESETS_HAB = [["💧", "Beber água", "manha", "Saúde"], ["🚶", "Caminhar", "tarde", "Saúde"], ["📖", "Ler", "noite", "Estudos"], ["🧘", "Meditar", "manha", "Autocuidado"],
+  ["😴", "Dormir cedo", "noite", "Saúde"], ["🍎", "Comer fruta", "tarde", "Saúde"], ["📵", "Sem celular à noite", "noite", "Autocuidado"]];
+let fh;
+function novoForm() { const hr = hoje.getHours(); return { nome: "", icone: "", periodo: hr < 12 ? "manha" : hr < 18 ? "tarde" : "noite", horario: "", dias: [0, 1, 2, 3, 4, 5, 6], area: AREAS[0], passos: [], essencial: false }; }
+function textoDias(d) {
+  const k = [...d].sort().join("");
+  return k === "0123456" ? "Todo dia" : k === "12345" ? "Seg a Sex" : k === "06" ? "Fim de semana" : d.slice().sort().map(x => NOMES_DIAS[x]).join(", ");
+}
+function abrirPainel(id, sim) {
+  document.getElementById(id).classList.toggle("aberto", sim);
+  let v = document.getElementById("veu2");
+  if (!v) { v = document.createElement("div"); v.id = "veu2"; v.className = "veu2"; document.body.appendChild(v); v.onclick = () => document.querySelectorAll(".painel.aberto").forEach(p => p.classList.remove("aberto")) || v.classList.remove("aberto"); }
+  v.classList.toggle("aberto", sim);
+}
+function desenharFormHabito() {
+  document.getElementById("hNome").value = fh.nome;
+  document.getElementById("hEmojis").innerHTML = EMOJIS_HAB.map(e => `<button type="button" class="${fh.icone === e ? "on" : ""}">${e}</button>`).join("");
+  document.querySelectorAll("#hEmojis button").forEach(b => b.onclick = () => { fh.icone = b.textContent; desenharFormHabito(); });
+  document.getElementById("hPeriodo").innerHTML = PERIODOS.map(p => `<button type="button" data-p="${p.id}" class="${fh.periodo === p.id ? "on" : ""}">${p.titulo}</button>`).join("");
+  document.querySelectorAll("#hPeriodo button").forEach(b => b.onclick = () => { fh.periodo = b.dataset.p; desenharFormHabito(); });
+  document.getElementById("hHorario").value = fh.horario;
+  document.getElementById("hDias").innerHTML = NOMES_DIAS.map((n, i) => `<button type="button" data-i="${i}" class="${fh.dias.includes(i) ? "on" : ""}">${n[0]}</button>`).join("");
+  document.querySelectorAll("#hDias button").forEach(b => b.onclick = () => { const i = Number(b.dataset.i); fh.dias = fh.dias.includes(i) ? fh.dias.filter(x => x !== i) : [...fh.dias, i]; desenharFormHabito(); });
+  document.getElementById("hArea").innerHTML = AREAS.map(a => `<button type="button" style="--c:${corDaArea(a)}" class="${fh.area === a ? "on" : ""}">${a}</button>`).join("");
+  document.querySelectorAll("#hArea button").forEach(b => b.onclick = () => { fh.area = b.textContent; desenharFormHabito(); });
+  document.getElementById("hPassos").innerHTML = fh.passos.map((p, i) => `<div class="li"><span class="n">${i + 1}</span><input value="${seguro(p)}" data-i="${i}"><button type="button" data-x="${i}">✕</button></div>`).join("");
+  document.querySelectorAll("#hPassos input").forEach(c => c.oninput = () => { fh.passos[c.dataset.i] = c.value; });
+  document.querySelectorAll("#hPassos [data-x]").forEach(b => b.onclick = () => { fh.passos.splice(b.dataset.x, 1); desenharFormHabito(); });
+  document.getElementById("hEssencial").classList.toggle("on", fh.essencial);
+  document.getElementById("tituloFormHabito").textContent = editando ? "Editar hábito" : "Novo hábito";
+  document.getElementById("botaoSalvarHabito").textContent = editando ? "Salvar alterações" : "Criar hábito";
+  document.getElementById("apagarHabito").style.display = editando ? "" : "none";
+}
+document.getElementById("hNome").oninput = e => fh.nome = e.target.value;
+document.getElementById("hHorario").onchange = e => fh.horario = e.target.value;
+document.querySelectorAll("#painelHabito .atalhos button").forEach(b => b.onclick = () => { fh.dias = [...b.dataset.d].map(Number); desenharFormHabito(); });
+document.getElementById("hEssencial").onclick = () => { fh.essencial = !fh.essencial; desenharFormHabito(); };
+const addPasso = () => { const c = document.getElementById("hPassoNovo"); if (c.value.trim()) { fh.passos.push(c.value.trim()); c.value = ""; desenharFormHabito(); c.focus(); } };
+document.getElementById("hPassoAdd").onclick = addPasso;
+document.getElementById("hPassoNovo").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addPasso(); } };
+document.getElementById("novoHabitoBt").onclick = () => { limparFormHabito(); abrirPainel("painelHabito", true); setTimeout(() => document.getElementById("hNome").focus(), 300); };
+document.getElementById("fecharHabito").onclick = () => { limparFormHabito(); abrirPainel("painelHabito", false); };
+document.getElementById("apagarHabito").onclick = () => {
+  if (editando && confirm(`Apagar "${editando.nome}"? O histórico dele também some.`)) { habitos = habitos.filter(x => x !== editando); limparFormHabito(); abrirPainel("painelHabito", false); mudou(); }
+};
 function desenharHabitos() {
-  const ul = document.getElementById("todosHabitos");
-  ul.innerHTML = habitos.length ? "" : '<div class="vazio">Nenhum hábito ainda.</div>';
-  habitos.forEach(h => {
-    const li = document.createElement("li");
-    const dias = h.dias.length === 7 ? "Todo dia" : h.dias.map(d => NOMES_DIAS[d]).join(", ");
-    li.innerHTML = `<div class="icone">${seguro(h.icone)}</div>
-      <div class="nome">${seguro(h.nome)}${h.essencial ? " ⭐" : ""}<span class="tag">${h.area}</span>
-        <div class="info">${PERIODOS.find(p => p.id === h.periodo).titulo}${h.horario ? " · " + h.horario : ""} · ${dias}${h.passos.length ? ` · ${h.passos.length} passos` : ""}</div></div>
-      <button class="mini" title="Editar">✏️</button><button class="apagar" title="Apagar">✕</button>`;
-    li.querySelector(".mini").onclick = () => editarHabito(h);
-    li.querySelector(".apagar").onclick = () => {
-      if (confirm(`Apagar "${h.nome}"?`)) { habitos = habitos.filter(x => x !== h); mudou(); }
-    };
-    ul.appendChild(li);
+  const semana = diasDaSemanaAtual(), hs = doDia(hoje);
+  const feitosHoje = hs.filter(h => h.feitos.includes(HOJE)).length;
+  document.getElementById("habResumo").textContent = `${habitos.length} hábito${habitos.length === 1 ? "" : "s"} · ${feitosHoje} feito${feitosHoje === 1 ? "" : "s"} hoje`;
+  let prog = 0, ok = 0;
+  semana.forEach(dd => { const k = chaveDoDia(dd); if (k > HOJE) return; doDia(dd).forEach(h => { prog++; if (h.feitos.includes(k)) ok++; }); });
+  document.getElementById("habStats").innerHTML = `<div class="cartao"><b>🔥 ${maiorSequencia()}</b><span>maior sequência (dias)</span></div>
+    <div class="cartao"><b>${prog ? Math.round(ok / prog * 100) : 0}%</b><span>cumpridos nesta semana</span></div>
+    <div class="cartao"><b>${feitosHoje}/${hs.length}</b><span>feitos hoje</span></div>`;
+  const existentes = new Set(habitos.map(h => semAcento(h.nome)));
+  const presets = PRESETS_HAB.filter(p => !existentes.has(semAcento(p[1])));
+  document.getElementById("habPresets").parentElement.hidden = !presets.length;
+  document.getElementById("habPresets").innerHTML = presets.map((p, i) => `<button data-i="${PRESETS_HAB.indexOf(p)}">${p[0]} ${p[1]}</button>`).join("");
+  document.querySelectorAll("#habPresets button").forEach(b => b.onclick = () => {
+    const [icone, nome, periodo, area] = PRESETS_HAB[b.dataset.i];
+    habitos.push({ id: Date.now(), nome, icone, periodo, horario: "", area, dias: [0, 1, 2, 3, 4, 5, 6], passos: [], essencial: false, feitos: [], passosFeitos: {} });
+    avisar(`${icone} "${nome}" criado! Toque nele para ajustar.`); mudou();
   });
+  const FILTROS = [["todos", "Todos"], ["manha", "🌅 Manhã"], ["tarde", "☀️ Tarde"], ["noite", "🌙 Noite"], ["essenciais", "⭐ Essenciais"]];
+  document.getElementById("habFiltros").innerHTML = FILTROS.map(([k, t]) => `<button data-f="${k}" class="${filtroHab === k ? "on" : ""}">${t}</button>`).join("");
+  document.querySelectorAll("#habFiltros button").forEach(b => b.onclick = () => { filtroHab = b.dataset.f; desenharHabitos(); });
+  const lista = habitos.filter(h => filtroHab === "todos" || (filtroHab === "essenciais" ? h.essencial : h.periodo === filtroHab));
+  const caixa = document.getElementById("todosHabitos");
+  caixa.innerHTML = lista.length ? "" : `<div class="cartao vazio" style="grid-column:1/-1">${habitos.length ? "Nenhum hábito neste filtro." : "Nenhum hábito ainda. Toque num dos atalhos acima ou em “+ Novo hábito”."}</div>`;
+  lista.forEach(h => {
+    const seq = sequencia(h), cor = corDaArea(h.area);
+    const div = document.createElement("div"); div.className = "cartao hab"; div.style.setProperty("--c", cor);
+    div.innerHTML = `<div class="topo-h"><div class="em">${seguro(h.icone)}</div><div class="nm"><b>${seguro(h.nome)}${h.essencial ? " ⭐" : ""}</b><small>${PERIODOS.find(p => p.id === h.periodo).titulo.slice(3)}${h.horario ? " · " + h.horario : ""} · ${textoDias(h.dias)}${h.passos.length ? ` · ${h.passos.length} passos` : ""}</small></div><button class="mais3" title="Editar">⋯</button></div>
+      <div class="q7">${semana.map(dd => { const k = chaveDoDia(dd), progr = h.dias.includes(dd.getDay()), feito = h.feitos.includes(k);
+        return `<div><button data-k="${k}" class="${feito ? "sim" : progr ? "prog" : ""} ${k > HOJE ? "off" : ""}" ${k > HOJE ? "disabled" : ""} title="${dd.toLocaleDateString("pt-BR")}"></button>${NOMES_DIAS[dd.getDay()][0]}</div>`; }).join("")}</div>
+      <div class="pe"><span class="tagc">${h.area}</span><b>${seq ? `🔥 ${seq} dia${seq > 1 ? "s" : ""}` : '<span class="info">Comece hoje!</span>'}</b></div>`;
+    div.querySelector(".mais3").onclick = () => editarHabito(h);
+    div.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { marcar(h, b.dataset.k); mudou(); });
+    caixa.appendChild(div);
+  });
+  desenharFormHabito();
 }
 function editarHabito(h) {
   editando = h;
-  document.getElementById("hNome").value = h.nome;
-  document.getElementById("hIcone").value = h.icone;
-  document.getElementById("hPeriodo").value = h.periodo;
-  document.getElementById("hHorario").value = h.horario;
-  document.getElementById("hArea").value = h.area;
-  document.getElementById("hPassos").value = h.passos.join("\n");
-  document.getElementById("hEssencial").checked = h.essencial;
-  document.querySelectorAll("#hDias input").forEach(c => c.checked = h.dias.includes(Number(c.value)));
-  document.getElementById("tituloFormHabito").textContent = "Editando hábito";
-  document.getElementById("botaoSalvarHabito").textContent = "Salvar alterações";
-  document.getElementById("cancelarEdicao").style.display = "";
-  window.scrollTo(0, 0);
+  fh = { nome: h.nome, icone: h.icone, periodo: h.periodo, horario: h.horario || "", dias: [...h.dias], area: h.area, passos: [...h.passos], essencial: !!h.essencial };
+  desenharFormHabito(); abrirPainel("painelHabito", true);
+  if (innerWidth > 900) document.getElementById("painelHabito").scrollIntoView({ behavior: "smooth", block: "start" });
 }
-function limparFormHabito() {
-  editando = null;
-  document.getElementById("formHabito").reset();
-  document.querySelectorAll("#hDias input").forEach(c => c.checked = true);
-  document.getElementById("tituloFormHabito").textContent = "Novo hábito";
-  document.getElementById("botaoSalvarHabito").textContent = "Adicionar hábito";
-  document.getElementById("cancelarEdicao").style.display = "none";
-  const hr = hoje.getHours();
-  document.getElementById("hPeriodo").value = hr < 12 ? "manha" : hr < 18 ? "tarde" : "noite";
-}
-document.getElementById("cancelarEdicao").onclick = limparFormHabito;
-document.getElementById("formHabito").onsubmit = e => {
-  e.preventDefault();
-  const dias = [...document.querySelectorAll("#hDias input:checked")].map(c => Number(c.value));
-  if (!dias.length) { alert("Escolha pelo menos um dia."); return; }
-  const dados = {
-    nome: document.getElementById("hNome").value.trim(),
-    icone: document.getElementById("hIcone").value.trim() || "✨",
-    periodo: document.getElementById("hPeriodo").value,
-    horario: document.getElementById("hHorario").value,
-    area: document.getElementById("hArea").value,
-    passos: document.getElementById("hPassos").value.split("\n").map(t => t.trim()).filter(Boolean),
-    essencial: document.getElementById("hEssencial").checked,
-    dias,
-  };
-  if (editando) Object.assign(editando, dados);
-  else habitos.push({ id: Date.now(), feitos: [], passosFeitos: {}, ...dados });
-  limparFormHabito(); mudou();
+function limparFormHabito() { editando = null; fh = novoForm(); if (document.getElementById("hEmojis")) desenharFormHabito(); }
+document.getElementById("botaoSalvarHabito").onclick = () => {
+  fh.nome = document.getElementById("hNome").value.trim();
+  if (!fh.nome) { avisar("Dê um nome para o hábito 🙂"); document.getElementById("hNome").focus(); return; }
+  if (!fh.dias.length) { avisar("Escolha pelo menos um dia."); return; }
+  const dados = { ...fh, icone: fh.icone || "✨", passos: fh.passos.map(t => t.trim()).filter(Boolean), dias: [...fh.dias].sort() };
+  if (editando) {
+    if (editando.passos.join("|") !== dados.passos.join("|")) editando.passosFeitos = {};
+    Object.assign(editando, dados);
+  } else habitos.push({ id: Date.now(), feitos: [], passosFeitos: {}, ...dados });
+  avisar(editando ? "Hábito atualizado ✓" : `${dados.icone} Hábito criado!`);
+  limparFormHabito(); abrirPainel("painelHabito", false); mudou();
 };
 
 /* ================================================================
@@ -1397,43 +1782,101 @@ function progressoMeta(m) {
   if (!itens.length) return m.concluida ? 100 : 0;
   return Math.round(itens.filter(p => p.feito).length / itens.length * 100);
 }
+let filtroMeta = "andamento", editandoMeta = null, fm;
+const EMOJIS_META = ["🏃", "📚", "💰", "🏠", "✈️", "💼", "🧠", "❤️", "🎓", "🎸", "🌱", "🏆", "🧘", "🍎", "🚗", "⭐"];
+const IDEIAS_META = [["📚", "Ler 12 livros", "Estudos"], ["💰", "Guardar dinheiro", "Finanças"], ["🌎", "Aprender inglês", "Estudos"], ["🏃", "Correr 5 km", "Saúde"]];
+function metaVazia() { return { nome: "", icone: "", area: AREAS[0], prazo: "", como: "", passos: [], marcos: [] }; }
+function desenharFormMeta() {
+  document.getElementById("mNome").value = fm.nome;
+  document.getElementById("mEmojis").innerHTML = EMOJIS_META.map(e => `<button type="button" class="${fm.icone === e ? "on" : ""}">${e}</button>`).join("");
+  document.querySelectorAll("#mEmojis button").forEach(b => b.onclick = () => { fm.icone = b.textContent; desenharFormMeta(); });
+  document.getElementById("mIdeias").innerHTML = IDEIAS_META.map((x, i) => `<button type="button" data-i="${i}">${x[0]} ${x[1]}</button>`).join("");
+  document.querySelectorAll("#mIdeias button").forEach(b => b.onclick = () => { const x = IDEIAS_META[b.dataset.i]; fm.icone = x[0]; fm.nome = x[1]; fm.area = x[2]; desenharFormMeta(); });
+  document.getElementById("mArea").innerHTML = AREAS.map(a => `<button type="button" style="--c:${corDaArea(a)}" class="${fm.area === a ? "on" : ""}">${a}</button>`).join("");
+  document.querySelectorAll("#mArea button").forEach(b => b.onclick = () => { fm.area = b.textContent; desenharFormMeta(); });
+  document.getElementById("mPrazo").value = fm.prazo;
+  document.getElementById("mComo").value = fm.como;
+  document.getElementById("mPassos").innerHTML = fm.passos.map((p, i) => `<div class="li"><span class="n">${i + 1}</span><input value="${seguro(p.texto)}" data-i="${i}"><button type="button" data-x="${i}">✕</button></div>`).join("");
+  document.querySelectorAll("#mPassos input").forEach(c => c.oninput = () => { fm.passos[c.dataset.i].texto = c.value; });
+  document.querySelectorAll("#mPassos [data-x]").forEach(b => b.onclick = () => { fm.passos.splice(b.dataset.x, 1); desenharFormMeta(); });
+  document.getElementById("mMarcos").innerHTML = fm.marcos.map((k, i) => `<div class="li"><input value="${seguro(k.texto)}" data-i="${i}"><span class="info">${k.data ? deChave(k.data).toLocaleDateString("pt-BR") : "sem data"}</span><button type="button" data-x="${i}">✕</button></div>`).join("");
+  document.querySelectorAll("#mMarcos input").forEach(c => c.oninput = () => { fm.marcos[c.dataset.i].texto = c.value; });
+  document.querySelectorAll("#mMarcos [data-x]").forEach(b => b.onclick = () => { fm.marcos.splice(b.dataset.x, 1); desenharFormMeta(); });
+  document.getElementById("tituloFormMeta").textContent = editandoMeta ? "Editar meta" : "Nova meta";
+  document.getElementById("salvarMeta").textContent = editandoMeta ? "Salvar alterações" : "Criar meta";
+  document.getElementById("apagarMeta").style.display = editandoMeta ? "" : "none";
+}
+function limparFormMeta() { editandoMeta = null; fm = metaVazia(); desenharFormMeta(); }
+document.getElementById("mNome").oninput = e => fm.nome = e.target.value;
+document.getElementById("mComo").oninput = e => fm.como = e.target.value;
+document.getElementById("mPrazo").onchange = e => fm.prazo = e.target.value;
+document.querySelectorAll("#mPrazos button").forEach(b => b.onclick = () => {
+  const d = b.dataset.m === "fim" ? new Date(hoje.getFullYear(), 11, 31) : new Date(hoje.getFullYear(), hoje.getMonth() + Number(b.dataset.m), hoje.getDate());
+  fm.prazo = chaveDoDia(d); desenharFormMeta();
+});
+const addPassoMeta = () => { const c = document.getElementById("mPassoNovo"); if (c.value.trim()) { fm.passos.push({ texto: c.value.trim(), feito: false }); c.value = ""; desenharFormMeta(); c.focus(); } };
+document.getElementById("mPassoAdd").onclick = addPassoMeta;
+document.getElementById("mPassoNovo").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addPassoMeta(); } };
+document.getElementById("mMarcoAdd").onclick = () => {
+  const t = document.getElementById("mMarcoTxt"), d = document.getElementById("mMarcoData");
+  if (!t.value.trim()) { t.focus(); return; }
+  fm.marcos.push({ texto: t.value.trim(), data: d.value, feito: false }); fm.marcos.sort((a, b) => (a.data || "9").localeCompare(b.data || "9"));
+  t.value = ""; d.value = ""; desenharFormMeta();
+};
+document.getElementById("novaMetaBt").onclick = () => { limparFormMeta(); abrirPainel("painelMeta", true); setTimeout(() => document.getElementById("mNome").focus(), 300); };
+document.getElementById("fecharMeta").onclick = () => { limparFormMeta(); abrirPainel("painelMeta", false); };
+document.getElementById("apagarMeta").onclick = () => { if (editandoMeta && confirm(`Apagar a meta "${editandoMeta.nome}"?`)) { metas = metas.filter(x => x !== editandoMeta); limparFormMeta(); abrirPainel("painelMeta", false); mudou(); } };
+document.getElementById("salvarMeta").onclick = () => {
+  fm.nome = document.getElementById("mNome").value.trim();
+  if (!fm.nome) { avisar("Escreva qual é a sua meta 🙂"); document.getElementById("mNome").focus(); return; }
+  const dados = { ...fm, icone: fm.icone || "🎯", passos: fm.passos.filter(p => p.texto.trim()), marcos: fm.marcos.filter(k => k.texto.trim()) };
+  if (editandoMeta) Object.assign(editandoMeta, dados); else metas.push({ id: Date.now(), concluida: false, ...dados });
+  avisar(editandoMeta ? "Meta atualizada ✓" : `${dados.icone} Meta criada! Vamos juntos.`);
+  limparFormMeta(); abrirPainel("painelMeta", false); mudou();
+};
+function editarMeta(m) {
+  editandoMeta = m;
+  fm = { nome: m.nome, icone: m.icone || "", area: m.area, prazo: m.prazo || "", como: m.como || "", passos: m.passos.map(p => ({ ...p })), marcos: (m.marcos || []).map(k => ({ ...k })) };
+  desenharFormMeta(); abrirPainel("painelMeta", true);
+}
 function desenharMetas() {
+  if (!fm) fm = metaVazia();
+  const abertas = metas.filter(m => progressoMeta(m) < 100), feitas = metas.filter(m => progressoMeta(m) >= 100);
+  document.getElementById("metResumo").textContent = `${abertas.length} em andamento · ${feitas.length} concluída${feitas.length === 1 ? "" : "s"}`;
+  const proxMarco = metas.flatMap(m => (m.marcos || []).filter(k => !k.feito && k.data && k.data >= HOJE)).sort((a, b) => a.data.localeCompare(b.data))[0];
+  document.getElementById("metStats").innerHTML = `<div class="cartao"><b>${abertas.length}</b><span>em andamento</span></div>
+    <div class="cartao"><b>🏆 ${feitas.length}</b><span>concluídas</span></div>
+    <div class="cartao"><b>${proxMarco ? diasEntre(HOJE, proxMarco.data) + " dias" : "–"}</b><span>${proxMarco ? "até o próximo marco" : "sem marcos com data"}</span></div>`;
+  const areasUsadas = [...new Set(metas.map(m => m.area))];
+  const F = [["andamento", "Em andamento"], ["feitas", "🏆 Concluídas"], ...areasUsadas.map(a => [a, a])];
+  document.getElementById("metFiltros").innerHTML = F.map(([k, t]) => `<button data-f="${k}" class="${filtroMeta === k ? "on" : ""}">${t}</button>`).join("");
+  document.querySelectorAll("#metFiltros button").forEach(b => b.onclick = () => { filtroMeta = b.dataset.f; desenharMetas(); });
+  const lista = filtroMeta === "andamento" ? abertas : filtroMeta === "feitas" ? feitas : metas.filter(m => m.area === filtroMeta);
   const caixa = document.getElementById("listaMetas");
-  caixa.innerHTML = metas.length ? "" : '<div class="cartao vazio">Suas metas aparecem aqui.</div>';
-  metas.forEach(m => {
-    const pct = progressoMeta(m);
-    const div = document.createElement("div");
-    div.className = "cartao";
-    const prazo = m.prazo ? deChave(m.prazo).toLocaleDateString("pt-BR") : "";
-    div.innerHTML = `<div class="area-topo" style="margin-bottom:6px"><b>${pct === 100 ? "🏆 " : ""}${seguro(m.nome)}</b><button class="apagar" title="Apagar">✕</button></div>
-      <div class="info" style="margin-bottom:8px">${m.area}${prazo ? " · até " + prazo : ""} · ${pct}%</div>
-      ${m.como ? `<div class="info" style="margin-bottom:8px">✔️ Sucesso é: ${seguro(m.como)}</div>` : ""}
-      <div class="barra" style="margin-bottom:10px"><div style="width:${pct}%;background:${corDaArea(m.area)}"></div></div>
-      <ul>${m.passos.map((p, i) => `<li class="${p.feito ? "feito" : ""}"><div class="nome">${seguro(p.texto)}</div><button class="check" data-i="${i}">${p.feito ? "✓" : ""}</button></li>`).join("")}</ul>
-      ${m.marcos.length ? `<div class="grupo">Linha do tempo</div><div class="roteiro">${[...m.marcos].sort((x, y) => (x.data || "9").localeCompare(y.data || "9")).map(k =>
-        `<div class="marco ${k.feito ? "feito" : ""}"><div class="nome">${seguro(k.texto)}${k.data ? ` <span class="info">${deChave(k.data).toLocaleDateString("pt-BR")} · ${k.feito ? "feito" : quando(k.data)}</span>` : ""}</div><button class="check ${k.feito ? "marcado" : ""}" data-k="${m.marcos.indexOf(k)}">${k.feito ? "✓" : ""}</button></div>`).join("")}</div>` : ""}
-      ${m.passos.length || m.marcos.length ? "" : `<button class="botao-leve">${m.concluida ? "Reabrir" : "Marcar como concluída"}</button>`}`;
-    div.querySelector(".apagar").onclick = () => { if (confirm(`Apagar a meta "${m.nome}"?`)) { metas = metas.filter(x => x !== m); mudou(); } };
-    div.querySelectorAll(".check[data-i]").forEach(b => b.onclick = () => { const p = m.passos[b.dataset.i]; p.feito = !p.feito; mudou(); });
-    div.querySelectorAll(".check[data-k]").forEach(b => b.onclick = () => { const k = m.marcos[b.dataset.k]; k.feito = !k.feito; mudou(); });
-    const concluir = div.querySelector(".botao-leve");
-    if (concluir) concluir.onclick = () => { m.concluida = !m.concluida; mudou(); };
+  caixa.innerHTML = lista.length ? "" : `<div class="cartao vazio">${metas.length ? "Nada neste filtro." : "Nenhuma meta ainda. Toque em “+ Nova meta” e comece por um sonho pequeno."}</div>`;
+  lista.forEach(m => {
+    const pct = progressoMeta(m), cor = corDaArea(m.area);
+    const prox = m.passos.find(p => !p.feito) || [...(m.marcos || [])].sort((a, b) => (a.data || "9").localeCompare(b.data || "9")).find(k => !k.feito);
+    const marcos = [...(m.marcos || [])].sort((a, b) => (a.data || "9").localeCompare(b.data || "9"));
+    const iAgora = marcos.findIndex(k => !k.feito);
+    const div = document.createElement("div"); div.className = "cartao meta-c"; div.style.setProperty("--c", cor);
+    div.innerHTML = `<div class="topo-m"><div class="anel-m"><svg viewBox="0 0 120 120" width="66" height="66">${anelSvg(50, pct, cor, 12)}</svg><b>${pct}%</b></div>
+        <div class="nm"><b>${seguro(m.icone || "🎯")} ${pct >= 100 ? "🏆 " : ""}${seguro(m.nome)}</b>
+          <div class="tags"><span class="tagc" style="--c:${cor}">${m.area}</span>${m.prazo ? `<span class="tagx">⏳ ${diasEntre(HOJE, m.prazo) >= 0 ? `faltam ${diasEntre(HOJE, m.prazo)} dias` : "prazo passou"}</span>` : ""}</div>
+          ${m.como ? `<div class="info" style="margin-top:4px">✔️ Sucesso é: ${seguro(m.como)}</div>` : ""}</div>
+        <button class="mais3" style="width:36px;height:36px;border-radius:12px;border:0;background:var(--cor-clara);color:var(--texto)" title="Editar">⋯</button></div>
+      ${prox ? `<div class="prox-p"><button class="check"></button><div><small>Próximo passo</small><b>${seguro(prox.texto)}</b></div></div>` : (m.passos.length || marcos.length ? "" : `<button class="botao-leve" data-concluir>${m.concluida ? "Reabrir meta" : "✓ Marcar como concluída"}</button>`)}
+      ${marcos.length ? `<div class="marcos-h">${marcos.map((k, i) => `<div class="mk ${k.feito ? "feito" : i === iAgora ? "agora" : ""}"><button data-k="${m.marcos.indexOf(k)}" title="Marcar"></button><b>${seguro(k.texto)}</b><small>${k.data ? deChave(k.data).toLocaleDateString("pt-BR", { month: "short", year: k.data.slice(0, 4) !== HOJE.slice(0, 4) ? "2-digit" : undefined }) : ""}</small></div>`).join("")}</div>` : ""}
+      ${m.passos.length > 1 ? `<details><summary>Ver todos os passos (${m.passos.filter(p => p.feito).length}/${m.passos.length})</summary><ul style="margin-top:6px">${m.passos.map((p, i) => `<li class="${p.feito ? "feito" : ""}"><div class="nome">${seguro(p.texto)}</div><button class="check" data-i="${i}">${p.feito ? "✓" : ""}</button></li>`).join("")}</ul></details>` : ""}`;
+    div.querySelector(".mais3").onclick = () => editarMeta(m);
+    const bp = div.querySelector(".prox-p .check"); if (bp) bp.onclick = () => { prox.feito = true; avisar("Passo feito! 👏"); mudou(); };
+    div.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { const p = m.passos[b.dataset.i]; p.feito = !p.feito; mudou(); });
+    div.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { const k = m.marcos[b.dataset.k]; k.feito = !k.feito; mudou(); });
+    const bc = div.querySelector("[data-concluir]"); if (bc) bc.onclick = () => { m.concluida = !m.concluida; mudou(); };
     caixa.appendChild(div);
   });
+  desenharFormMeta();
 }
-document.getElementById("formMeta").onsubmit = e => {
-  e.preventDefault();
-  metas.push({
-    id: Date.now(), concluida: false,
-    nome: document.getElementById("mNome").value.trim(),
-    area: document.getElementById("mArea").value,
-    prazo: document.getElementById("mPrazo").value,
-    como: document.getElementById("mComo").value.trim(),
-    marcos: document.getElementById("mMarcos").value.split("\n").map(t => t.trim()).filter(Boolean).map(lerMarco),
-    passos: document.getElementById("mPassos").value.split("\n").map(t => t.trim()).filter(Boolean).map(texto => ({ texto, feito: false })),
-  });
-  e.target.reset(); mudou();
-};
 
 /* ================================================================
    PÁGINA VISÃO (ano em números, semanas, equilíbrio, medalhas)
@@ -1472,120 +1915,233 @@ document.getElementById("fraseVisao").oninput = e => { visao.frase = e.target.va
    PÁGINA FINANÇAS
    ================================================================ */
 let mesFin = HOJE.slice(0, 7); // "AAAA-MM"
+const EMOJI_CAT = { Mercado: "🛒", Moradia: "🏠", Transporte: "🚗", Saúde: "💊", Lazer: "🍔", Compras: "🛍️", Outros: "✨", Contas: "📅" };
+const corCat = c => c === "Contas" ? "#7aa6db" : CORES[CATEGORIAS.indexOf(c) % CORES.length];
+let ff = { tipo: "gasto", cat: "Mercado", quando: "0" };
+function totaisMes(mes) {
+  const g = financas.gastos.filter(x => x.data.startsWith(mes)).reduce((s, x) => s + x.valor, 0) + financas.contas.filter(c => c.pagas.includes(mes)).reduce((s, c) => s + c.valor, 0);
+  const e = financas.entradas.filter(x => x.data.startsWith(mes)).reduce((s, x) => s + x.valor, 0);
+  return [e, g];
+}
 function desenharFinancas() {
   const [a, m] = mesFin.split("-").map(Number);
   const titulo = new Date(a, m - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   document.getElementById("tituloFin").textContent = titulo[0].toUpperCase() + titulo.slice(1);
-
   const gastos = financas.gastos.filter(g => g.data.startsWith(mesFin)).sort((x, y) => y.data.localeCompare(x.data));
   const entradas = financas.entradas.filter(r => r.data.startsWith(mesFin));
-  const contasPagas = financas.contas.filter(c => c.pagas.includes(mesFin));
-  const totalEntradas = entradas.reduce((s, r) => s + r.valor, 0);
-  const totalGastos = gastos.reduce((s, g) => s + g.valor, 0) + contasPagas.reduce((s, c) => s + c.valor, 0);
+  const contas = [...financas.contas].sort((x, y) => x.dia - y.dia);
+  const contasPagas = contas.filter(c => c.pagas.includes(mesFin));
+  const [totalEntradas, totalGastos] = totaisMes(mesFin);
+  const aPagar = contas.filter(c => !c.pagas.includes(mesFin)).reduce((s, c) => s + c.valor, 0);
   const sobra = totalEntradas - totalGastos;
+  const ultimo = new Date(a, m, 0).getDate(), mesAtualVisto = mesFin === mesAtual();
+  const diasRest = mesAtualVisto ? ultimo - hoje.getDate() + 1 : 0;
   document.getElementById("sobra").textContent = reais(sobra);
   document.getElementById("sobra").style.color = sobra < 0 ? "var(--alerta)" : "";
-  document.getElementById("resumoFin").textContent = `Entrou ${reais(totalEntradas)} · saiu ${reais(totalGastos)}`;
-
-  // Barra colorida por categoria (contas pagas entram como "Contas")
+  document.getElementById("resumoFin").innerHTML = mesAtualVisto && sobra - aPagar > 0 ? `Você ainda pode gastar <b style="color:var(--texto)">${reais((sobra - aPagar) / diasRest)} por dia</b> até o fim do mês` : sobra < 0 ? "Atenção: saiu mais do que entrou neste mês" : "";
+  document.getElementById("finIO").innerHTML = `<div><small>↑ Entrou</small><b class="up">${reais(totalEntradas)}</b></div><div><small>↓ Saiu</small><b class="down">${reais(totalGastos)}</b></div><div><small>📅 Contas a pagar</small><b>${reais(aPagar)}</b></div>`;
+  // rosca por categoria
   const porCat = {};
   gastos.forEach(g => porCat[g.cat] = (porCat[g.cat] || 0) + g.valor);
   if (contasPagas.length) porCat["Contas"] = contasPagas.reduce((s, c) => s + c.valor, 0);
-  const base = Math.max(totalEntradas, totalGastos) || 1;
-  const cats = Object.entries(porCat);
-  const corCat = c => c === "Contas" ? CORES[7] : CORES[CATEGORIAS.indexOf(c) % CORES.length];
-  document.getElementById("barraCats").innerHTML = cats.map(([c, v]) => `<div style="width:${v / base * 100}%;background:${corCat(c)}" title="${c}"></div>`).join("");
-  document.getElementById("legendaCats").innerHTML = cats.length ? cats.map(([c, v]) => `<span><i class="ponto" style="background:${corCat(c)}"></i>${c} ${reais(v)}</span>`).join("") + (sobra > 0 ? `<span><i class="ponto" style="background:var(--borda)"></i>Sobra ${reais(sobra)}</span>` : "") : "Nenhum gasto neste mês ainda.";
-
-  // Lista de gastos
-  const ulG = document.getElementById("listaGastos");
-  ulG.innerHTML = gastos.length ? "" : '<div class="vazio">Nenhum gasto neste mês.</div>';
-  gastos.forEach(g => {
-    const li = document.createElement("li");
-    li.innerHTML = `<i class="ponto" style="background:${corCat(g.cat)}"></i><div class="nome">${seguro(g.desc || g.cat)}<div class="info">${g.cat} · ${deChave(g.data).toLocaleDateString("pt-BR")}</div></div><b>${reais(g.valor)}</b><button class="apagar">✕</button>`;
-    li.querySelector(".apagar").onclick = () => { financas.gastos = financas.gastos.filter(x => x !== g); mudou(); };
-    ulG.appendChild(li);
-  });
-
-  // Contas fixas do mês
-  const contas = [...financas.contas].sort((x, y) => x.dia - y.dia);
-  document.getElementById("contasPagas").textContent = contas.length ? `${contasPagas.length}/${contas.length} pagas` : "";
-  const ulC = document.getElementById("listaContas");
-  ulC.innerHTML = contas.length ? "" : '<div class="vazio">Cadastre suas contas fixas (luz, aluguel…). Elas se repetem todo mês.</div>';
+  const tot = Object.values(porCat).reduce((s, v) => s + v, 0);
+  let off = 0, rosca = `<svg viewBox="0 0 120 120" width="150" height="150"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--cor-clara)" stroke-width="16"/>`;
+  Object.entries(porCat).forEach(([c, v]) => { const p = v / tot * 100; rosca += `<circle cx="60" cy="60" r="46" fill="none" stroke="${corCat(c)}" stroke-width="16" pathLength="100" stroke-dasharray="${Math.max(0.5, p - 1.2)} 100" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${c}: ${reais(v)}</title></circle>`; off += p; });
+  rosca += `<text x="60" y="56" text-anchor="middle" font-size="9" fill="var(--suave)">gastou</text><text x="60" y="71" text-anchor="middle" font-size="${tot >= 10000 ? 11 : 13}" font-weight="700" fill="var(--texto)">${reais(totalGastos).replace(",00", "")}</text></svg>`;
+  document.getElementById("finRosca").innerHTML = rosca;
+  // contas
+  document.getElementById("contasPagas").textContent = contas.length ? `${contasPagas.length} de ${contas.length} pagas` : "";
+  const cx = document.getElementById("listaContas");
+  cx.innerHTML = contas.length ? "" : '<div class="vazio">Cadastre suas contas fixas (luz, aluguel…) no botão “Conta fixa”. Elas se repetem todo mês.</div>';
   contas.forEach(c => {
-    const paga = c.pagas.includes(mesFin);
-    const li = document.createElement("li");
-    if (paga) li.className = "feito";
-    li.innerHTML = `<button class="check">${paga ? "✓" : ""}</button><div class="nome">${seguro(c.nome)}<div class="info">vence dia ${c.dia}</div></div><b>${reais(c.valor)}</b><button class="apagar">✕</button>`;
-    li.querySelector(".check").onclick = () => { c.pagas = paga ? c.pagas.filter(x => x !== mesFin) : [...c.pagas, mesFin]; mudou(); };
-    li.querySelector(".apagar").onclick = () => { if (confirm(`Apagar a conta "${c.nome}"?`)) { financas.contas = financas.contas.filter(x => x !== c); mudou(); } };
-    ulC.appendChild(li);
+    const paga = c.pagas.includes(mesFin), dt = `${mesFin}-${String(Math.min(c.dia, ultimo)).padStart(2, "0")}`, n = diasEntre(HOJE, dt);
+    const [txt, bg, cl] = paga ? ["paga ✓", "#8fe0b033", "#8fe0b0"] : n < 0 ? ["atrasada", "#f5a3a344", "#f5a3a3"] : n === 0 ? ["vence hoje", "#f5a3a333", "#f5a3a3"] : [`em ${n} dia${n > 1 ? "s" : ""}`, "var(--cor-clara)", "var(--suave)"];
+    const div = document.createElement("div"); div.className = "fn-conta" + (paga ? " feito" : "");
+    div.innerHTML = `<div class="fn-dia"><b>${String(c.dia).padStart(2, "0")}</b>${new Date(a, m - 1, 1).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}</div>
+      <div class="nome"><b>${seguro(c.nome)}</b><div class="info">${reais(c.valor)}</div></div><span class="fn-badge" style="background:${bg};color:${cl}">${txt}</span>
+      <button class="apagar" title="Apagar">✕</button><button class="check ${paga ? "marcado" : ""}">${paga ? "✓" : ""}</button>`;
+    div.querySelector(".check").onclick = () => { c.pagas = paga ? c.pagas.filter(x => x !== mesFin) : [...c.pagas, mesFin]; mudou(); };
+    div.querySelector(".apagar").onclick = () => { if (confirm(`Apagar a conta "${c.nome}"?`)) { financas.contas = financas.contas.filter(x => x !== c); mudou(); } };
+    cx.appendChild(div);
   });
-
-  // Entradas
-  document.getElementById("totalEntradas").textContent = reais(totalEntradas);
-  const ulR = document.getElementById("listaEntradas");
-  ulR.innerHTML = entradas.length ? "" : '<div class="vazio">Nenhuma entrada neste mês.</div>';
-  entradas.forEach(r => {
-    const li = document.createElement("li");
-    li.innerHTML = `<div class="nome">${seguro(r.desc)}<div class="info">${deChave(r.data).toLocaleDateString("pt-BR")}</div></div><b>${reais(r.valor)}</b><button class="apagar">✕</button>`;
-    li.querySelector(".apagar").onclick = () => { financas.entradas = financas.entradas.filter(x => x !== r); mudou(); };
-    ulR.appendChild(li);
+  // limites
+  const lim = config.limites || {};
+  document.getElementById("finLimites").innerHTML = CATEGORIAS.filter(c => porCat[c] || lim[c]).map(c => {
+    const v = porCat[c] || 0, l = lim[c];
+    return `<button class="fn-cat" data-c="${c}" style="--c:${corCat(c)}"><span class="em">${EMOJI_CAT[c]}</span><b>${c}</b><small>${reais(v)}${l ? " de " + reais(l) : " · sem limite"}</small><span class="bar"><i style="width:${l ? Math.min(100, v / l * 100) : 0}%;${l && v > l ? "background:#f5a3a3" : ""}"></i></span></button>`;
+  }).join("") + CATEGORIAS.filter(c => lim[c] && porCat[c] > lim[c]).map(c => `<div class="info" style="color:#f5a3a3">⚠️ ${c} passou ${reais(porCat[c] - lim[c])} do limite</div>`).join("") || '<div class="vazio">Os limites aparecem quando você lançar gastos.</div>';
+  document.querySelectorAll("#finLimites [data-c]").forEach(b => b.onclick = () => {
+    const c = b.dataset.c, v = prompt(`Quanto você quer gastar no máximo com ${c} por mês? (deixe vazio para tirar o limite)`, lim[c] || "");
+    if (v === null) return; config.limites = { ...lim }; const n = Number(String(v).replace(",", "."));
+    if (n > 0) config.limites[c] = n; else delete config.limites[c]; mudou();
+  });
+  // movimentações por dia
+  document.getElementById("totalEntradas").textContent = entradas.length ? "+" + reais(totalEntradas) : "";
+  const movs = [...gastos.map(g => ({ ...g, tipo: "g", ref: g })), ...entradas.map(e => ({ ...e, tipo: "e", ref: e }))].sort((x, y) => y.data.localeCompare(x.data) || (y.id || 0) - (x.id || 0));
+  const porDia = {}; movs.forEach(x => (porDia[x.data] = porDia[x.data] || []).push(x));
+  const nomeDia = k => k === HOJE ? "Hoje" : k === chaveDoDia(somarDias(hoje, -1)) ? "Ontem" : deChave(k).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short" });
+  const lg = document.getElementById("listaGastos");
+  lg.innerHTML = movs.length ? "" : '<div class="vazio">Nenhum gasto ou entrada neste mês.<br>Toque em “Gasto” ou “Entrada” acima.</div>';
+  Object.keys(porDia).slice(0, 12).forEach(k => {
+    lg.insertAdjacentHTML("beforeend", `<div class="fn-dia-t">${nomeDia(k)}</div>`);
+    porDia[k].forEach(x => {
+      const div = document.createElement("div"); div.className = "fn-g"; div.style.setProperty("--c", x.tipo === "e" ? "#8fe0b0" : corCat(x.cat));
+      div.innerHTML = `<div class="em">${x.tipo === "e" ? "💵" : EMOJI_CAT[x.cat] || "✨"}</div><div class="nome"><b>${seguro(x.desc || x.cat)}</b><div class="info">${x.tipo === "e" ? "Entrada" : x.cat}</div></div><b style="color:${x.tipo === "e" ? "#8fe0b0" : "#f5a3a3"}">${x.tipo === "e" ? "+" : "−"} ${reais(x.valor)}</b><button class="apagar">✕</button>`;
+      div.querySelector(".apagar").onclick = () => { if (x.tipo === "e") financas.entradas = financas.entradas.filter(y => y !== x.ref); else financas.gastos = financas.gastos.filter(y => y !== x.ref); mudou(); };
+      lg.appendChild(div);
+    });
+  });
+  // 6 meses
+  const meses = [...Array(6)].map((_, i) => { const d = new Date(a, m - 6 + i, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; });
+  const tm = meses.map(totaisMes), mx = Math.max(1, ...tm.flat());
+  document.getElementById("finMeses").innerHTML = meses.map((k, i) => `<div><span><i style="height:${tm[i][0] / mx * 100}%;background:#8fe0b0" title="entrou ${reais(tm[i][0])}"></i><i style="height:${tm[i][1] / mx * 100}%;background:#f5a3a3" title="saiu ${reais(tm[i][1])}"></i></span>${deChave(k + "-01").toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}</div>`).join("");
+  const [, gAnt] = tm[4], [, gAt] = tm[5];
+  document.getElementById("finComp").textContent = gAnt ? (gAt <= gAnt ? `📉 Você gastou ${Math.round((1 - gAt / gAnt) * 100)}% menos que no mês anterior` : `📈 Você gastou ${Math.round((gAt / gAnt - 1) * 100)}% a mais que no mês anterior`) : "";
+  desenharFormFin();
+}
+function desenharFormFin() {
+  document.querySelectorAll("#fTipo button").forEach(b => b.className = b.dataset.t === ff.tipo ? "on " + ff.tipo : "");
+  document.getElementById("fCats").innerHTML = CATEGORIAS.map(c => `<button type="button" style="--c:${corCat(c)}" class="${ff.cat === c ? "on" : ""}" data-c="${c}"><span>${EMOJI_CAT[c]}</span>${c}</button>`).join("");
+  document.querySelectorAll("#fCats button").forEach(b => b.onclick = () => { ff.cat = b.dataset.c; desenharFormFin(); });
+  document.querySelectorAll("#fQuando button").forEach(b => b.classList.toggle("on", b.dataset.q === ff.quando));
+  document.getElementById("fData").style.display = ff.quando === "x" ? "" : "none";
+  document.getElementById("fCatBox").style.display = ff.tipo === "gasto" ? "" : "none";
+  document.getElementById("fQuandoBox").style.display = ff.tipo === "conta" ? "none" : "";
+  document.getElementById("fDiaBox").style.display = ff.tipo === "conta" ? "" : "none";
+  document.getElementById("fDesc").placeholder = ff.tipo === "gasto" ? "Com o quê? (ex.: Almoço)" : ff.tipo === "entrada" ? "De onde veio? (ex.: Salário)" : "Qual conta? (ex.: Luz)";
+  document.getElementById("salvarFin").textContent = ff.tipo === "gasto" ? "Salvar gasto" : ff.tipo === "entrada" ? "Salvar entrada" : "Salvar conta fixa";
+  // gastos de sempre: os 3 mais repetidos
+  const cont = {};
+  financas.gastos.filter(g => g.desc).forEach(g => { const k = g.desc + "|" + g.cat; cont[k] = cont[k] || { n: 0, g }; cont[k].n++; cont[k].g = g; });
+  const top = Object.values(cont).sort((x, y) => y.n - x.n).slice(0, 3);
+  document.getElementById("fRepBox").style.display = ff.tipo === "gasto" && top.length ? "" : "none";
+  document.getElementById("fRep").innerHTML = top.map((t, i) => `<button type="button" data-i="${i}" style="--c:${corCat(t.g.cat)}"><span class="em">${EMOJI_CAT[t.g.cat]}</span>${seguro(t.g.desc)}<b>${reais(t.g.valor)}</b></button>`).join("");
+  document.querySelectorAll("#fRep button").forEach(b => b.onclick = () => {
+    const g = top[b.dataset.i].g; financas.gastos.push({ id: Date.now(), valor: g.valor, desc: g.desc, cat: g.cat, data: dataNoMesVisto() });
+    avisar(`${EMOJI_CAT[g.cat]} ${g.desc} · ${reais(g.valor)} anotado`); mudou();
   });
 }
+function abrirFin(tipo) { ff.tipo = tipo; desenharFormFin(); abrirPainel("painelFin", true); setTimeout(() => document.getElementById("fValor").focus(), 300); }
+document.querySelectorAll(".fn-acoes [data-tipo]").forEach(b => b.onclick = () => abrirFin(b.dataset.tipo));
+document.querySelectorAll("#fTipo button").forEach(b => b.onclick = () => { ff.tipo = b.dataset.t; desenharFormFin(); });
+document.querySelectorAll("#fQuando button").forEach(b => b.onclick = () => { ff.quando = b.dataset.q; desenharFormFin(); });
+document.getElementById("fecharFin").onclick = () => abrirPainel("painelFin", false);
+document.getElementById("salvarFin").onclick = () => {
+  const valor = Number(String(document.getElementById("fValor").value).replace(",", ".")), desc = document.getElementById("fDesc").value.trim();
+  if (!(valor > 0)) { avisar("Coloque o valor 🙂"); document.getElementById("fValor").focus(); return; }
+  const data = ff.quando === "x" ? (document.getElementById("fData").value || dataNoMesVisto()) : ff.quando === "1" ? chaveDoDia(somarDias(hoje, -1)) : (mesFin === mesAtual() ? HOJE : dataNoMesVisto());
+  if (ff.tipo === "gasto") financas.gastos.push({ id: Date.now(), valor, desc, data, cat: ff.cat });
+  else if (ff.tipo === "entrada") financas.entradas.push({ id: Date.now(), valor, desc: desc || "Entrada", data });
+  else {
+    const dia = Number(document.getElementById("fDia").value);
+    if (!desc || !(dia >= 1 && dia <= 31)) { avisar("Diga o nome da conta e o dia que vence."); return; }
+    financas.contas.push({ id: Date.now(), nome: desc, valor, dia, pagas: [] });
+  }
+  avisar(ff.tipo === "gasto" ? "Gasto anotado ✓" : ff.tipo === "entrada" ? "Entrada anotada 💵" : "Conta fixa cadastrada 📅");
+  document.getElementById("fValor").value = ""; document.getElementById("fDesc").value = ""; document.getElementById("fDia").value = "";
+  abrirPainel("painelFin", false); mudou();
+};
 function mudarMesFin(n) { const [a, m] = mesFin.split("-").map(Number); const d = new Date(a, m - 1 + n, 1); mesFin = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; desenharFinancas(); }
 document.getElementById("finAnterior").onclick = () => mudarMesFin(-1);
 document.getElementById("finSeguinte").onclick = () => mudarMesFin(1);
 function dataNoMesVisto() { return HOJE.startsWith(mesFin) ? HOJE : mesFin + "-01"; }
-document.getElementById("formGasto").onsubmit = e => {
-  e.preventDefault();
-  financas.gastos.push({ id: Date.now(), valor: Number(document.getElementById("gValor").value), desc: document.getElementById("gDesc").value.trim(),
-    data: document.getElementById("gData").value || dataNoMesVisto(), cat: (document.querySelector("#gCats input:checked") || {}).value || "Outros" });
-  document.getElementById("gValor").value = ""; document.getElementById("gDesc").value = ""; mudou();
-};
-document.getElementById("formConta").onsubmit = e => {
-  e.preventDefault();
-  financas.contas.push({ id: Date.now(), nome: document.getElementById("cNome").value.trim(), valor: Number(document.getElementById("cValor").value), dia: Number(document.getElementById("cDia").value), pagas: [] });
-  e.target.reset(); mudou();
-};
-document.getElementById("formEntrada").onsubmit = e => {
-  e.preventDefault();
-  financas.entradas.push({ id: Date.now(), desc: document.getElementById("rDesc").value.trim(), valor: Number(document.getElementById("rValor").value), data: dataNoMesVisto() });
-  e.target.reset(); mudou();
-};
 
 /* ================================================================
    PÁGINA LISTAS (mercado, casa, ideias…)
    ================================================================ */
-let listaAtual = Object.keys(listas)[0] || "Mercado";
+let listaAtual = Object.keys(listas)[0] || "Mercado", carrinhoAberto = false, editandoLista = null;
+const EMOJIS_LISTA = ["🛒", "🏠", "💊", "💡", "✈️", "🎁", "📚", "🧳", "🐶", "👶", "🎉", "🔧", "🍳", "👕", "💄", "⭐"];
+const CORES_LISTA = ["#8cc08a", "#e8914a", "#7aa6db", "#e3c565", "#e7a1ad", "#a58bd8"];
+const MODELOS_LISTA = [["🛒", "Mercado", "#8cc08a", ["Arroz", "Feijão", "Leite", "Café", "Ovos", "Pão"]], ["🧳", "Viagem", "#7aa6db", ["Documentos", "Carregador", "Roupas", "Escova de dentes", "Remédios"]],
+  ["🎉", "Festa", "#e7a1ad", ["Bolo", "Bebidas", "Convites", "Decoração", "Gelo"]], ["📦", "Mudança", "#e8914a", ["Caixas", "Fita adesiva", "Etiquetas", "Plástico bolha"]]];
+let fl = { nome: "", icone: "🛒", cor: CORES_LISTA[0], modelo: null };
+function infoLista(n) {
+  config.listasInfo = config.listasInfo || {};
+  if (!config.listasInfo[n]) { const pad = { Mercado: ["🛒", "#8cc08a"], Casa: ["🏠", "#e8914a"], Ideias: ["💡", "#e3c565"] }[n] || ["📝", CORES_LISTA[Object.keys(listas).indexOf(n) % CORES_LISTA.length]]; config.listasInfo[n] = { icone: pad[0], cor: pad[1] }; }
+  return config.listasInfo[n];
+}
+function lembrarItem(n, texto) { config.listasHist = config.listasHist || {}; const h = (config.listasHist[n] || []).filter(t => semAcento(t) !== semAcento(texto)); h.unshift(texto); config.listasHist[n] = h.slice(0, 30); }
 function desenharListas() {
   if (!listas[listaAtual]) listaAtual = Object.keys(listas)[0];
   const abas = document.getElementById("abasListas");
-  abas.innerHTML = Object.keys(listas).map(n => `<button class="${n === listaAtual ? "ativo" : ""}" data-n="${seguro(n)}">${seguro(n)} <small>${listas[n].filter(i => !i.feito).length}</small></button>`).join("") + `<button id="novaLista">+ Nova lista</button>`;
+  abas.innerHTML = Object.keys(listas).map(n => {
+    const it = listas[n], f = it.filter(i => i.feito).length, inf = infoLista(n);
+    return `<button class="ls-card ${n === listaAtual ? "on" : ""}" data-n="${seguro(n)}" style="--c:${inf.cor}"><span class="em">${inf.icone}</span><b>${seguro(n)}</b><small>${it.length - f} para pegar · ${it.length} ite${it.length === 1 ? "m" : "ns"}</small><span class="bar"><i style="width:${it.length ? f / it.length * 100 : 0}%"></i></span></button>`;
+  }).join("") + `<button class="ls-nova" id="novaLista">+ Nova lista</button>`;
   abas.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { listaAtual = b.dataset.n; desenharListas(); });
-  document.getElementById("novaLista").onclick = () => {
-    const nome = (prompt("Nome da nova lista:") || "").trim();
-    if (nome && !listas[nome]) { listas[nome] = []; listaAtual = nome; mudou(); }
-  };
-  const itens = listas[listaAtual] || [];
-  const ul = document.getElementById("itensLista");
-  ul.innerHTML = itens.length ? "" : '<div class="vazio">Lista vazia.</div>';
-  itens.forEach(it => {
-    const li = document.createElement("li");
-    if (it.feito) li.className = "feito";
-    li.innerHTML = `<button class="check">${it.feito ? "✓" : ""}</button><div class="nome">${seguro(it.texto)}</div><button class="apagar">✕</button>`;
-    li.querySelector(".check").onclick = () => { it.feito = !it.feito; mudou(); };
-    li.querySelector(".apagar").onclick = () => { listas[listaAtual] = itens.filter(x => x !== it); mudou(); };
-    ul.appendChild(li);
+  document.getElementById("novaLista").onclick = () => abrirNovaLista();
+  const caixa = document.getElementById("listaAberta");
+  if (!listaAtual) { caixa.innerHTML = '<div class="vazio">Crie sua primeira lista.</div>'; desenharFormLista(); return; }
+  const itens = listas[listaAtual], inf = infoLista(listaAtual), pend = itens.filter(i => !i.feito), feitos = itens.filter(i => i.feito);
+  caixa.style.setProperty("--c", inf.cor);
+  const presentes = new Set(pend.map(i => semAcento(i.texto)));
+  const sug = ((config.listasHist || {})[listaAtual] || []).filter(t => !presentes.has(semAcento(t))).slice(0, 6);
+  const item = it => `<div class="ls-item ${it.feito ? "feito" : ""}" data-i="${itens.indexOf(it)}"><button class="ck">${it.feito ? "✓" : ""}</button><div class="tx">${seguro(it.texto)}${it.obs ? `<small>${seguro(it.obs)}</small>` : ""}</div>
+    <div class="ls-step"><button data-q="-1">−</button><b>${it.qtd || 1}</b><button data-q="1">+</button></div><button class="apagar" title="Tirar da lista">✕</button></div>`;
+  caixa.innerHTML = `<div class="ls-topo"><span class="em">${inf.icone}</span><div><h2>${seguro(listaAtual)}</h2><div class="info">${feitos.length} de ${itens.length} no carrinho</div></div>
+      <div class="acoes"><button id="editarLista">✏️ Editar</button></div></div>
+    <div class="ls-prog"><i style="width:${itens.length ? feitos.length / itens.length * 100 : 0}%"></i></div>
+    <form class="ls-add" id="formItem"><input id="novoItem" placeholder="Adicionar item… ex.: 2 pacotes de café" autocomplete="off"><button type="submit">+</button></form>
+    ${sug.length ? `<div class="ls-sug"><span class="info">Sempre ${listaAtual === "Mercado" ? "compra" : "usa"}:</span>${sug.map(t => `<button data-s="${seguro(t)}">+ ${seguro(t)}</button>`).join("")}</div>` : ""}
+    <div class="ls-itens">${pend.length ? pend.map(item).join("") : `<div class="vazio">${itens.length ? "🎉 Tudo pego!" : "Lista vazia. Escreva acima o que precisa."}</div>`}</div>
+    ${feitos.length ? `<button class="ls-sec" id="verCarrinho"><span>✓ No carrinho</span><span>${feitos.length} ${carrinhoAberto ? "▴" : "▾"}</span></button>${carrinhoAberto ? feitos.map(item).join("") : ""}` : ""}
+    <div class="ls-rod"><button class="zap" id="mandarLista">📤 Mandar no WhatsApp</button><button id="limparFeitos" ${feitos.length ? "" : "disabled"}>🧹 Limpar o carrinho</button></div>`;
+  caixa.querySelectorAll(".ls-item").forEach(el => {
+    const it = itens[el.dataset.i];
+    el.querySelector(".ck").onclick = () => { it.feito = !it.feito; mudou(); };
+    el.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { it.qtd = Math.max(1, (it.qtd || 1) + Number(b.dataset.q)); mudou(); });
+    el.querySelector(".apagar").onclick = () => { lembrarItem(listaAtual, it.texto); listas[listaAtual] = itens.filter(x => x !== it); mudou(); };
   });
+  caixa.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { itens.push({ texto: b.dataset.s, feito: false, qtd: 1 }); mudou(); });
+  document.getElementById("formItem").onsubmit = e => {
+    e.preventDefault(); const c = document.getElementById("novoItem"); let t = c.value.trim(); if (!t) return;
+    let qtd = 1; const m = t.match(/^(\d+)\s*(x\s+)?(.+)$/i); if (m) { qtd = Number(m[1]); t = m[3]; }
+    itens.push({ texto: t[0].toUpperCase() + t.slice(1), feito: false, qtd }); mudou(); setTimeout(() => document.getElementById("novoItem").focus(), 50);
+  };
+  const vc = document.getElementById("verCarrinho"); if (vc) vc.onclick = () => { carrinhoAberto = !carrinhoAberto; desenharListas(); };
+  document.getElementById("limparFeitos").onclick = () => { feitos.forEach(i => lembrarItem(listaAtual, i.texto)); listas[listaAtual] = pend; mudou(); };
+  document.getElementById("editarLista").onclick = () => { editandoLista = listaAtual; fl = { nome: listaAtual, icone: inf.icone, cor: inf.cor, modelo: null }; desenharFormLista(); abrirPainel("painelLista", true); };
+  document.getElementById("mandarLista").onclick = () => {
+    const texto = `${inf.icone} *${listaAtual}*\n` + (pend.length ? pend : itens).map(i => `▫️ ${i.qtd > 1 ? i.qtd + "x " : ""}${i.texto}`).join("\n");
+    if (navigator.share) navigator.share({ text: texto }).catch(() => {});
+    else window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+  };
+  desenharFormLista();
 }
-document.getElementById("formItem").onsubmit = e => {
-  e.preventDefault(); const c = document.getElementById("novoItem");
-  if (c.value.trim() && listas[listaAtual]) { listas[listaAtual].push({ texto: c.value.trim(), feito: false }); c.value = ""; mudou(); }
+function desenharFormLista() {
+  document.getElementById("lsModelosBox").style.display = editandoLista ? "none" : "";
+  document.getElementById("lsModelos").innerHTML = MODELOS_LISTA.map((m, i) => `<button type="button" data-i="${i}" class="${fl.modelo === i ? "on" : ""}">${m[0]} ${m[1]}<small>${m[3].slice(0, 3).join(", ").toLowerCase()}…</small></button>`).join("");
+  document.querySelectorAll("#lsModelos button").forEach(b => b.onclick = () => { const m = MODELOS_LISTA[b.dataset.i]; fl = { nome: listas[m[1]] ? m[1] + " 2" : m[1], icone: m[0], cor: m[2], modelo: Number(b.dataset.i) }; desenharFormLista(); });
+  document.getElementById("lsNome").value = fl.nome;
+  document.getElementById("lsEmojis").innerHTML = EMOJIS_LISTA.map(e => `<button type="button" class="${fl.icone === e ? "on" : ""}">${e}</button>`).join("");
+  document.querySelectorAll("#lsEmojis button").forEach(b => b.onclick = () => { fl.icone = b.textContent; desenharFormLista(); });
+  document.getElementById("lsCores").innerHTML = CORES_LISTA.map(c => `<button type="button" style="background:${c}" class="${fl.cor === c ? "on" : ""}" data-c="${c}"></button>`).join("");
+  document.querySelectorAll("#lsCores button").forEach(b => b.onclick = () => { fl.cor = b.dataset.c; desenharFormLista(); });
+  document.getElementById("tituloFormLista").textContent = editandoLista ? "Editar lista" : "Nova lista";
+  document.getElementById("salvarLista").textContent = editandoLista ? "Salvar" : "Criar lista";
+  document.getElementById("apagarLista").style.display = editandoLista ? "" : "none";
+}
+function abrirNovaLista() { editandoLista = null; fl = { nome: "", icone: "🎁", cor: CORES_LISTA[4], modelo: null }; desenharFormLista(); abrirPainel("painelLista", true); setTimeout(() => document.getElementById("lsNome").focus(), 300); }
+document.getElementById("novaListaBt2").onclick = abrirNovaLista;
+document.getElementById("lsNome").oninput = e => fl.nome = e.target.value;
+document.getElementById("fecharLista").onclick = () => { editandoLista = null; abrirPainel("painelLista", false); desenharFormLista(); };
+document.getElementById("salvarLista").onclick = () => {
+  const nome = document.getElementById("lsNome").value.trim();
+  if (!nome) { avisar("Dê um nome para a lista 🙂"); return; }
+  config.listasInfo = config.listasInfo || {};
+  if (editandoLista) {
+    if (nome !== editandoLista) { if (listas[nome]) { avisar("Já existe uma lista com esse nome."); return; } listas[nome] = listas[editandoLista]; delete listas[editandoLista]; delete config.listasInfo[editandoLista]; }
+  } else {
+    if (listas[nome]) { avisar("Já existe uma lista com esse nome."); return; }
+    listas[nome] = fl.modelo !== null ? MODELOS_LISTA[fl.modelo][3].map(t => ({ texto: t, feito: false, qtd: 1 })) : [];
+  }
+  config.listasInfo[nome] = { icone: fl.icone, cor: fl.cor }; listaAtual = nome;
+  avisar(editandoLista ? "Lista atualizada ✓" : `${fl.icone} Lista criada!`);
+  editandoLista = null; abrirPainel("painelLista", false); mudou();
 };
-document.getElementById("limparFeitos").onclick = () => { if (listas[listaAtual]) { listas[listaAtual] = listas[listaAtual].filter(i => !i.feito); mudou(); } };
 document.getElementById("apagarLista").onclick = () => {
-  if (Object.keys(listas).length > 1 && confirm(`Apagar a lista "${listaAtual}"?`)) { delete listas[listaAtual]; listaAtual = Object.keys(listas)[0]; mudou(); }
+  if (Object.keys(listas).length < 2) { avisar("Você precisa ter pelo menos uma lista."); return; }
+  if (confirm(`Apagar a lista "${editandoLista}" e todos os itens?`)) { delete listas[editandoLista]; listaAtual = Object.keys(listas)[0]; editandoLista = null; abrirPainel("painelLista", false); mudou(); }
 };
 
 /* ---------- Notas ---------- */
@@ -1598,12 +2154,9 @@ notas.oninput = () => gravar("notas", notas.value);
    NOVIDADES v5: mais cartões no Hoje, Bem-estar, Personalizar…
    ================================================================ */
 // Cartões da tela Hoje (você pode esconder em "Personalizar")
-const WIDGETS = [["agora", "⚡ Fazer agora"], ["aneis", "⭕ Anéis do dia"], ["rotina", "🌅 Rotina de hoje"], ["agua", "💧 Água"],
-  ["tarefas", "☑️ Tarefas"], ["sono", "😴 Sono"], ["vence", "⏳ Vence em breve"], ["mente", "🌤️ Minha mente hoje"],
-  ["medalhasSemana", "🥇 Medalhas da semana"], ["desafioMes", "🏁 Desafio do mês"], ["missoes", "🎯 Missões principais"],
-  ["foco", "🧭 Foco da vida"], ["diasSem", "⏱️ Dias sem…"], ["desafios", "🔥 Desafios"], ["suplementos", "💊 Suplementos"],
-  ["lembretes", "🔔 Lembretes"], ["eventos", "🗓️ Próximos 7 dias"], ["areas", "📊 Progresso por área"],
-  ["ciclo", "🌸 Ciclo menstrual"], ["pensamento", "❝ Pensamento do dia"], ["missao", "✨ Missão do dia"]];
+const WIDGETS = [["checkin", "✍️ Conte o seu dia"], ["tarefas", "☑️ Pra fazer hoje"], ["aneis", "⭕ Anéis do dia"], ["agora", "⚡ Fazer agora"],
+  ["sono", "😴 Sono"], ["agua", "💧 Água"], ["semHoje", "⏱️ Dias sem…"], ["missao", "✨ Missão do dia"], ["mente", "🌤️ Minha mente hoje"],
+  ["pensamento", "❝ Pensamento do dia"], ["ciclo", "🌸 Ciclo menstrual (em Bem-estar)"]];
 
 // Temas de cores (claros e escuros com efeito de vidro)
 function temaClaro(id, nome, fundo, cartao, texto, suave, borda, cor, corClara, destaque) {
@@ -1682,6 +2235,29 @@ function anelSvg(r, pct, cor, larg = 10) {
   return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--borda)" stroke-width="${larg}"/>` + (p > 0 ?
     `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${cor}" stroke-width="${larg}" stroke-linecap="round" pathLength="100" stroke-dasharray="${p} 100" transform="rotate(-90 60 60)"/>` : "");
 }
+// Números em "pontinhos" luminosos (5x7)
+const FONTE_PIX = { 0: "01110100011001110101110011000101110", 1: "00100011000010000100001000010001110", 2: "01110100010000100010001000100011111", 3: "11110000010000101110000010000111110", 4: "00010001100101010010111110001000010", 5: "11111100001111000001000011000101110", 6: "00110010001000011110100011000101110", 7: "11111000010001000100010000100001000", 8: "01110100011000101110100011000101110", 9: "01110100011000101111000010001001100" };
+function pixels(txt, cor, t = 6, g = 2) {
+  let out = "", x = 0;
+  for (const ch of txt) {
+    const f = FONTE_PIX[ch]; if (!f) continue;
+    for (let i = 0; i < 35; i++) if (f[i] === "1") out += `<rect x="${x + (i % 5) * (t + g)}" y="${Math.floor(i / 5) * (t + g)}" width="${t}" height="${t}" rx="1.5" fill="${cor}"/>`;
+    x += 5 * (t + g) + t;
+  }
+  return `<svg class="v-pix" width="${x}" height="${7 * (t + g)}" viewBox="0 0 ${x} ${7 * (t + g)}" style="filter:drop-shadow(0 0 6px ${cor})">${out}</svg>`;
+}
+// Anéis feitos de pontinhos que acendem
+function aneisPontos(lista) {
+  let s = "";
+  lista.forEach(([r, pct, cor]) => {
+    const n = Math.round(2 * Math.PI * r / 8), p = Math.max(0, Math.min(100, pct)) / 100;
+    for (let k = 0; k < n; k++) {
+      const a = -Math.PI / 2 + 2 * Math.PI * k / n, on = k / n < p;
+      s += `<circle cx="${(70 + r * Math.cos(a)).toFixed(1)}" cy="${(70 + r * Math.sin(a)).toFixed(1)}" r="2.6" fill="${on ? cor : "rgba(160,160,200,.18)"}"${on ? ` style="filter:drop-shadow(0 0 3px ${cor})"` : ""}/>`;
+    }
+  });
+  return s;
+}
 function litros(copos) { return (copos * 0.25).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " L"; }
 function avisar(texto) {
   const a = document.createElement("div"); a.className = "aviso"; a.textContent = texto;
@@ -1701,7 +2277,7 @@ function checksDoMes(mes) {
    CARTÕES NOVOS DA TELA HOJE
    ================================================================ */
 function desenharExtrasHoje(hs, ts, d) {
-  document.querySelectorAll("[data-widget]").forEach(c => c.hidden = config.ocultos.includes(c.dataset.widget));
+  document.querySelectorAll("[data-widget]").forEach(c => c.hidden = WIDGETS.some(w => w[0] === c.dataset.widget) && config.ocultos.includes(c.dataset.widget));
   const feitosH = hs.filter(h => h.feitos.includes(HOJE)).length, feitosT = ts.filter(t => t.feitaEm).length;
 
   // --- Fazer agora: próximo hábito pendente + deslize para concluir
@@ -1709,12 +2285,12 @@ function desenharExtrasHoje(hs, ts, d) {
   const horaPadrao = { manha: "08:00", tarde: "14:00", noite: "20:00" };
   pend.sort((a, b) => (a.horario || horaPadrao[a.periodo]).localeCompare(b.horario || horaPadrao[b.periodo]));
   const agora = document.getElementById("agora");
-  if (!pend.length) agora.innerHTML = `<div class="vazio">${hs.length ? "🎉 Tudo da rotina feito hoje!" : "Crie hábitos para ver aqui o próximo passo."}</div>`;
+  if (!pend.length) agora.innerHTML = hs.length ? `<div class="ag"><div class="icone">🎉</div><div class="nome"><b>Tudo da rotina feito hoje!</b><div class="info">Pode descansar sem culpa.</div></div></div>` : "";
   else {
     const h = pend[0];
-    agora.innerHTML = `<div class="flex" style="flex-wrap:nowrap"><div class="icone" style="width:52px;height:52px;font-size:1.5rem">${seguro(h.icone)}</div>
-      <div class="nome"><b style="font-size:1.1rem">${seguro(h.nome)}</b><div class="info">${h.horario || PERIODOS.find(p => p.id === h.periodo).titulo}${pend.length > 1 ? ` · depois: ${seguro(pend[1].nome)}` : ""}</div></div></div>
-      <div class="deslizar"><span>deslize para concluir →</span><input type="range" min="0" max="100" value="0" id="deslizarAgora"></div>`;
+    agora.innerHTML = `<div class="ag"><div class="icone">${seguro(h.icone)}</div>
+      <div class="nome"><small>FAZER AGORA</small><b style="font-size:1.1rem">${seguro(h.nome)}</b><div class="info">${h.horario || PERIODOS.find(p => p.id === h.periodo).titulo}${pend.length > 1 ? ` · depois: ${seguro(pend[1].nome)}` : ""}</div></div></div>
+      <div class="deslizar"><span>${seguro(h.nome)} → deslize para concluir</span><input type="range" min="0" max="100" value="0" id="deslizarAgora"></div>`;
     const r = document.getElementById("deslizarAgora");
     r.oninput = () => { if (Number(r.value) >= 95) { marcar(h, HOJE, true); mudou(); } };
     r.onchange = () => { if (Number(r.value) < 95) r.value = 0; };
@@ -1725,23 +2301,26 @@ function desenharExtrasHoje(hs, ts, d) {
   const pPlano = total ? (feitosH + feitosT) / total * 100 : 0;
   const pAgua = d.agua / config.metaAgua * 100;
   const pHab = hs.length ? feitosH / hs.length * 100 : 0;
-  document.getElementById("aneis").innerHTML = `<div class="flex" style="gap:18px;flex-wrap:nowrap">
-    <svg viewBox="0 0 120 120" width="130" height="130" style="flex-shrink:0">${anelSvg(52, pPlano, "#e8914a")}${anelSvg(39, pAgua, "#5aa6dc")}${anelSvg(26, pHab, "#7cc47a")}</svg>
-    <div class="legenda" style="min-width:0;flex:1">
-      <div><span><i class="ponto" style="background:#e8914a"></i>Plano do dia</span><b>${Math.round(pPlano)}%</b></div>
-      <div><span><i class="ponto" style="background:#5aa6dc"></i>Água</span><b>${Math.min(100, Math.round(pAgua))}%</b></div>
-      <div><span><i class="ponto" style="background:#7cc47a"></i>Hábitos</span><b>${Math.round(pHab)}%</b></div>
+  document.getElementById("aneis").innerHTML = `<div class="v-aneis">
+    <svg viewBox="0 0 140 140" width="132" height="132" style="flex-shrink:0">${aneisPontos([[62, pPlano, "#f9a8d4"], [48, pAgua, "#93c5fd"], [34, pHab, "#c4b5fd"]])}</svg>
+    <div class="legenda">
+      <div><span><i class="ponto" style="background:#f9a8d4"></i>Plano do dia</span><b>${Math.round(pPlano)}%</b></div>
+      <div><span><i class="ponto" style="background:#93c5fd"></i>Água</span><b>${Math.min(100, Math.round(pAgua))}%</b></div>
+      <div><span><i class="ponto" style="background:#c4b5fd"></i>Hábitos</span><b>${Math.round(pHab)}%</b></div>
     </div></div>`;
 
   // --- Água: copo que enche, + copo, + garrafa, desfazer
   const meta = config.metaAgua, pctA = Math.min(100, d.agua / meta * 100);
   document.getElementById("aguaTexto").textContent = `${d.agua}/${meta} copos`;
-  document.getElementById("agua").innerHTML = `<div class="agua-box">
-    <div class="copo-grande"><div class="nivel" style="height:${pctA}%"></div><b>${Math.round(pctA)}%</b></div>
-    <div style="flex:1;min-width:0"><b style="font-size:1.6rem">${litros(d.agua)}</b> <span class="info">de ${litros(meta)}</span>
-      <div class="segmentos">${[...Array(meta)].map((_, i) => `<i class="${i < d.agua ? "sim" : ""}"></i>`).join("")}</div>
-      <div class="flex" style="gap:6px"><button class="botao-leve" data-a="1">+ Copo</button><button class="botao-leve" data-a="2">+ Garrafa</button><button class="botao-leve" data-a="-1" title="Desfazer">↶</button></div>
-      <div class="info" style="margin-top:6px">copo = 250 ml · garrafa = 500 ml</div></div></div>`;
+  const nivel = 94 - pctA * 0.86;
+  document.getElementById("agua").innerHTML = `<div style="display:flex;align-items:center;gap:14px">
+    <svg viewBox="0 0 80 100" width="74" style="flex-shrink:0"><defs><linearGradient id="gAgua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ad0ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient><clipPath id="cCopo"><path d="M9 7 L71 7 L63.5 93 L16.5 93 Z"/></clipPath></defs>
+      <path d="M8 6 L72 6 L64 94 L16 94 Z" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+      <g clip-path="url(#cCopo)"><path d="M0 ${nivel} Q20 ${nivel - 5} 40 ${nivel} T80 ${nivel} V100 H0 Z" fill="url(#gAgua)" opacity=".92"/></g></svg>
+    <div><div style="display:flex;align-items:flex-end;gap:8px">${pixels(String(d.agua), "#9ad0ff", 6)}<span class="info">de ${meta} copos</span></div>
+      <div class="info" style="margin-top:6px">${litros(d.agua)} de ${litros(meta)}</div></div></div>
+    <div class="v-seg">${[...Array(meta)].map((_, i) => `<i class="${i < d.agua ? "sim" : ""}"></i>`).join("")}</div>
+    <div class="v-btn3"><button data-a="1">+ copo</button><button data-a="2">+ garrafa 0,5 L</button><button data-a="-1">↶ desfazer</button></div>`;
   document.querySelectorAll("#agua [data-a]").forEach(b => b.onclick = () => { d.agua = Math.max(0, Math.min(30, (d.agua || 0) + Number(b.dataset.a))); mudou(); });
 
   // --- Sono: medidor em meia-lua + horários
@@ -1749,16 +2328,19 @@ function desenharExtrasHoje(hs, ts, d) {
   const ponto = f => { const ang = Math.PI * (1 - Math.min(1, f)); return [(100 + 80 * Math.cos(ang)).toFixed(1), (100 - 80 * Math.sin(ang)).toFixed(1)]; };
   const [mx, my] = ponto(metaS / 12);
   document.getElementById("sonoTexto").textContent = horas ? (horas >= metaS ? "meta batida 🌙" : `faltou ${(metaS - horas).toLocaleString("pt-BR")}h`) : "";
-  document.getElementById("sonoBox").innerHTML = `<svg viewBox="0 0 200 112" width="100%" style="max-width:260px;display:block;margin:0 auto">
-      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--borda)" stroke-width="14" stroke-linecap="round"/>
-      ${horas ? `<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#9b8ae0" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.min(100, horas / 12 * 100)} 100"/>` : ""}
-      <circle cx="${mx}" cy="${my}" r="5" fill="var(--texto)"/>
-      <text x="100" y="86" text-anchor="middle" font-size="26" font-weight="700" fill="var(--texto)">${horas ? horas.toLocaleString("pt-BR") + "h" : "–"}</text>
-      <text x="100" y="104" text-anchor="middle" font-size="10" fill="var(--suave)">meta ${metaS}h</text></svg>
-    <div class="flex" style="justify-content:center;margin-top:8px">
-      <label class="info">Deitei <input type="time" id="deitei" value="${d.deitei || ""}" style="padding:6px 8px"></label>
-      <label class="info">Acordei <input type="time" id="acordei" value="${d.acordei || ""}" style="padding:6px 8px"></label>
-      <label class="info">ou horas <input type="number" id="sono" min="0" max="16" step="0.5" value="${d.sono ?? ""}" style="width:70px;padding:6px 8px"></label>
+  let tracos = "";
+  for (let k = 0; k <= 40; k++) {
+    const a = Math.PI + Math.PI * k / 40, on = horas && k <= Math.min(40, horas / 12 * 40), [r1, r2] = k % 5 ? [82, 98] : [76, 100];
+    tracos += `<line x1="${(110 + r1 * Math.cos(a)).toFixed(1)}" y1="${(115 + r1 * Math.sin(a)).toFixed(1)}" x2="${(110 + r2 * Math.cos(a)).toFixed(1)}" y2="${(115 + r2 * Math.sin(a)).toFixed(1)}" stroke="${on ? "#e9d5ff" : "rgba(160,160,200,.25)"}" stroke-width="2.4" stroke-linecap="round"/>`;
+  }
+  [["Ruim", 4], ["Ok", 16], ["Bom", 27], ["Ótimo", 37]].forEach(([t, k]) => { const a = Math.PI + Math.PI * k / 40; tracos += `<text x="${(110 + 112 * Math.cos(a)).toFixed(0)}" y="${(118 + 112 * Math.sin(a)).toFixed(0)}" font-size="8" fill="var(--suave)" text-anchor="middle">${t}</text>`; });
+  document.getElementById("sonoBox").innerHTML = `<svg viewBox="-22 -6 264 128" width="100%" style="display:block">${tracos}</svg>
+    <div class="v-sono-h">${horas ? pixels(String(Math.round(horas)), "#fde68a", 5) : '<b style="font-size:2rem">–</b>'}<b style="color:var(--suave)">h</b></div>
+    <div class="info" style="text-align:center;margin-top:6px">meta ${metaS}h${d.deitei && d.acordei ? ` · ${d.deitei} → ${d.acordei}` : ""}</div>
+    <div class="v-horas">
+      <label>Deitei <input type="time" id="deitei" value="${d.deitei || ""}"></label>
+      <label>Acordei <input type="time" id="acordei" value="${d.acordei || ""}"></label>
+      <label>ou horas <input type="number" id="sono" min="0" max="16" step="0.5" value="${d.sono ?? ""}"></label>
     </div>`;
   const calcSono = () => {
     d.deitei = document.getElementById("deitei").value; d.acordei = document.getElementById("acordei").value;
@@ -1839,7 +2421,19 @@ function desenharExtrasHoje(hs, ts, d) {
     document.getElementById("focoTarefa").onclick = () => { novaTarefa(ideia); mudou(); };
   }
 
-  // --- Dias sem…
+  // --- Dias sem… (destaque na Hoje: o primeiro contador)
+  const semH = document.getElementById("semHoje");
+  if (contadores.length) {
+    const c0 = contadores[0], n0 = Math.max(0, diasEntre(c0.inicio, HOJE)), alvo0 = n0 < 7 ? 7 : n0 < 30 ? 30 : n0 < 100 ? 100 : n0 + 100;
+    document.getElementById("semTitulo").textContent = c0.nome;
+    semH.innerHTML = `<div class="v-medalha"><div>${pixels(String(n0), "#fde68a", 6)}<div style="margin-top:10px"><b>dias ${seguro(c0.nome.toLowerCase().replace(/^sem /, "sem "))}</b><div class="info">próxima medalha: ${alvo0} dias</div></div></div>
+      <svg viewBox="0 0 80 80" width="84" style="flex-shrink:0"><circle cx="40" cy="40" r="34" fill="none" stroke="var(--borda)" stroke-width="6"/><circle cx="40" cy="40" r="34" fill="none" stroke="#f9a8d4" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(1, n0 / alvo0 * 100)} 100" transform="rotate(-90 40 40)"/><text x="40" y="49" text-anchor="middle" font-size="24">🏅</text></svg></div>`;
+  } else {
+    document.getElementById("semTitulo").textContent = "Dias sem…";
+    semH.innerHTML = `<div class="info" style="margin-bottom:10px">Conte quantos dias você está sem algo que quer deixar. Toque para começar:</div>
+      <div class="v-btn3">${PRESETS_SEM.slice(0, 4).map(p => `<button data-sem="${p}">+ ${p}</button>`).join("")}</div>`;
+    semH.querySelectorAll("[data-sem]").forEach(b => b.onclick = () => { contadores.push({ id: Date.now(), nome: b.dataset.sem, inicio: HOJE, recorde: 0 }); mudou(); });
+  }
   const caixaS = document.getElementById("diasSem");
   caixaS.innerHTML = (contadores.length ? "<ul>" + contadores.map((c, i) => {
     const n = Math.max(0, diasEntre(c.inicio, HOJE)), med = n >= 100 ? "🥇" : n >= 30 ? "🥈" : n >= 7 ? "🥉" : "";
@@ -2122,7 +2716,7 @@ document.getElementById("bemSeguinte").onclick = () => mudarMesBem(1);
 function desenharPersonalizar() {
   document.getElementById("paletas").innerHTML = TEMAS.map(t => `<button class="paleta ${t.id === config.tema ? "ativo" : ""}" data-t="${t.id}">
     <div style="background:${t.v.fundoimg};background-color:${t.v.fundo}"><i style="background:${t.v.cor}"></i><i style="background:${t.escuro ? "rgba(255,255,255,.25)" : t.v.cartao}"></i><i style="background:${t.v.destaque}"></i></div>${t.nome}${t.escuro ? " 🌙" : ""}</button>`).join("");
-  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { config.tema = b.dataset.t; aplicarTema(); mudou(); });
+  document.querySelectorAll("#paletas [data-t]").forEach(b => b.onclick = () => { config.tema = b.dataset.t; aplicarTema(); mudou(); });
   document.getElementById("opcoesWidgets").innerHTML = WIDGETS.map(([id, nome]) =>
     `<label class="marcar"><input type="checkbox" data-w="${id}" ${config.ocultos.includes(id) ? "" : "checked"}> ${nome}</label>`).join("");
   document.querySelectorAll("[data-w]").forEach(c => c.onchange = () => {
@@ -2131,6 +2725,7 @@ function desenharPersonalizar() {
   const ma = document.getElementById("cfgAgua"), ms = document.getElementById("cfgSono");
   if (document.activeElement !== ma) ma.value = config.metaAgua;
   if (document.activeElement !== ms) ms.value = config.metaSono;
+  if (typeof desenharAvisos === "function" && document.getElementById("cfgAvisos")) desenharAvisos();
 }
 document.getElementById("cfgAgua").onchange = e => { config.metaAgua = Math.max(1, Math.min(30, Math.round(Number(e.target.value) || 8))); mudou(); };
 document.getElementById("cfgSono").onchange = e => { config.metaSono = Math.max(4, Math.min(12, Number(e.target.value) || 8)); mudou(); };
@@ -2318,13 +2913,62 @@ document.querySelectorAll("[data-rapido]").forEach(b => b.onclick = () => {
 });
 
 /* ================================================================
+   MOSAICO DA TELA HOJE: encaixa os cartões sem buracos.
+   Cada cartão vai para a coluna mais baixa, e o último de cada
+   coluna estica para todas terminarem na mesma linha.
+   ================================================================ */
+let _mosaicoPedido = false;
+function arrumarMosaico() {
+  const m = document.getElementById("mosaico");
+  if (!m || !m.offsetParent) return;
+  const ESP = 16;
+  const ncol = getComputedStyle(m).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+  const cards = [...m.children].filter(c => !c.hidden && getComputedStyle(c).display !== "none");
+  cards.forEach(c => { c.style.minHeight = ""; });
+  const alt = Array(ncol).fill(0), ult = Array(ncol).fill(null), hs = new Map();
+  cards.forEach(c => {
+    const h = Math.ceil(c.offsetHeight);
+    let col = 0; for (let i = 1; i < ncol; i++) if (alt[i] < alt[col] - 2) col = i;
+    c.style.gridColumn = String(col + 1);
+    c.style.gridRow = (alt[col] + 1) + " / span " + (h + ESP);
+    hs.set(c, h); alt[col] += h + ESP; ult[col] = c;
+  });
+  if (ncol > 1) {
+    const fim = Math.max(...alt);
+    ult.forEach((c, i) => {
+      if (!c || alt[i] === fim) return;
+      const h = hs.get(c) + (fim - alt[i]);
+      c.style.minHeight = h + "px";
+      c.style.gridRow = (alt[i] - hs.get(c) - ESP + 1) + " / span " + (h + ESP);
+    });
+  }
+}
+function pedirMosaico() {
+  if (_mosaicoPedido) return; _mosaicoPedido = true;
+  requestAnimationFrame(() => { _mosaicoPedido = false; arrumarMosaico(); });
+}
+(() => {
+  const m = document.getElementById("mosaico");
+  if (!m) return;
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(pedirMosaico);
+    [...m.children].forEach(c => ro.observe(c));
+    ro.observe(m);
+  }
+  new MutationObserver(pedirMosaico).observe(m, { subtree:true, attributeFilter:["hidden"] });
+  window.addEventListener("resize", pedirMosaico);
+  if (document.fonts) document.fonts.ready.then(pedirMosaico);
+  pedirMosaico();
+})();
+
+/* ================================================================
    MENU, TEMA E INÍCIO
    ================================================================ */
 function irPara(id) {
   document.querySelectorAll(".pagina").forEach(p => p.classList.toggle("ativa", p.id === id));
   document.querySelectorAll("nav [data-pagina]").forEach(b => b.classList.toggle("ativo", b.dataset.pagina === id));
   window.scrollTo(0, 0);
-  moverIndicador(); animarEntrada(id);
+  moverIndicador(); animarEntrada(id); pedirMosaico();
   const bt = document.querySelector(`nav [data-pagina="${id}"] span`);
   if (bt) document.getElementById("paginaMovel").textContent = bt.textContent;
   document.querySelectorAll("[data-rapido]").forEach(b => b.classList.toggle("ativo", b.dataset.rapido === id));
@@ -2333,11 +2977,6 @@ document.querySelectorAll("nav [data-pagina]").forEach(b => b.onclick = () => ir
 
 // Preenche as opções dos formulários
 const opcoesAreas = AREAS.map(a => `<option>${a}</option>`).join("");
-document.getElementById("hArea").innerHTML = opcoesAreas;
-document.getElementById("mArea").innerHTML = opcoesAreas;
-document.getElementById("hDias").innerHTML = NOMES_DIAS.map((n, i) => `<label><input type="checkbox" value="${i}" checked><span>${n}</span></label>`).join("");
-document.getElementById("gCats").innerHTML = CATEGORIAS.map((c, i) => `<label><input type="radio" name="cat" value="${c}" ${i === 0 ? "checked" : ""}><span><i class="ponto" style="background:${CORES[i % CORES.length]}"></i>${c}</span></label>`).join("");
-document.getElementById("gData").value = HOJE;
 document.getElementById("bCat").innerHTML = CATS_BLOCO.map(c => `<option>${c[0]}</option>`).join("");
 limparFormHabito();
 
@@ -2347,13 +2986,107 @@ function desenharTudo() {
   desenharBemEstar(); desenharPersonalizar(); verificarMedalhasNovas();
   colocarIcones();
 }
+// Liga o modo offline quando o app está publicado na internet (não funciona abrindo o arquivo direto)
+
+/* ================================================================
+   INSTALAR NO CELULAR + LEMBRETES (notificações)
+   ================================================================ */
+let pedidoInstalar = null;
+const instalado = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const ehIphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedidoInstalar = e; mostrarBarraInstalar(); });
+window.addEventListener("appinstalled", () => { document.getElementById("barraInstalar").hidden = true; avisar("App instalado! 🎉 Abra pelo ícone."); });
+function mostrarBarraInstalar() {
+  const fechadoEm = Number(localStorage.getItem("instalarFechado") || 0);
+  const mostrar = !instalado() && innerWidth <= 760 && Date.now() - fechadoEm > 5 * 864e5 && (pedidoInstalar || ehIphone || /android/i.test(navigator.userAgent));
+  document.getElementById("barraInstalar").hidden = !mostrar;
+}
+let soInst = ehIphone ? "iphone" : "android";
+function desenharInstalar() {
+  document.querySelectorAll("#instAbas button").forEach(b => b.classList.toggle("on", b.dataset.so === soInst));
+  const passos = soInst === "iphone" ? [
+    ["Abra o site no Safari", location.host + location.pathname.replace(/index\.html$/, "")],
+    ["Toque em Compartilhar", "o quadradinho com a seta para cima ⬆️, na barra de baixo"],
+    ["“Adicionar à Tela de Início”", "role a lista, toque nessa opção ➕ e depois em Adicionar"],
+    ["Pronto! Abra pelo ícone", "e ligue os lembretes em Personalizar → Lembretes no celular"],
+  ] : [
+    ["Abra o site no Chrome", location.host + location.pathname.replace(/index\.html$/, "")],
+    ["Toque nos 3 pontinhos ⋮", "no canto de cima, à direita"],
+    ["“Instalar app” ou “Adicionar à tela inicial”", "e confirme em Instalar"],
+    ["Pronto! Abra pelo ícone", "e ligue os lembretes em Personalizar → Lembretes no celular"],
+  ];
+  document.getElementById("instPassos").innerHTML = passos.map((p, i) => `<div class="in-passo"><span class="n">${i + 1}</span><div><b>${p[0]}</b><small>${seguro(p[1])}</small></div></div>`).join("");
+}
+document.querySelectorAll("#instAbas button").forEach(b => b.onclick = () => { soInst = b.dataset.so; desenharInstalar(); });
+async function instalarApp() {
+  if (pedidoInstalar) { pedidoInstalar.prompt(); const r = await pedidoInstalar.userChoice; pedidoInstalar = null; if (r.outcome === "accepted") document.getElementById("barraInstalar").hidden = true; return; }
+  if (instalado()) { avisar("O app já está instalado neste aparelho ✓"); return; }
+  desenharInstalar(); abrirPainel("folhaInstalar", true);
+}
+document.getElementById("instalarBt").onclick = instalarApp;
+document.getElementById("abrirInstalar2").onclick = instalarApp;
+document.getElementById("instalarX").onclick = () => { localStorage.setItem("instalarFechado", Date.now()); document.getElementById("barraInstalar").hidden = true; };
+document.getElementById("fecharInstalar").onclick = document.getElementById("instOk").onclick = () => abrirPainel("folhaInstalar", false);
+addEventListener("resize", mostrarBarraInstalar);
+mostrarBarraInstalar();
+
+// Lembretes: funcionam com o app aberto ou minimizado (sem servidor)
+const AVISOS = [["habitos", "⏰ Avisar meus hábitos", "no horário de cada um"], ["agua", "💧 Lembrar de beber água", "a cada 2 horas, das 8h às 20h"],
+  ["noite", "🌙 Resumo da noite", "“como foi seu dia?”", "21:30"], ["bomdia", "☀️ Bom dia com o plano do dia", "", "07:00"]];
+function cfgAvisos() { return config.avisos = Object.assign({ habitos: false, agua: false, noite: false, bomdia: false, horaNoite: "21:30", horaBomdia: "07:00" }, config.avisos || {}); }
+function desenharAvisos() {
+  const c = cfgAvisos(), cx = document.getElementById("cfgAvisos");
+  cx.innerHTML = AVISOS.map(([k, t, d, h]) => `<div class="in-lin" data-av="${k}"><div class="tx"><b>${t}</b>${d ? `<small>${d}</small>` : ""}</div>${h ? `<input type="time" data-h="${k}" value="${k === "noite" ? c.horaNoite : c.horaBomdia}">` : ""}<div class="switch ${c[k] ? "on" : ""}"><i></i></div></div>`).join("");
+  cx.querySelectorAll("[data-av]").forEach(l => l.onclick = async e => {
+    if (e.target.tagName === "INPUT") return;
+    const k = l.dataset.av;
+    if (!c[k] && !(await pedirPermissao())) return;
+    c[k] = !c[k]; mudou();
+  });
+  cx.querySelectorAll("[data-h]").forEach(i => i.onchange = () => { c[i.dataset.h === "noite" ? "horaNoite" : "horaBomdia"] = i.value; mudou(); });
+  const st = !("Notification" in window) ? (ehIphone ? "No iPhone, os lembretes funcionam depois de instalar o app na tela de início." : "Este navegador não permite notificações.")
+    : Notification.permission === "denied" ? "As notificações estão bloqueadas. Libere nas configurações do navegador/celular para este site."
+    : "Os avisos chegam com o app aberto ou minimizado. Aviso com o app totalmente fechado vem numa próxima versão.";
+  document.getElementById("avisoStatus").textContent = st;
+}
+async function pedirPermissao() {
+  if (!("Notification" in window)) { avisar(ehIphone ? "Instale o app na tela de início para receber avisos no iPhone." : "Este navegador não permite notificações."); return false; }
+  if (Notification.permission === "granted") return true;
+  const p = await Notification.requestPermission();
+  if (p !== "granted") { avisar("Sem permissão, não dá para avisar 😕"); return false; }
+  return true;
+}
+async function notificar(titulo, corpo, tag) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return false;
+  const op = { body: corpo, tag, icon: "icones/icone-192.png", badge: "icones/icone-192.png" };
+  try { const reg = "serviceWorker" in navigator && await navigator.serviceWorker.getRegistration(); if (reg) { await reg.showNotification(titulo, op); return true; } } catch (e) {}
+  try { new Notification(titulo, op); return true; } catch (e) { return false; }
+}
+document.getElementById("testarAviso").onclick = async () => { if (await pedirPermissao()) { await notificar("🔔 Tudo certo!", "É assim que os lembretes do Minha Rotina vão chegar.", "teste"); desenharAvisos(); } };
+function checarAvisos() {
+  const c = cfgAvisos(); if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const agora = new Date(), hm = `${String(agora.getHours()).padStart(2, "0")}:${String(agora.getMinutes()).padStart(2, "0")}`, k = chaveDoDia(agora);
+  const feitos = ler("avisados", {}); Object.keys(feitos).forEach(x => { if (!x.startsWith(k)) delete feitos[x]; });
+  const uma = (id, t, b) => { const ch = k + "|" + id; if (feitos[ch]) return; feitos[ch] = 1; notificar(t, b, id); };
+  if (c.habitos) doDia(agora).filter(h => h.horario && !h.feitos.includes(k)).forEach(h => {
+    const [hh, mm] = h.horario.split(":").map(Number), min = hh * 60 + mm - (agora.getHours() * 60 + agora.getMinutes());
+    if (min <= 2 && min > -30) uma("h" + h.id, `${h.icone} ${h.nome}`, min > 0 ? `Daqui a ${min} minuto${min > 1 ? "s" : ""}${h.passos.length ? ` · ${h.passos.length} passos` : ""}` : "Está na hora! Toque para marcar.");
+  });
+  if (c.agua && agora.getHours() >= 8 && agora.getHours() <= 20 && agora.getHours() % 2 === 0 && agora.getMinutes() < 15) {
+    const d = diario[k] || { agua: 0 }; if ((d.agua || 0) < config.metaAgua) uma("agua" + agora.getHours(), "💧 Hora de beber água", `Você está em ${d.agua || 0} de ${config.metaAgua} copos hoje`);
+  }
+  if (c.noite && hm >= c.horaNoite && hm < "23:59") uma("noite", "🌙 Como foi seu dia?", "Toque para anotar e ver seu resumo.");
+  if (c.bomdia && hm >= c.horaBomdia && hm < "12:00") { const n = doDia(agora).length; uma("bomdia", "☀️ Bom dia!", n ? `Hoje você tem ${n} hábito${n > 1 ? "s" : ""} na rotina. Bora?` : "Que tal planejar o seu dia?"); }
+  gravar("avisados", feitos);
+}
+setInterval(checarAvisos, 30000); setTimeout(checarAvisos, 4000);
+
 aplicarTema();
 salvarTudo(); // grava o formato novo dos dados
 desenharTudo();
 moverIndicador(); animarEntrada("hoje");
 window.addEventListener("resize", moverIndicador);
 setTimeout(() => document.documentElement.classList.remove("carregando"), 60);
-// Liga o modo offline quando o app está publicado na internet (não funciona abrindo o arquivo direto)
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
 </script>
 </body>

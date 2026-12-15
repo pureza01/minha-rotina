@@ -1,6 +1,6 @@
 /* "Ajudante offline": guarda o app no celular/PC para abrir mesmo sem internet.
    Sempre que mudar o app, aumente o número da VERSAO para o navegador baixar a nova. */
-const VERSAO = "rotina-v4";
+const VERSAO = "rotina-v5";
 const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icones/icone-192.png", "./icones/icone-512.png", "./icones/favicon.png"];
 
 self.addEventListener("install", e => {
@@ -18,4 +18,13 @@ self.addEventListener("fetch", e => {
       return resp;
     }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("./index.html")))
   );
+});
+
+// Ao tocar numa notificação, abre (ou traz para frente) o app
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if ("focus" in c) return c.focus();
+    return self.clients.openWindow("./");
+  }));
 });
