@@ -267,6 +267,7 @@
     /* Aviso de medalha nova */
     .aviso { position:fixed; left:50%; top:20px; transform:translateX(-50%); background:var(--destaque); color:var(--sobre-destaque); padding:12px 22px; border-radius:99px; z-index:20; box-shadow:var(--sombra); animation:surgir .4s; font-weight:500; }
     @keyframes surgir { from { opacity:0; transform:translate(-50%,-12px); } }
+    @media (max-width:760px) { .aviso { top:auto; bottom:96px; white-space:nowrap; } }
     .grupo { font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:var(--suave); margin:12px 0 2px; }
     .pontos-nivel { color:var(--cor); letter-spacing:1px; font-size:.7rem; }
 
@@ -274,7 +275,7 @@
        VISUAL v6: vidro, brilhos no fundo, ícones e animações
        ================================================================ */
     :root { --ease:cubic-bezier(.22,1,.36,1); --vidro:rgba(255,255,255,.5); --aro:rgba(255,255,255,.6); --aura1:transparent; --aura2:transparent; --aura3:transparent; }
-    .aura { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+    .aura { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
     .aura i { position:absolute; border-radius:50%; }
     .aura i::before { content:""; position:absolute; inset:0; border-radius:50%; animation:flutuar 40s ease-in-out infinite alternate; }
     .aura .a1 { width:110vmax; height:40vmax; top:-8vmax; left:-30vmax; rotate:-22deg; }
@@ -333,6 +334,58 @@
     .animar .nivel { transform-origin:bottom; animation:crescerY 1.3s var(--ease) both; animation-delay:.35s; }
     .palavra { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.12em; margin-bottom:-.12em; }
     .letra { display:inline-block; animation:letra .9s var(--ease) both; animation-delay:calc(var(--i) * 24ms); }
+
+    /* ================================================================
+       CELULAR v7: menu ☰ no topo + botões rápidos embaixo
+       ================================================================ */
+    .topo-movel, .rapidos, .folha, .veu { display:none; }
+    .icone-btn { width:42px; height:42px; border-radius:13px; border:0; display:grid; place-items:center; background:var(--cor-clara); color:var(--texto); box-shadow:inset 0 0 0 1px var(--aro); }
+    @media (max-width:760px) {
+      .topo-movel { display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:30; margin:8px 8px 0; padding:8px 14px 8px 8px; border-radius:20px;
+        background:linear-gradient(160deg, var(--vidro), transparent 46%), var(--cartao); box-shadow:inset 0 0 0 1px var(--aro), var(--sombra); backdrop-filter:blur(18px) saturate(150%); }
+      body:not(.escuro) .topo-movel { background-color:var(--fundo); }
+      .logo-movel { font-weight:700; font-size:1.05rem; flex:1; }
+      .logo-movel span { color:var(--cor); }
+      .pagina-movel { font-size:.85rem; color:var(--suave); }
+      /* O menu vira uma gaveta que sai da esquerda */
+      body nav#menu { position:fixed; top:8px; bottom:8px; left:8px; right:auto; width:min(78vw, 290px); height:auto; margin:0; z-index:50;
+        flex-direction:column; padding:18px 10px; border-radius:26px; overflow-y:auto; background-color:var(--fundo);
+        transform:translateX(-110%); transition:transform .5s var(--ease); }
+      body nav#menu.aberto { transform:none; }
+      nav#menu .logo { display:block; }
+      nav#menu .espaco { display:block; }
+      nav#menu button { padding:12px 14px; font-size:.98rem; }
+      .veu { display:block; position:fixed; inset:0; z-index:45; background:rgba(5,10,24,.45); backdrop-filter:blur(3px); opacity:0; pointer-events:none; transition:opacity .4s var(--ease); }
+      .veu.aberto { opacity:1; pointer-events:auto; }
+      main { padding:14px 12px 110px; }
+      .app { z-index:auto; }
+      /* Barra de botões rápidos */
+      .rapidos { display:grid; grid-template-columns:repeat(5, 1fr); align-items:center; gap:4px; position:fixed; left:10px; right:10px; bottom:10px; z-index:40; padding:8px 6px; border-radius:26px;
+        background:linear-gradient(160deg, var(--vidro), transparent 46%), var(--cartao); box-shadow:inset 0 0 0 1px var(--aro), var(--sombra); backdrop-filter:blur(18px) saturate(150%); }
+      body:not(.escuro) .rapidos { background-color:var(--fundo); }
+      .rapidos button { border:0; background:none; display:grid; place-items:center; height:46px; color:var(--suave); border-radius:16px; transition:color .3s, background .3s; }
+      .rapidos button.ativo { background:var(--cor-clara); }
+      .rapidos button.ativo { color:var(--cor); }
+      .rapidos button:active { transform:scale(.92); }
+      .rapidos .ic { width:22px; height:22px; }
+      .rapidos .mais { width:58px; height:58px !important; margin:-22px auto 0; border-radius:50%; color:var(--sobre-destaque); justify-content:center;
+        background:linear-gradient(135deg, color-mix(in srgb, var(--destaque) 78%, #fff), var(--destaque) 50%, color-mix(in srgb, var(--destaque) 82%, #000));
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 12px 26px -10px var(--destaque), 0 0 0 5px var(--fundo); transition:transform .4s var(--ease); }
+      .rapidos .mais .ic { width:28px; height:28px; }
+      .rapidos .mais.aberto { transform:rotate(45deg); }
+      .pulo { animation:pulo .5s var(--ease); }
+      @keyframes pulo { 40% { transform:scale(1.25); } }
+      /* Folha que sobe com as opções do "+" */
+      .folha { display:block; position:fixed; left:8px; right:8px; bottom:8px; z-index:55; padding:10px 16px 18px; border-radius:26px; max-height:85vh; overflow-y:auto;
+        background:linear-gradient(160deg, var(--vidro), transparent 40%), var(--fundo); box-shadow:inset 0 0 0 1px var(--aro), 0 -10px 40px rgba(0,0,0,.25);
+        transform:translateY(115%); transition:transform .5s var(--ease); }
+      .folha.aberto { transform:none; }
+      .alca { width:42px; height:5px; border-radius:9px; background:var(--borda); margin:0 auto 10px; }
+      .tipos { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:14px; }
+      .tipos button { border:0; border-radius:16px; padding:10px 2px; background:var(--cor-clara); color:var(--texto); font-size:.72rem; display:flex; flex-direction:column; align-items:center; gap:5px; }
+      .tipos button.ativo { background:var(--destaque); color:var(--sobre-destaque); }
+      #formRapido input, #formRapido select, #formRapido textarea { width:100%; font-size:16px; }
+    }
     .carregando *, .carregando *::before { transition:none !important; } /* sem transição ao abrir o app */
     @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration:.001ms !important; transition-duration:.001ms !important; } }
 
@@ -359,8 +412,34 @@
 <!-- ================================================================
      ESTRUTURA (HTML): o que aparece na tela
      ================================================================ -->
+<!-- ===== CELULAR: barra do topo, botões rápidos e menu "+" ===== -->
+<header class="topo-movel">
+  <button class="icone-btn" id="abrirMenu" title="Menu"><i data-ico="menu"></i></button>
+  <div class="logo-movel">Minha <span>Rotina</span></div>
+  <div class="pagina-movel" id="paginaMovel">Hoje</div>
+</header>
+<div class="veu" id="veu"></div>
+<div class="rapidos" id="rapidos">
+  <button data-rapido="hoje" title="Hoje"><i data-ico="house"></i></button>
+  <button data-rapido="agua" title="+1 copo de água"><i data-ico="droplet"></i></button>
+  <button data-rapido="mais" class="mais" title="Adicionar"><i data-ico="plus"></i></button>
+  <button data-rapido="rotina" title="Rotina de hoje"><i data-ico="circle-check-big"></i></button>
+  <button data-rapido="semana" title="Minha semana"><i data-ico="calendar-range"></i></button>
+</div>
+<div class="folha" id="folha">
+  <div class="alca"></div>
+  <div class="entre" style="margin-bottom:12px"><b style="font-size:1.1rem">Adicionar</b><button class="icone-btn" id="fecharFolha"><i data-ico="x"></i></button></div>
+  <div class="tipos" id="tiposRapidos">
+    <button data-tipo="tarefa"><i data-ico="list-todo"></i>Tarefa</button>
+    <button data-tipo="gasto"><i data-ico="wallet"></i>Gasto</button>
+    <button data-tipo="evento"><i data-ico="calendar-plus"></i>Evento</button>
+    <button data-tipo="lembrete"><i data-ico="bell"></i>Lembrete</button>
+    <button data-tipo="nota"><i data-ico="notebook-pen"></i>Nota</button>
+  </div>
+  <form id="formRapido"></form>
+</div>
 <div class="app">
-  <nav>
+  <nav id="menu">
     <span class="indicador" id="indicador"></span>
     <div class="logo">Minha <span>Rotina</span></div>
     <button data-pagina="hoje" class="ativo"><i data-ico="house"></i><span>Hoje</span></button>
@@ -2070,6 +2149,11 @@ document.getElementById("importar").onchange = e => {
 
 /* Ícones vetoriais: Lucide (lucide.dev, licença ISC) */
 const ICONES = {
+"menu": "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
+"x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>",
+"plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
+"calendar-plus": "<path d=\"M16 18h6\"/><path d=\"M16 2v3\"/><path d=\"M19 15v6\"/><path d=\"M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>",
+
 "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>",
 "alarm-clock": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2 2\"/><path d=\"M5 3 2 6\"/><path d=\"m22 6-3-3\"/><path d=\"M6.38 18.7 4 21\"/><path d=\"M17.64 18.67 20 21\"/>",
 "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>",
@@ -2163,6 +2247,68 @@ function contarAte(el) {
   requestAnimationFrame(passo);
 }
 
+
+/* ================================================================
+   CELULAR: menu ☰, botões rápidos e o "+" que adiciona coisas
+   ================================================================ */
+const menu = document.getElementById("menu"), veu = document.getElementById("veu"), folha = document.getElementById("folha");
+function abrirMenu(sim) { menu.classList.toggle("aberto", sim); veu.classList.toggle("aberto", sim || folha.classList.contains("aberto")); if (sim) moverIndicador(); }
+function abrirFolha(sim) {
+  folha.classList.toggle("aberto", sim); document.querySelector(".rapidos .mais").classList.toggle("aberto", sim);
+  veu.classList.toggle("aberto", sim || menu.classList.contains("aberto"));
+  if (sim) escolherTipo(tipoRapido);
+}
+document.getElementById("abrirMenu").onclick = () => abrirMenu(true);
+document.getElementById("fecharFolha").onclick = () => abrirFolha(false);
+veu.onclick = () => { abrirMenu(false); abrirFolha(false); };
+document.querySelectorAll("nav [data-pagina]").forEach(b => b.addEventListener("click", () => abrirMenu(false)));
+
+let tipoRapido = "tarefa";
+const CAMPOS_RAPIDOS = {
+  tarefa: () => `<input name="texto" placeholder="O que precisa fazer?" required><label class="info">Para quando? <input type="date" name="data" value="${HOJE}"></label>`,
+  gasto: () => `<div class="linha"><input name="valor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="R$ 0,00" required><input name="desc" placeholder="Com o quê?"></div>
+    <select name="cat">${CATEGORIAS.map(c => `<option>${c}</option>`).join("")}</select>`,
+  evento: () => `<input name="titulo" placeholder="Ex.: Dentista" required><div class="linha"><input type="date" name="data" value="${HOJE}" required><input type="time" name="hora"></div>`,
+  lembrete: () => `<input name="texto" placeholder="O que não pode esquecer?" required>`,
+  nota: () => `<textarea name="texto" rows="4" placeholder="Escreva sua ideia…" required></textarea>`,
+};
+function escolherTipo(tipo) {
+  tipoRapido = tipo;
+  document.querySelectorAll("#tiposRapidos button").forEach(b => b.classList.toggle("ativo", b.dataset.tipo === tipo));
+  const f = document.getElementById("formRapido");
+  f.innerHTML = CAMPOS_RAPIDOS[tipo]() + `<button class="botao" type="submit">Adicionar</button>`;
+  setTimeout(() => { const c = f.querySelector("input, textarea"); if (c) c.focus(); }, 350);
+}
+document.querySelectorAll("#tiposRapidos button").forEach(b => b.onclick = () => escolherTipo(b.dataset.tipo));
+document.getElementById("formRapido").onsubmit = e => {
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(e.target));
+  const nomes = { tarefa: "Tarefa", gasto: "Gasto", evento: "Evento", lembrete: "Lembrete", nota: "Nota" };
+  if (tipoRapido === "tarefa") novaTarefa(v.texto.trim(), v.data || HOJE);
+  if (tipoRapido === "gasto") financas.gastos.push({ id: Date.now(), valor: Number(v.valor), desc: v.desc.trim(), data: HOJE, cat: v.cat });
+  if (tipoRapido === "evento") eventos.push({ id: Date.now(), data: v.data, hora: v.hora, titulo: v.titulo.trim() });
+  if (tipoRapido === "lembrete") lembretes.push({ id: Date.now(), texto: v.texto.trim() });
+  if (tipoRapido === "nota") { const n = document.getElementById("textoNotas"); n.value = (n.value ? n.value + "\n\n" : "") + v.texto.trim(); gravar("notas", n.value); }
+  abrirFolha(false); mudou(); avisar(`✓ ${nomes[tipoRapido]} adicionado${tipoRapido === "nota" ? "a" : ""}`);
+};
+
+document.querySelectorAll("[data-rapido]").forEach(b => b.onclick = () => {
+  const acao = b.dataset.rapido;
+  if (acao === "mais") return abrirFolha(!folha.classList.contains("aberto"));
+  abrirFolha(false);
+  if (acao === "hoje") irPara("hoje");
+  if (acao === "agua") {
+    const d = dia(); d.agua = Math.min(30, (d.agua || 0) + 1); mudou();
+    b.classList.remove("pulo"); void b.offsetWidth; b.classList.add("pulo");
+    avisar(`💧 +1 copo · ${d.agua} de ${config.metaAgua}`);
+  }
+  if (acao === "semana") irPara("semana");
+  if (acao === "rotina") {
+    irPara("hoje");
+    setTimeout(() => document.querySelector('[data-widget="rotina"]').scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+  }
+});
+
 /* ================================================================
    MENU, TEMA E INÍCIO
    ================================================================ */
@@ -2171,6 +2317,9 @@ function irPara(id) {
   document.querySelectorAll("nav [data-pagina]").forEach(b => b.classList.toggle("ativo", b.dataset.pagina === id));
   window.scrollTo(0, 0);
   moverIndicador(); animarEntrada(id);
+  const bt = document.querySelector(`nav [data-pagina="${id}"] span`);
+  if (bt) document.getElementById("paginaMovel").textContent = bt.textContent;
+  document.querySelectorAll("[data-rapido]").forEach(b => b.classList.toggle("ativo", b.dataset.rapido === id));
 }
 document.querySelectorAll("nav [data-pagina]").forEach(b => b.onclick = () => irPara(b.dataset.pagina));
 
