@@ -34,6 +34,9 @@
       --sombra:0 8px 30px rgba(10,5,25,.35);
     }
     * { box-sizing:border-box; }
+    /* Trava o "puxão" da tela no celular: sem espaço vazio em cima/embaixo e sem recarregar ao puxar */
+    html, body { overscroll-behavior:none; }
+    html { background-color:var(--fundo-html, #0a1430); }
     body { margin:0; font-family:"Urbanist", system-ui, sans-serif; color:var(--texto); }
     button { font:inherit; cursor:pointer; color:inherit; }
     .serifa { font-family:"Fraunces", Georgia, serif; }
@@ -181,6 +184,14 @@
 
     /* --- Calendário --- */
     .mes { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
+    .cal-grade { grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr); }
+    @media (max-width:900px) {
+      .cal-grade { grid-template-columns:1fr; }
+      .cal-grade > .cartao:first-child { padding:12px 10px; }
+      .mes { gap:4px; }
+      .mes .celula { min-height:48px; aspect-ratio:1; padding:4px 2px; text-align:center; border-radius:12px; }
+      .mes .num { width:28px; height:28px; font-size:.9rem; }
+    }
     .mes .cab { text-align:center; font-size:.75rem; color:var(--suave); padding:4px 0; }
     .mes .celula { min-height:78px; border:1px solid var(--borda); border-radius:12px; padding:6px; font-size:.75rem; background:var(--cartao); cursor:pointer; overflow:hidden; }
     .mes .celula.fora { opacity:.35; }
@@ -513,7 +524,7 @@
     .pg-dupla { display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:20px; align-items:start; }
     .painel { position:sticky; top:16px; display:flex; flex-direction:column; gap:16px; max-height:calc(100vh - 32px); overflow:auto; padding:20px; }
     .painel .entre b { font-size:1.15rem; }
-    .painel .x { width:38px; height:38px; border-radius:12px; border:0; background:var(--cor-clara); color:var(--texto); font-size:1rem; }
+    .painel .x { width:42px; height:42px; flex-shrink:0; touch-action:manipulation; position:relative; z-index:2; border-radius:12px; border:0; background:var(--cor-clara); color:var(--texto); font-size:1rem; }
     .rot { font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--suave); font-weight:700; margin-bottom:8px; }
     .chips { display:flex; gap:6px; flex-wrap:wrap; }
     .chips button { border:0; border-radius:99px; padding:9px 14px; background:var(--cor-clara); color:var(--texto); font-weight:600; font-size:.88rem; box-shadow:inset 0 0 0 1px var(--aro); }
@@ -568,7 +579,7 @@
     @media (max-width:1100px) { .pg-dupla { grid-template-columns:minmax(0,1fr) 360px; } }
     @media (max-width:900px) {
       .pg-dupla { grid-template-columns:1fr; }
-      .painel { position:fixed; left:0; right:0; bottom:0; top:auto; max-height:88vh; border-radius:28px 28px 0 0 !important; transform:translateY(105%); transition:transform .3s cubic-bezier(.2,.8,.2,1); z-index:80; padding-bottom:28px; background:var(--fundo) !important; }
+      .painel { position:fixed; left:0; right:0; bottom:0; top:auto; max-height:88vh; max-height:86dvh; overscroll-behavior:contain; border-radius:28px 28px 0 0 !important; transform:translateY(105%); transition:transform .3s cubic-bezier(.2,.8,.2,1); z-index:80; padding-bottom:28px; background:var(--fundo) !important; }
       body.escuro .painel { background:linear-gradient(170deg,color-mix(in srgb,var(--fundo) 92%,#fff),var(--fundo)) !important; }
       .painel.aberto { transform:none; }
       .animar .painel { animation:none !important; }
@@ -607,8 +618,11 @@
     .fn-io small { display:block; color:var(--suave); font-size:.75rem; }
     .fn-io b.up { color:#8fe0b0; } .fn-io b.down { color:#f5a3a3; }
     .fn-acoes { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
-    .fn-acoes button { border:0; border-radius:18px; padding:14px; display:flex; align-items:center; gap:10px; font-weight:700; color:var(--texto); background:linear-gradient(160deg,var(--vidro),transparent 50%),var(--cartao); box-shadow:inset 0 0 0 1px var(--aro); font-size:1rem; }
-    .fn-acoes i { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-style:normal; font-size:1.1rem; }
+    .fn-acoes button { border:0; border-radius:20px; padding:14px; display:flex; align-items:center; gap:12px; font-weight:700; color:var(--texto); text-align:left; background:linear-gradient(150deg,color-mix(in srgb,var(--c) 24%,transparent),transparent 70%),var(--cartao); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent); font-size:1rem; transition:transform .15s; }
+    .fn-acoes button:active { transform:scale(.96); }
+    .fn-acoes button small { display:block; font-weight:500; font-size:.74rem; color:var(--suave); margin-top:2px; }
+    .fn-acoes i { width:44px; height:44px; flex-shrink:0; border-radius:14px; display:grid; place-items:center; font-style:normal; background:var(--c); color:#fff; box-shadow:0 6px 16px color-mix(in srgb,var(--c) 45%,transparent); }
+    .fn-acoes i svg { width:22px; height:22px; stroke-width:2.4; }
     .fn-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch; }
     .fn-grid .colunas > .cartao:last-child { flex:1; display:flex; flex-direction:column; }
     .fn-grid .fn-meses { flex:1; min-height:130px; }
@@ -651,7 +665,7 @@
     .fn-rep button b { margin-left:auto; color:#f5a3a3; }
     .fn-rep .em { width:32px; height:32px; border-radius:10px; display:grid; place-items:center; background:color-mix(in srgb,var(--c) 25%,transparent); }
     @media (min-width:901px) { #financas .pg-dupla, #listas .pg-dupla { align-items:stretch; } #financas .painel, #listas .painel { position:relative; top:0; max-height:none; } }
-    @media (max-width:760px) { .fn-hero { grid-template-columns:1fr; } .fn-hero #finRosca { justify-self:center; } .fn-grid { grid-template-columns:1fr; } .fn-acoes button { flex-direction:column; font-size:.88rem; padding:12px 6px; } }
+    @media (max-width:760px) { .fn-hero { grid-template-columns:1fr; } .fn-hero #finRosca { justify-self:center; } .fn-grid { grid-template-columns:1fr; } .fn-acoes button { flex-direction:column; font-size:.9rem; padding:14px 6px; gap:8px; text-align:center; } }
 
     .ls-wrap { display:grid; grid-template-columns:250px minmax(0,1fr); gap:16px; align-items:stretch; }
     .ls-cards { display:flex; flex-direction:column; gap:10px; }
@@ -727,6 +741,87 @@
     .in-lin input[type=time] { min-height:40px !important; padding:6px 10px !important; width:110px; font-size:.9rem !important; }
     .in-lin .switch { padding:0; background:none; }
     @media (min-width:761px) { .flut { display:none !important; } }
+
+    /* ===== PERFIL ELA / ELE ===== */
+    .v-pcard { margin-bottom:16px; }
+    .pc-ciclo { display:grid; grid-template-columns:132px 1fr; gap:18px; align-items:center; }
+    .pc-roda { position:relative; width:132px; height:132px; }
+    .pc-roda svg { width:132px; height:132px; transform:rotate(-90deg); }
+    .pc-roda .v { position:absolute; inset:0; display:grid; place-items:center; text-align:center; line-height:1.05; }
+    .pc-roda b { font-size:2.2rem; font-weight:800; display:block; }
+    .pc-roda small { font-size:.7rem; color:var(--suave); }
+    .pc-fase { display:inline-block; font-size:.78rem; font-weight:800; padding:4px 11px; border-radius:99px; background:#f6c1d4; color:#3a1530; margin-bottom:6px; }
+    .pc-t { font-size:1.12rem; font-weight:700; line-height:1.25; }
+    .pc-leg { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; font-size:.74rem; color:var(--suave); }
+    .pc-leg i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+    .pc-chips { display:flex; gap:7px; flex-wrap:wrap; margin-top:12px; }
+    .pc-chips button { border:1px solid var(--borda); background:none; color:var(--texto); border-radius:99px; padding:8px 12px; font:inherit; font-size:.82rem; cursor:pointer; }
+    .pc-chips button.on { background:rgba(246,193,212,.22); border-color:#f6c1d4; }
+    .pc-acoes { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .pc-treino { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; }
+    .pc-treino .nm { font-size:1.6rem; font-weight:800; letter-spacing:-.02em; line-height:1.1; }
+    .pc-carga { text-align:right; }
+    .pc-carga b { font-size:1.3rem; display:block; }
+    .pc-carga em { font-style:normal; font-size:.78rem; font-weight:700; color:#8fe0b0; }
+    .pc-barras { display:flex; align-items:flex-end; gap:6px; height:58px; margin-top:12px; }
+    .pc-barras i { flex:1; border-radius:7px 7px 3px 3px; background:color-mix(in srgb, var(--cor) 35%, transparent); }
+    .pc-barras i:last-child { background:var(--cor); }
+    .pc-sem { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:12px; text-align:center; font-size:.7rem; }
+    .pc-sem div { padding:7px 0; border-radius:11px; background:var(--cor-clara); color:var(--suave); }
+    .pc-sem div b { display:block; font-size:.8rem; color:var(--texto); margin-top:2px; }
+    .pc-sem div.f { background:var(--cor); color:var(--sobre-destaque); } .pc-sem div.f b { color:var(--sobre-destaque); }
+    .pc-sem div.h { outline:2px solid var(--cor); }
+    .pc-prot { display:flex; align-items:center; gap:14px; margin-top:14px; padding-top:14px; border-top:1px solid var(--borda); }
+    .pc-prot b { font-size:1.5rem; } .pc-prot .barra { flex:1; margin:0; }
+    /* primeiro acesso */
+    .onb { position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:20px; background:rgba(8,6,16,.72); backdrop-filter:blur(10px); }
+    .onb[hidden] { display:none; }
+    .onb-c { width:min(440px,100%); max-height:100%; overflow:auto; border-radius:30px; padding:28px 22px; background:radial-gradient(ellipse at 50% 0%,#5b4a8a 0,transparent 60%),linear-gradient(170deg,#1e1830,#120e1d); color:#fff; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+    .onb-c .lg { width:46px; height:46px; border-radius:15px; background:linear-gradient(135deg,#b9a2ff,#f6c1d4); display:grid; place-items:center; font-size:1.3rem; color:#2a1530; margin-bottom:16px; font-weight:800; }
+    .onb-c h2 { font-size:1.9rem; line-height:1.1; letter-spacing:-.02em; }
+    .onb-c p { opacity:.72; margin:10px 0 12px; }
+    .onb-c input { width:100%; background:rgba(0,0,0,.25) !important; color:#fff !important; border-color:rgba(255,255,255,.2) !important; }
+    .onb-op { display:flex; align-items:center; gap:14px; width:100%; text-align:left; padding:13px 14px; border-radius:22px; background:rgba(255,255,255,.06); border:1.5px solid rgba(255,255,255,.12); color:#fff; font:inherit; margin-bottom:10px; cursor:pointer; }
+    .onb-op .em { width:48px; height:48px; border-radius:15px; display:grid; place-items:center; font-size:1.4rem; flex-shrink:0; background:rgba(255,255,255,.1); }
+    .onb-op b { display:block; font-size:1.08rem; } .onb-op small { opacity:.65; font-size:.82rem; line-height:1.3; display:block; }
+    .onb-op .ck { margin-left:auto; width:24px; height:24px; border-radius:50%; border:2px solid rgba(255,255,255,.3); flex-shrink:0; }
+    .onb-op.on { border-color:#f6c1d4; background:rgba(246,193,212,.12); }
+    .onb-op.on .ck { border:7px solid #f6c1d4; }
+    .onb-bt { width:100%; margin-top:10px; border:0; border-radius:99px; padding:16px; font:inherit; font-weight:800; font-size:1.05rem; background:linear-gradient(110deg,#b9a2ff,#f6c1d4); color:#2a1530; cursor:pointer; }
+    .onb-bt:disabled { opacity:.45; }
+    .onb-nota { text-align:center; font-size:.8rem; opacity:.55; margin-top:10px; }
+    .perfis { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .perfis button { border:1.5px solid var(--borda); background:var(--cor-clara); color:var(--texto); border-radius:16px; padding:12px 6px; font:inherit; font-weight:600; cursor:pointer; }
+    .perfis button.on { border-color:var(--cor); box-shadow:0 0 0 3px color-mix(in srgb, var(--cor) 25%, transparent); }
+
+    /* ===== LOGIN / ACESSO ===== */
+    .acesso { position:fixed; inset:0; z-index:300; display:flex; justify-content:center; overflow:auto; background:radial-gradient(ellipse at 50% 0%,#6a4f8f 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#5a3560 0,transparent 50%),linear-gradient(170deg,#241a36,#140f1f); color:#fff; }
+    .acesso[hidden] { display:none; }
+    .ac-in { width:min(440px,100%); min-height:100%; display:flex; flex-direction:column; padding:calc(40px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom)); }
+    .ac-in [data-tela] { display:flex; flex-direction:column; flex:1; }
+    .ac-in [data-tela][hidden] { display:none; }
+    .ac-lg { width:58px; height:58px; border-radius:18px; background:linear-gradient(135deg,#b9a2ff,#f6c1d4); display:grid; place-items:center; font-size:1.6rem; color:#2a1530; font-weight:800; margin-bottom:22px; }
+    .ac-in h2 { font-size:2rem; line-height:1.08; letter-spacing:-.02em; }
+    .ac-in p { opacity:.72; margin:12px 0 22px; line-height:1.45; }
+    .ac-in label { font-weight:700; font-size:.9rem; display:block; margin-bottom:8px; }
+    .ac-in input { width:100%; background:rgba(0,0,0,.25) !important; color:#fff !important; border-color:rgba(255,255,255,.22) !important; font-size:1.05rem !important; }
+    .ac-bt { border:0; border-radius:99px; padding:17px; font:inherit; font-weight:800; font-size:1.05rem; background:linear-gradient(110deg,#b9a2ff,#f6c1d4); color:#2a1530; margin-top:16px; cursor:pointer; text-align:center; text-decoration:none; display:block; }
+    .ac-bt:disabled { opacity:.5; }
+    .ac-bt2 { border:1.5px solid rgba(255,255,255,.2); background:none; color:#fff; border-radius:99px; padding:15px; font:inherit; font-weight:700; margin-top:10px; cursor:pointer; }
+    .ac-mini { text-align:center; font-size:.88rem; opacity:.7; margin-top:14px; }
+    .ac-mini button, .ac-mini a { background:none; border:0; color:#f6c1d4; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; }
+    .ac-erro { color:#ffb0b0; font-size:.9rem; margin-top:10px; min-height:1.2em; }
+    .ac-cod { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+    .ac-cod input { text-align:center; font-size:1.6rem !important; font-weight:800; padding:14px 0 !important; min-height:60px; }
+    .ac-mail { display:inline-flex; gap:8px; align-items:center; padding:8px 12px; border-radius:99px; background:rgba(255,255,255,.08); font-weight:600; font-size:.9rem; margin:-8px 0 22px; align-self:flex-start; }
+    .ac-plano { display:flex; justify-content:space-between; align-items:center; width:100%; padding:16px; border-radius:20px; border:1.5px solid rgba(255,255,255,.15); background:rgba(255,255,255,.05); margin-bottom:10px; color:#fff; font:inherit; text-align:left; cursor:pointer; }
+    .ac-plano.on { border-color:#f6c1d4; background:rgba(246,193,212,.1); }
+    .ac-plano b { font-size:1.05rem; } .ac-plano small { display:block; opacity:.65; font-size:.8rem; font-weight:500; }
+    .ac-plano .pr { text-align:right; font-weight:800; font-size:1.2rem; }
+    .ac-tag { font-size:.7rem; font-weight:800; padding:3px 8px; border-radius:99px; background:#f6c1d4; color:#3a1530; margin-left:6px; }
+    .conta-l { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--borda); }
+    .conta-l:last-of-type { border:0; } .conta-l span { color:var(--suave); }
+    .conta-ok { color:#4fbf83; font-weight:700; } .conta-no { color:#e07a7a; font-weight:700; }
   </style>
 </head>
 <body>
@@ -840,6 +935,8 @@
         <button class="lila" id="botaoAmanha"><i>✨</i><span>Planejar amanhã<small>monte o dia de amanhã em 1 minuto</small></span></button>
       </div>
 
+      <div class="cartao v-pcard" data-widget="perfil" id="cartaoPerfil"></div>
+
       <div class="v-cards">
         <div class="cartao" data-widget="sono"><h3 data-ico="moon"><span>Sono</span><span id="sonoTexto"></span></h3><div id="sonoBox"></div></div>
         <div class="cartao" data-widget="agua"><h3 data-ico="droplet"><span>Água</span><span id="aguaTexto"></span></h3><div id="agua"></div></div>
@@ -890,7 +987,7 @@
           <button class="botao-leve" id="mesHoje">Este mês</button>
         </div>
       </div>
-      <div class="grade" style="grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr)">
+      <div class="grade cal-grade">
         <div class="cartao"><div class="mes" id="gradeMes"></div></div>
         <div class="cartao">
           <h3 id="tituloDiaSel"></h3>
@@ -1041,9 +1138,9 @@
             <div id="finRosca"></div>
           </div>
           <div class="fn-acoes">
-            <button data-tipo="gasto"><i style="background:#f5a3a333">➖</i>Gasto</button>
-            <button data-tipo="entrada"><i style="background:#8fe0b033">➕</i>Entrada</button>
-            <button data-tipo="conta"><i style="background:#7aa6db33">📅</i>Conta fixa</button>
+            <button data-tipo="gasto" style="--c:#ff6b81"><i data-ico="arrow-up-right"></i><span>Gasto<small>saiu dinheiro</small></span></button>
+            <button data-tipo="entrada" style="--c:#2fd08a"><i data-ico="arrow-down-left"></i><span>Entrada<small>entrou dinheiro</small></span></button>
+            <button data-tipo="conta" style="--c:#6aa8ff"><i data-ico="calendar-days"></i><span>Conta fixa<small>todo mês</small></span></button>
           </div>
           <div class="fn-grid">
             <div class="colunas">
@@ -1097,6 +1194,8 @@
     <section class="pagina" id="personalizar">
       <div class="topo"><div><h1>Personalizar</h1><div class="subtitulo">Deixe o app com a sua cara</div></div></div>
       <div class="grade">
+        <div class="cartao" id="cartaoConta" hidden><h3 data-ico="user"><span>Minha conta</span></h3><div id="contaInfo"></div><div class="flex" style="margin-top:12px"><a class="botao-leve" id="contaGerenciar" target="_blank" rel="noopener" hidden>Gerenciar assinatura</a><button class="botao-leve" id="contaSair">Sair desta conta</button></div></div>
+        <div class="cartao"><h3 data-ico="user"><span>Meu perfil</span></h3><input id="cfgNome" placeholder="Seu nome" style="width:100%;margin-bottom:12px"><div class="perfis" id="cfgPerfis"><button data-perfil="ela">🌸 Para ela</button><button data-perfil="ele">💪 Para ele</button><button data-perfil="livre">✨ Do meu jeito</button></div><div class="info" style="margin-top:10px">Troca o cartão principal da tela Hoje (ciclo ou treino).</div></div>
         <div class="cartao largo"><h3>Cores do app</h3><div class="paletas" id="paletas"></div></div>
         <div class="cartao">
           <h3 data-ico="bell"><span>Lembretes no celular</span></h3>
@@ -1131,6 +1230,51 @@
   </main>
 </div>
 
+<div class="onb" id="onboarding" hidden><div class="onb-c">
+  <div class="lg">✓</div>
+  <h2>Vamos montar<br>a sua rotina</h2>
+  <p>Como você quer ser chamada(o)?</p>
+  <input id="onbNome" placeholder="Seu nome" autocomplete="given-name">
+  <p style="opacity:.9;font-weight:700;margin-top:18px">Para quem é este app?</p>
+  <button class="onb-op" data-perfil="ela"><span class="em" style="background:rgba(246,193,212,.2)">🌸</span><span><b>Para ela</b><small>Ciclo menstrual, autocuidado, pele e bem-estar</small></span><span class="ck"></span></button>
+  <button class="onb-op" data-perfil="ele"><span class="em" style="background:rgba(106,147,255,.2)">💪</span><span><b>Para ele</b><small>Treino e carga, suplementos, cuidados e foco</small></span><span class="ck"></span></button>
+  <button class="onb-op" data-perfil="livre"><span class="em">✨</span><span><b>Do meu jeito</b><small>Começo com o básico e escolho o resto</small></span><span class="ck"></span></button>
+  <button class="onb-bt" id="onbOk" disabled>Criar minha rotina</button>
+  <div class="onb-nota">Tema, cartões e hábitos prontos mudam conforme a escolha. Dá pra trocar depois em Personalizar.</div>
+</div></div>
+<div class="acesso" id="acesso" hidden><div class="ac-in">
+  <div data-tela="email">
+    <div class="ac-lg">✓</div>
+    <h2>Bem-vinda(o) à<br>Minha Rotina</h2>
+    <p>Entre com o e-mail que você usou na compra. Sem senha: a gente manda um código.</p>
+    <form id="acFormEmail"><label for="acEmail">Seu e-mail</label><input id="acEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required>
+    <button class="ac-bt" id="acEnviar" type="submit" style="width:100%">Receber código</button></form>
+    <div class="ac-erro" id="acErro1"></div>
+    <div style="margin-top:auto"></div>
+    <div class="ac-mini">Ainda não tem acesso? <a id="acVerPlanos" href="#" target="_blank" rel="noopener">Ver planos</a></div>
+  </div>
+  <div data-tela="codigo" hidden>
+    <div class="ac-lg">✉️</div>
+    <h2>Confira o seu<br>e-mail</h2>
+    <p>Mandamos um código de 6 números para:</p>
+    <div class="ac-mail"><span id="acMailTxt"></span><button class="mini" id="acTrocar" style="color:#f6c1d4">trocar</button></div>
+    <label>Código</label>
+    <div class="ac-cod" id="acCod"><input inputmode="numeric" autocomplete="one-time-code" aria-label="Número 1 do código"><input inputmode="numeric" autocomplete="one-time-code" aria-label="Número 2 do código"><input inputmode="numeric" autocomplete="one-time-code" aria-label="Número 3 do código"><input inputmode="numeric" autocomplete="one-time-code" aria-label="Número 4 do código"><input inputmode="numeric" autocomplete="one-time-code" aria-label="Número 5 do código"><input inputmode="numeric" autocomplete="one-time-code" aria-label="Número 6 do código"></div>
+    <button class="ac-bt" id="acEntrar" disabled>Entrar</button>
+    <div class="ac-erro" id="acErro2"></div>
+    <div class="ac-mini">Não chegou? Olhe o spam ou <button id="acReenviar" disabled>reenviar</button></div>
+  </div>
+  <div data-tela="ativar" hidden>
+    <h2>Falta só ativar<br>o seu acesso</h2>
+    <p>Não encontramos uma assinatura ativa para <b id="acMailTxt2"></b>. Escolha um plano e pague com Pix ou cartão.</p>
+    <button class="ac-plano on" data-plano="anual"><span><b>Anual <span class="ac-tag">-33%</span></b><small>R$ 199 por ano</small></span><span class="pr">R$ 16,58<small>por mês</small></span></button>
+    <button class="ac-plano" data-plano="mensal"><span><b>Mensal</b><small>cobrado todo mês</small></span><span class="pr">R$ 24,90<small>por mês</small></span></button>
+    <a class="ac-bt" id="acAssinar" target="_blank" rel="noopener" href="#">Assinar o plano anual</a>
+    <button class="ac-bt2" id="acConferir">Já paguei, conferir de novo</button>
+    <div class="ac-erro" id="acErro3"></div>
+    <div class="ac-mini" style="margin-top:auto">Comprou com outro e-mail? <button id="acOutro">Entrar com outro</button></div>
+  </div>
+</div></div>
 <script>
 /* ================================================================
    COMPORTAMENTO (JavaScript): o que acontece quando você clica
@@ -1221,7 +1365,7 @@ let desafios = ler("desafios", []);      // { id, nome, dias, icone, inicio, fei
 let blocos = ler("blocos", []);          // blocos de horário: { id, data, inicio, dur, titulo, cat }
 // Configurações: tema, cartões escondidos, metas pessoais…
 let config = Object.assign({ tema: ler("escuro", false) ? "lavanda" : "safira", ocultos: ["ciclo"], metaAgua: 8, metaSono: 8,
-  suplementos: [], medalhasVistas: null, ciclo: null, desafioMes: {} }, ler("config", {}));
+  suplementos: [], medalhasVistas: null, ciclo: null, desafioMes: {}, perfil: null, nome: "", sintomas: {}, treino: null }, ler("config", {}));
 if (!config.visual6) { config.tema = config.tema === "creme" ? "ceu" : "safira"; config.visual6 = true; }
 
 function salvarTudo() {
@@ -1229,7 +1373,7 @@ function salvarTudo() {
   gravar("lembretes", lembretes); gravar("eventos", eventos); gravar("financas", financas); gravar("listas", listas); gravar("visao", visao);
   gravar("contadores", contadores); gravar("desafios", desafios); gravar("blocos", blocos); gravar("config", config);
 }
-function mudou() { salvarTudo(); desenharTudo(); }
+function mudou() { salvarTudo(); desenharTudo(); if (typeof agendarSubida === "function") agendarSubida(); }
 
 /* ---------- Ajudantes de data e texto ---------- */
 function chaveDoDia(data) {
@@ -1285,7 +1429,7 @@ let abaHoje = "tarefas";
 function desenharHoje() {
   const hora = hoje.getHours();
   const d = dia();
-  document.getElementById("saudacao").textContent = hora < 12 ? "Bom dia ☀️" : hora < 18 ? "Boa tarde 🌤️" : "Boa noite 🌙";
+  document.getElementById("saudacao").textContent = (hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite") + (config.nome ? ", " + config.nome : "") + " " + (config.perfil === "ele" ? "💪" : hora < 12 ? "☀️" : hora < 18 ? "🌤️" : "🌙");
   document.getElementById("dataHoje").textContent = hoje.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
   const campoNome = document.getElementById("nomeDia");
   if (document.activeElement !== campoNome) campoNome.value = d.nomeDia || "";
@@ -1681,9 +1825,16 @@ function textoDias(d) {
   return k === "0123456" ? "Todo dia" : k === "12345" ? "Seg a Sex" : k === "06" ? "Fim de semana" : d.slice().sort().map(x => NOMES_DIAS[x]).join(", ");
 }
 function abrirPainel(id, sim) {
-  document.getElementById(id).classList.toggle("aberto", sim);
+  const p = document.getElementById(id);
+  // no celular a folha vai pro <body> enquanto está aberta: assim fica por cima de tudo
+  // (no iPhone, dentro da página ela ficava atrás da barra do topo e o X não respondia)
+  if (sim && matchMedia("(max-width:900px)").matches && p.parentNode !== document.body) {
+    p._casa = p.parentNode; p._depois = p.nextSibling; document.body.appendChild(p); void p.offsetHeight;
+  }
+  p.classList.toggle("aberto", sim);
+  if (!sim && p._casa) { const c = p._casa, d = p._depois; p._casa = null; setTimeout(() => { if (!p.classList.contains("aberto")) c.insertBefore(p, d && d.parentNode === c ? d : null); }, 320); }
   let v = document.getElementById("veu2");
-  if (!v) { v = document.createElement("div"); v.id = "veu2"; v.className = "veu2"; document.body.appendChild(v); v.onclick = () => document.querySelectorAll(".painel.aberto").forEach(p => p.classList.remove("aberto")) || v.classList.remove("aberto"); }
+  if (!v) { v = document.createElement("div"); v.id = "veu2"; v.className = "veu2"; document.body.appendChild(v); v.onclick = () => { document.querySelectorAll(".painel.aberto").forEach(x => abrirPainel(x.id, false)); v.classList.remove("aberto"); }; }
   v.classList.toggle("aberto", sim);
 }
 function desenharFormHabito() {
@@ -2156,7 +2307,7 @@ notas.oninput = () => gravar("notas", notas.value);
 // Cartões da tela Hoje (você pode esconder em "Personalizar")
 const WIDGETS = [["checkin", "✍️ Conte o seu dia"], ["tarefas", "☑️ Pra fazer hoje"], ["aneis", "⭕ Anéis do dia"], ["agora", "⚡ Fazer agora"],
   ["sono", "😴 Sono"], ["agua", "💧 Água"], ["semHoje", "⏱️ Dias sem…"], ["missao", "✨ Missão do dia"], ["mente", "🌤️ Minha mente hoje"],
-  ["pensamento", "❝ Pensamento do dia"], ["ciclo", "🌸 Ciclo menstrual (em Bem-estar)"]];
+  ["pensamento", "❝ Pensamento do dia"], ["ciclo", "🌸 Ciclo menstrual (em Bem-estar)"], ["perfil", "⭐ Cartão do meu perfil (ciclo ou treino)"]];
 
 // Temas de cores (claros e escuros com efeito de vidro)
 function temaClaro(id, nome, fundo, cartao, texto, suave, borda, cor, corClara, destaque) {
@@ -2192,6 +2343,9 @@ function aplicarTema() {
   const t = TEMAS.find(x => x.id === config.tema) || TEMAS[0];
   document.body.classList.toggle("escuro", t.escuro);
   Object.entries(t.v).forEach(([k, v]) => document.body.style.setProperty("--" + k, v));
+  // o fundo "por trás" da página e a barra do navegador ficam da cor do tema, para nunca aparecer uma faixa diferente
+  document.documentElement.style.setProperty("--fundo-html", t.v.fundo);
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = t.v.fundo;
 }
 
 // Áreas da "roda da vida", cada uma com 3 ideias de passo pequeno
@@ -2714,6 +2868,11 @@ document.getElementById("bemSeguinte").onclick = () => mudarMesBem(1);
    PÁGINA PERSONALIZAR (cores, cartões, metas, cópia de segurança)
    ================================================================ */
 function desenharPersonalizar() {
+  if (typeof desenharConta === "function") desenharConta();
+  const cn = document.getElementById("cfgNome");
+  if (document.activeElement !== cn) cn.value = config.nome || "";
+  cn.onchange = () => { config.nome = cn.value.trim(); mudou(); };
+  document.querySelectorAll("#cfgPerfis button").forEach(b => { b.classList.toggle("on", b.dataset.perfil === config.perfil); b.onclick = () => { escolherPerfil(b.dataset.perfil, false); }; });
   document.getElementById("paletas").innerHTML = TEMAS.map(t => `<button class="paleta ${t.id === config.tema ? "ativo" : ""}" data-t="${t.id}">
     <div style="background:${t.v.fundoimg};background-color:${t.v.fundo}"><i style="background:${t.v.cor}"></i><i style="background:${t.escuro ? "rgba(255,255,255,.25)" : t.v.cartao}"></i><i style="background:${t.v.destaque}"></i></div>${t.nome}${t.escuro ? " 🌙" : ""}</button>`).join("");
   document.querySelectorAll("#paletas [data-t]").forEach(b => b.onclick = () => { config.tema = b.dataset.t; aplicarTema(); mudou(); });
@@ -2752,9 +2911,13 @@ document.getElementById("importar").onchange = e => {
 
 /* Ícones vetoriais: Lucide (lucide.dev, licença ISC) */
 const ICONES = {
+"dumbbell": "<path d=\"M17.6 20.5a2 2 0 0 1-2.8 0l-11.3-11.3a2 2 0 0 1 0-2.8l1.4-1.4a2 2 0 0 1 2.8 0l11.3 11.3a2 2 0 0 1 0 2.8z\"/><path d=\"m21.5 21.5-1.4-1.4\"/><path d=\"M3.9 3.9 2.5 2.5\"/><path d=\"M6.4 21.2a2 2 0 0 1-2.8 0l-.8-.8a2 2 0 0 1 0-2.8l1.8-1.8a2 2 0 0 1 2.8 0l2.1 2.1a2 2 0 0 1 0 2.8z\"/><path d=\"m21.2 6.4-1.8 1.8a2 2 0 0 1-2.8 0l-2.1-2.1a2 2 0 0 1 0-2.8l1.8-1.8a2 2 0 0 1 2.8 0l.8.8a2 2 0 0 1 0 2.8z\"/>",
+"user": "<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>",
 "menu": "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
 "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>",
 "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
+"arrow-up-right": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>",
+"arrow-down-left": "<path d=\"M17 7 7 17\"/><path d=\"M17 17H7V7\"/>",
 "calendar-plus": "<path d=\"M16 18h6\"/><path d=\"M16 2v3\"/><path d=\"M19 15v6\"/><path d=\"M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>",
 
 "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>",
@@ -2980,8 +3143,296 @@ const opcoesAreas = AREAS.map(a => `<option>${a}</option>`).join("");
 document.getElementById("bCat").innerHTML = CATS_BLOCO.map(c => `<option>${c[0]}</option>`).join("");
 limparFormHabito();
 
+
+/* ================================================================
+   PERFIL ELA / ELE: primeiro acesso, cartão do ciclo e cartão do treino
+   ================================================================ */
+const HAB_PERFIL = {
+  ela: [["🧴", "Skincare da manhã", "manha", "Autocuidado", ["Limpar o rosto", "Sérum", "Protetor solar"]], ["💊", "Vitaminas", "manha", "Saúde", []], ["💧", "Beber água", "manha", "Saúde", []], ["🌙", "Skincare da noite", "noite", "Autocuidado", []]],
+  ele: [["🏋️", "Treino", "tarde", "Saúde", []], ["💊", "Creatina", "manha", "Saúde", []], ["🧔", "Barba e pele", "noite", "Autocuidado", []], ["🎯", "1 hora de foco sem celular", "manha", "Trabalho", []]],
+  livre: []
+};
+const TREINO_PADRAO = { plano: { 1: "Peito e tríceps", 2: "Costas e bíceps", 3: "Pernas", 4: "Ombros e abdômen", 5: "Corpo todo", 6: "", 0: "" }, ex: "Supino", cargas: [], feitos: {}, proteina: {}, metaProt: 150 };
+function escolherPerfil(p, primeiraVez) {
+  config.perfil = p;
+  if (p === "ela") { config.tema = "lavanda"; config.ocultos = config.ocultos.filter(x => x !== "perfil"); }
+  if (p === "ele") { config.tema = "safira"; config.ocultos = config.ocultos.filter(x => x !== "perfil"); if (!config.treino) config.treino = JSON.parse(JSON.stringify(TREINO_PADRAO)); }
+  if (p === "livre" && !config.ocultos.includes("perfil")) config.ocultos.push("perfil");
+  if (primeiraVez) {
+    const tem = new Set(habitos.map(h => semAcento(h.nome)));
+    HAB_PERFIL[p].forEach(([icone, nome, periodo, area, passos], i) => {
+      if (!tem.has(semAcento(nome))) habitos.push({ id: Date.now() + i, nome, icone, periodo, horario: "", area, dias: nome === "Barba e pele" ? [2, 5] : [0, 1, 2, 3, 4, 5, 6], passos, essencial: false, feitos: [], passosFeitos: {} });
+    });
+  }
+  aplicarTema(); mudou();
+}
+function abrirPrimeiroAcesso() {
+  const o = document.getElementById("onboarding"); let esc = null;
+  o.hidden = false;
+  const ok = document.getElementById("onbOk");
+  o.querySelectorAll(".onb-op").forEach(b => b.onclick = () => { esc = b.dataset.perfil; o.querySelectorAll(".onb-op").forEach(x => x.classList.toggle("on", x === b)); ok.disabled = false; });
+  ok.onclick = () => { if (!esc) return; config.nome = document.getElementById("onbNome").value.trim(); o.hidden = true; escolherPerfil(esc, true); };
+}
+function desenharPerfilHoje() {
+  const c = document.getElementById("cartaoPerfil");
+  if (!c) return;
+  if (config.perfil === "ela") c.innerHTML = htmlCiclo();
+  else if (config.perfil === "ele") c.innerHTML = htmlTreino();
+  else { c.innerHTML = ""; c.hidden = true; return; }
+  ligarPerfil(c);
+}
+function infoCiclo() {
+  const dur = config.ciclo.duracao || 28;
+  const diaC = ((diasEntre(config.ciclo.inicio, HOJE) % dur) + dur) % dur + 1;
+  const ovu = dur - 14, fertilIni = ovu - 4, fertilFim = ovu + 1;
+  let fase = "Lútea", frase = "Foque em terminar o que começou e durma bem.";
+  if (diaC <= 5) { fase = "Menstruação"; frase = "Pegue leve hoje: descanso, calor e alongamento."; }
+  else if (diaC >= fertilIni && diaC <= fertilFim) { fase = "Fase fértil"; frase = "Energia lá em cima hoje."; }
+  else if (diaC < fertilIni) { fase = "Folicular"; frase = "Energia subindo: bom para começar coisas novas."; }
+  const faltam = dur - diaC + 1;
+  const prox = new Date(hoje); prox.setDate(prox.getDate() + faltam);
+  return { dur, diaC, fertilIni, fertilFim, fase, frase, faltam, prox };
+}
+function htmlCiclo() {
+  if (!config.ciclo) return `<h3 data-ico="flower-2"><span>Meu ciclo</span></h3>
+    <div class="info" style="margin-bottom:10px">Quando começou a sua última menstruação? Assim o app mostra a fase do ciclo e avisa quando a próxima está chegando.</div>
+    <div class="flex"><input type="date" id="pcInicio" value="${HOJE}"><button class="botao" id="pcAtivar">Começar</button><button class="botao-leve" id="pcNao">Não se aplica</button></div>`;
+  const k = infoCiclo(), C = 2 * Math.PI * 50, seg = n => n / k.dur * C;
+  const SINT = ["Cólica", "Inchaço", "Dor de cabeça", "Espinhas", "Sensível", "Disposta", "Cansada"];
+  const marcados = (config.sintomas || {})[HOJE] || [];
+  return `<h3 data-ico="flower-2"><span>Meu ciclo</span><button class="mini" id="pcHoje">Menstruação começou hoje</button></h3>
+    <div class="pc-ciclo"><div class="pc-roda"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--cor-clara)" stroke-width="12"/>
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#ff7aa8" stroke-width="12" stroke-dasharray="${seg(5)} ${C}"/>
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#b9a2ff" stroke-width="12" stroke-dasharray="0 ${seg(k.fertilIni - 1)} ${seg(k.fertilFim - k.fertilIni + 1)} ${C}"/>
+      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--texto)" stroke-width="16" stroke-dasharray="0 ${seg(k.diaC - .5) - 1.5} 3 ${C}"/></svg>
+      <div class="v"><div><small>dia</small><b>${k.diaC}</b><small>de ${k.dur}</small></div></div></div>
+      <div><span class="pc-fase">${k.fase}</span><div class="pc-t">${k.frase}</div><div class="info" style="margin-top:6px">Próxima menstruação em <b>${k.faltam} ${k.faltam === 1 ? "dia" : "dias"}</b> (${k.prox.toLocaleDateString("pt-BR", { day: "numeric", month: "short" })})</div></div></div>
+    <div class="pc-leg"><span><i style="background:#ff7aa8"></i>menstruação</span><span><i style="background:#b9a2ff"></i>fértil</span><span><i style="background:var(--texto)"></i>hoje</span></div>
+    <div class="pc-chips" id="pcSint">${SINT.map(x => `<button class="${marcados.includes(x) ? "on" : ""}">${x}</button>`).join("")}</div>`;
+}
+function htmlTreino() {
+  const t = config.treino || (config.treino = JSON.parse(JSON.stringify(TREINO_PADRAO)));
+  const nome = t.plano[hoje.getDay()] || "";
+  const ult = t.cargas.slice(-6), ultima = ult[ult.length - 1], ant = ult[ult.length - 2];
+  const max = Math.max(1, ...ult.map(c => c.kg));
+  const ini = new Date(hoje); ini.setDate(ini.getDate() - hoje.getDay());
+  const sem = [...Array(7)].map((_, i) => { const d = new Date(ini); d.setDate(d.getDate() + i); const ch = chaveData(d); return `<div class="${t.feitos[ch] ? "f" : ""} ${ch === HOJE ? "h" : ""}">${"DSTQQSS"[i]}<b>${t.feitos[ch] ? "✓" : ch === HOJE ? "hoje" : t.plano[i] ? "·" : "–"}</b></div>`; }).join("");
+  const prot = t.proteina[HOJE] || 0, treinou = !!t.feitos[HOJE];
+  return `<h3 data-ico="dumbbell"><span>Treino de hoje</span><button class="mini" id="ptEditar">editar treino</button></h3>
+    <div class="pc-treino"><div><div class="nm">${nome ? seguro(nome) : "Dia de descanso"}</div><div class="info">${nome ? (treinou ? "Feito hoje ✓" : "Ainda não treinou hoje") : "Recuperar também faz parte"}</div></div>
+      ${ultima ? `<div class="pc-carga"><div class="info">${seguro(t.ex)}</div><b>${String(ultima.kg).replace(".", ",")} kg</b>${ant ? `<em>${ultima.kg - ant.kg >= 0 ? "+" : ""}${String(+(ultima.kg - ant.kg).toFixed(1)).replace(".", ",")} kg</em>` : ""}</div>` : ""}</div>
+    ${ult.length > 1 ? `<div class="pc-barras">${ult.map(c => `<i style="height:${Math.max(12, c.kg / max * 100)}%" title="${c.kg} kg"></i>`).join("")}</div>` : `<div class="info" style="margin-top:10px">Anote a carga do ${seguro(t.ex)} a cada treino e veja ela subir semana a semana.</div>`}
+    <div class="pc-sem">${sem}</div>
+    <div class="pc-acoes"><button class="${treinou ? "botao-leve" : "botao"}" id="ptFeito">${treinou ? "Desmarcar treino" : "Treinei hoje ✓"}</button><button class="botao-leve" id="ptCarga">+ Anotar carga</button></div>
+    <div class="pc-prot"><div><div class="info">Proteína hoje</div><b>${prot}g</b> <span class="info">de ${t.metaProt}g</span></div><div class="barra"><div style="width:${Math.min(100, prot / t.metaProt * 100)}%"></div></div><button class="botao-leve" id="ptProt">+20g</button></div>`;
+}
+function chaveData(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function ligarPerfil(c) {
+  const q = id => c.querySelector("#" + id);
+  if (q("pcAtivar")) q("pcAtivar").onclick = () => { config.ciclo = { inicio: q("pcInicio").value || HOJE, duracao: 28 }; mudou(); };
+  if (q("pcNao")) q("pcNao").onclick = () => { config.ocultos.push("perfil"); mudou(); };
+  if (q("pcHoje")) q("pcHoje").onclick = () => { config.ciclo.inicio = HOJE; mudou(); };
+  if (q("pcSint")) q("pcSint").querySelectorAll("button").forEach(b => b.onclick = () => {
+    config.sintomas = config.sintomas || {};
+    const l = config.sintomas[HOJE] = config.sintomas[HOJE] || [];
+    const i = l.indexOf(b.textContent); i >= 0 ? l.splice(i, 1) : l.push(b.textContent); mudou(); });
+  const t = config.treino;
+  if (q("ptFeito")) q("ptFeito").onclick = () => { t.feitos[HOJE] ? delete t.feitos[HOJE] : t.feitos[HOJE] = true; mudou(); };
+  if (q("ptCarga")) q("ptCarga").onclick = () => { const v = parseFloat((prompt(`Quantos kg no ${t.ex} hoje?`) || "").replace(",", ".")); if (v > 0) { t.cargas = t.cargas.filter(x => x.d !== HOJE); t.cargas.push({ d: HOJE, kg: v }); mudou(); } };
+  if (q("ptProt")) q("ptProt").onclick = () => { t.proteina[HOJE] = (t.proteina[HOJE] || 0) + 20; mudou(); };
+  if (q("ptEditar")) q("ptEditar").onclick = () => {
+    const d = hoje.getDay(), n = prompt("Qual o treino de " + ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][d] + "? (deixe vazio para descanso)", t.plano[d] || "");
+    if (n !== null) { t.plano[d] = n.trim(); const e = prompt("Qual exercício você quer acompanhar a carga?", t.ex); if (e) t.ex = e.trim(); mudou(); } };
+}
+
+
+/* ================================================================
+   LOGIN E ASSINATURA (Supabase + Kiwify)
+   Enquanto NUVEM.url estiver vazio, o app funciona como antes (sem login).
+   ================================================================ */
+const NUVEM = { url: "https://ikchdltrocuqfqbvgjob.supabase.co", chave: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlrY2hkbHRyb2N1cWZxYnZnam9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDgwOTYsImV4cCI6MjExMjkyNDA5Nn0.lvprWBaCQxkAQ69IJ5YbqdBFIku-tgkXl9OyRPf5I4E" };  // projeto minha-rotina no Supabase (chave pública "anon")
+const LINKS_PAGAR = { anual: "", mensal: "", planos: "", gerenciar: "" };  // links da Kiwify
+const CHAVES_DADOS = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "financas", "listas", "visao", "contadores", "desafios", "blocos", "config", "notas"];
+const LOGIN_ATIVO = false;   // false = app aberto pra todos (sem login). Mudar pra true quando o e-mail do código e a Kiwify estiverem prontos.
+const loginLigado = () => LOGIN_ATIVO && !!(NUVEM.url && NUVEM.chave);
+let sessao = ler("sessao", null), assinatura = ler("assinatura", null);
+
+async function nuvem(caminho, opcoes = {}) {
+  const h = { apikey: NUVEM.chave, "Content-Type": "application/json", ...(opcoes.headers || {}) };
+  if (sessao && !opcoes.semToken) h.Authorization = "Bearer " + sessao.access_token;
+  const resp = await fetch(NUVEM.url.replace(/\/$/, "") + caminho, { method: opcoes.method || "GET", headers: h, body: opcoes.body ? JSON.stringify(opcoes.body) : undefined });
+  const txt = await resp.text(); let json = null; try { json = txt ? JSON.parse(txt) : null; } catch {}
+  if (!resp.ok) { const e = new Error((json && (json.msg || json.message || json.error_description)) || "Erro " + resp.status); e.status = resp.status; throw e; }
+  return json;
+}
+function guardarSessao(j) { sessao = { access_token: j.access_token, refresh_token: j.refresh_token, expira: Date.now() + (j.expires_in || 3600) * 1000, email: (j.user && j.user.email) || (sessao && sessao.email) }; gravar("sessao", sessao); }
+async function renovarSessao() {
+  if (!sessao) return false;
+  if (Date.now() < sessao.expira - 60000) return true;
+  const j = await nuvem("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: sessao.refresh_token }, semToken: true });
+  guardarSessao(j); return true;
+}
+async function conferirAssinatura() {
+  const l = await nuvem("/rest/v1/assinaturas?select=status,plano,renova_em&limit=1");
+  assinatura = l && l[0] ? { ...l[0], conferido: Date.now() } : { status: "nenhuma", conferido: Date.now() };
+  gravar("assinatura", assinatura);
+  return assinaturaAtiva();
+}
+function assinaturaAtiva() { return !!assinatura && (assinatura.status === "ativa" || (assinatura.status === "cancelada" && !!assinatura.renova_em && assinatura.renova_em >= HOJE)); }
+
+/* --- telas --- */
+function telaAcesso(nome) {
+  const a = document.getElementById("acesso");
+  if (!nome) { a.hidden = true; return; }
+  a.hidden = false;
+  a.querySelectorAll("[data-tela]").forEach(t => t.hidden = t.dataset.tela !== nome);
+  document.getElementById("acMailTxt").textContent = document.getElementById("acMailTxt2").textContent = (sessao && sessao.email) || document.getElementById("acEmail").value;
+  if (nome === "email") setTimeout(() => document.getElementById("acEmail").focus(), 50);
+  if (nome === "codigo") { const c = document.querySelector("#acCod input"); setTimeout(() => c.focus(), 50); }
+}
+let planoEscolhido = "anual", esperaReenvio = null;
+function prepararTelasAcesso() {
+  document.getElementById("acVerPlanos").href = LINKS_PAGAR.planos || LINKS_PAGAR.anual || "#";
+  document.getElementById("acFormEmail").onsubmit = async ev => {
+    ev.preventDefault();
+    const bt = document.getElementById("acEnviar"), erro = document.getElementById("acErro1"), email = document.getElementById("acEmail").value.trim().toLowerCase();
+    if (!email) return;
+    bt.disabled = true; bt.textContent = "Enviando…"; erro.textContent = "";
+    try { await nuvem("/auth/v1/otp", { method: "POST", body: { email, create_user: true }, semToken: true }); sessao = null; document.getElementById("acEmail").value = email; telaAcesso("codigo"); contarReenvio(); }
+    catch (e) { erro.textContent = e.status === 429 ? "Muitos pedidos seguidos. Espere 1 minuto e tente de novo." : "Não deu para enviar o código. Confira o e-mail e a internet."; }
+    bt.disabled = false; bt.textContent = "Receber código";
+  };
+  const caixas = [...document.querySelectorAll("#acCod input")];
+  const codigo = () => caixas.map(c => c.value).join("");
+  caixas.forEach((c, i) => {
+    c.oninput = () => {
+      const so = c.value.replace(/\D/g, "");
+      if (so.length > 1) { so.slice(0, 6).split("").forEach((d, k) => { if (caixas[k]) caixas[k].value = d; }); caixas[Math.min(5, so.length - 1)].focus(); }
+      else { c.value = so; if (so && caixas[i + 1]) caixas[i + 1].focus(); }
+      document.getElementById("acEntrar").disabled = codigo().length !== 6;
+      if (codigo().length === 6) document.getElementById("acEntrar").click();
+    };
+    c.onkeydown = e => { if (e.key === "Backspace" && !c.value && caixas[i - 1]) caixas[i - 1].focus(); };
+  });
+  document.getElementById("acEntrar").onclick = async () => {
+    const bt = document.getElementById("acEntrar"), erro = document.getElementById("acErro2");
+    if (bt.dataset.ocupado) return; bt.dataset.ocupado = "1";
+    bt.disabled = true; bt.textContent = "Entrando…"; erro.textContent = "";
+    try {
+      const j = await nuvem("/auth/v1/verify", { method: "POST", body: { type: "email", email: document.getElementById("acEmail").value.trim().toLowerCase(), token: codigo() }, semToken: true });
+      guardarSessao(j);
+      await depoisDeEntrar();
+    } catch (e) { erro.textContent = "Código errado ou vencido. Confira os 6 números ou peça outro."; caixas.forEach(c => c.value = ""); caixas[0].focus(); }
+    delete bt.dataset.ocupado; bt.textContent = "Entrar"; bt.disabled = codigo().length !== 6;
+  };
+  document.getElementById("acTrocar").onclick = () => telaAcesso("email");
+  document.getElementById("acReenviar").onclick = () => document.getElementById("acFormEmail").requestSubmit();
+  document.querySelectorAll(".ac-plano").forEach(b => b.onclick = () => { planoEscolhido = b.dataset.plano; document.querySelectorAll(".ac-plano").forEach(x => x.classList.toggle("on", x === b)); ajustarAssinar(); });
+  ajustarAssinar();
+  document.getElementById("acConferir").onclick = async () => {
+    const bt = document.getElementById("acConferir"), erro = document.getElementById("acErro3");
+    bt.disabled = true; bt.textContent = "Conferindo…"; erro.textContent = "";
+    try { await renovarSessao(); if (await conferirAssinatura()) { await sincronizarAoEntrar(); telaAcesso(null); } else erro.textContent = "Ainda não apareceu. Depois de pagar pode levar 1 ou 2 minutos (com Pix, às vezes um pouco mais)."; }
+    catch { erro.textContent = "Sem conexão agora. Tente de novo em instantes."; }
+    bt.disabled = false; bt.textContent = "Já paguei, conferir de novo";
+  };
+  document.getElementById("acOutro").onclick = sairDaConta;
+}
+function ajustarAssinar() {
+  const a = document.getElementById("acAssinar");
+  a.textContent = "Assinar o plano " + planoEscolhido;
+  const link = LINKS_PAGAR[planoEscolhido];
+  a.href = link ? link + (link.includes("?") ? "&" : "?") + "email=" + encodeURIComponent((sessao && sessao.email) || "") : "#";
+}
+function contarReenvio() {
+  const b = document.getElementById("acReenviar"); let s = 45; b.disabled = true;
+  clearInterval(esperaReenvio);
+  esperaReenvio = setInterval(() => { s--; b.textContent = s > 0 ? `reenviar em 0:${String(s).padStart(2, "0")}` : "reenviar"; if (s <= 0) { clearInterval(esperaReenvio); b.disabled = false; } }, 1000);
+}
+async function depoisDeEntrar() {
+  ajustarAssinar();
+  if (await conferirAssinatura()) { await sincronizarAoEntrar(); telaAcesso(null); }
+  else telaAcesso("ativar");
+  desenharConta();
+}
+function sairDaConta() {
+  if (sessao) nuvem("/auth/v1/logout", { method: "POST" }).catch(() => {});
+  sessao = null; assinatura = null; localStorage.removeItem("sessao"); localStorage.removeItem("assinatura");
+  document.getElementById("acEmail").value = "";
+  telaAcesso("email");
+}
+
+/* --- sincronizar celular e PC (tabela "dados": uma linha por pessoa) --- */
+let subirDepois = null;
+function pacoteLocal() { const o = {}; CHAVES_DADOS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) o[k] = JSON.parse(v); }); return o; }
+async function subirDados() {
+  if (!loginLigado() || !sessao || !assinaturaAtiva()) return;
+  try {
+    await renovarSessao();
+    const agora = new Date().toISOString();
+    await nuvem("/rest/v1/dados?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { conteudo: pacoteLocal(), atualizado: agora } });
+    localStorage.setItem("sincronizadoEm", agora); desenharConta();
+  } catch {}
+}
+function agendarSubida() { if (!loginLigado()) return; localStorage.setItem("alteradoEm", new Date().toISOString()); clearTimeout(subirDepois); subirDepois = setTimeout(subirDados, 2500); }
+async function sincronizarAoEntrar() {
+  try {
+    const l = await nuvem("/rest/v1/dados?select=conteudo,atualizado&limit=1");
+    const remoto = l && l[0], alteradoLocal = localStorage.getItem("alteradoEm") || "";
+    if (remoto && remoto.atualizado > alteradoLocal) {
+      Object.entries(remoto.conteudo || {}).forEach(([k, v]) => { if (CHAVES_DADOS.includes(k)) localStorage.setItem(k, JSON.stringify(v)); });
+      localStorage.setItem("alteradoEm", remoto.atualizado); localStorage.setItem("sincronizadoEm", remoto.atualizado);
+      location.reload(); return;
+    }
+    await subirDados();
+  } catch {}
+}
+
+/* --- Personalizar → Minha conta --- */
+function desenharConta() {
+  const c = document.getElementById("cartaoConta"); if (!c) return;
+  c.hidden = !loginLigado() || !sessao;
+  if (c.hidden) return;
+  const ativa = assinaturaAtiva(), sinc = localStorage.getItem("sincronizadoEm");
+  const quando = sinc ? new Date(sinc).toLocaleString("pt-BR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "ainda não";
+  document.getElementById("contaInfo").innerHTML = `<div class="conta-l"><span>E-mail</span><b>${seguro(sessao.email || "")}</b></div>
+    <div class="conta-l"><span>Plano</span><b>${assinatura && assinatura.plano ? seguro(assinatura.plano) : "–"}</b></div>
+    <div class="conta-l"><span>Situação</span><b class="${ativa ? "conta-ok" : "conta-no"}">● ${ativa ? "Ativo" : "Inativo"}</b></div>
+    ${assinatura && assinatura.renova_em ? `<div class="conta-l"><span>Renova em</span><b>${new Date(assinatura.renova_em + "T12:00").toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" })}</b></div>` : ""}
+    <div class="conta-l"><span>Celular e PC</span><b>${sinc ? "Sincronizado " + quando : "Ainda não sincronizou"}</b></div>`;
+  const g = document.getElementById("contaGerenciar"); g.hidden = !LINKS_PAGAR.gerenciar; g.href = LINKS_PAGAR.gerenciar || "#";
+  document.getElementById("contaSair").onclick = sairDaConta;
+}
+
+/* --- ao abrir o app --- */
+async function iniciarLogin() {
+  if (!loginLigado()) return;
+  prepararTelasAcesso();
+  // entrou pelo link do e-mail (em vez do código): o Supabase devolve a sessão no endereço
+  const volta = new URLSearchParams(location.hash.slice(1));
+  if (volta.get("access_token")) {
+    history.replaceState(null, "", location.pathname + location.search);
+    try {
+      sessao = { access_token: volta.get("access_token") };
+      const u = await nuvem("/auth/v1/user");
+      guardarSessao({ access_token: volta.get("access_token"), refresh_token: volta.get("refresh_token"), expires_in: +volta.get("expires_in") || 3600, user: u });
+    } catch (e) { sessao = null; }
+  }
+  if (!sessao) { telaAcesso("email"); return; }
+  try {
+    await renovarSessao();
+    if (await conferirAssinatura()) { telaAcesso(null); sincronizarAoEntrar(); }
+    else telaAcesso("ativar");
+  } catch (e) {
+    if (e.status === 400 || e.status === 401) { sairDaConta(); return; }
+    // sem internet: deixa usar se a assinatura estava ativa na última conferência (até 7 dias)
+    if (assinaturaAtiva() && Date.now() - (assinatura.conferido || 0) < 7 * 864e5) telaAcesso(null); else telaAcesso("ativar");
+  }
+  desenharConta();
+}
+
 function desenharTudo() {
-  desenharHoje(); desenharSemana(); desenharCalendario(); desenharHabitos();
+  desenharHoje(); desenharPerfilHoje(); desenharSemana(); desenharCalendario(); desenharHabitos();
   desenharMetas(); desenharVisao(); desenharFinancas(); desenharListas();
   desenharBemEstar(); desenharPersonalizar(); verificarMedalhasNovas();
   colocarIcones();
@@ -3087,6 +3538,8 @@ desenharTudo();
 moverIndicador(); animarEntrada("hoje");
 window.addEventListener("resize", moverIndicador);
 setTimeout(() => document.documentElement.classList.remove("carregando"), 60);
+if (!config.perfil) abrirPrimeiroAcesso();
+iniciarLogin();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
