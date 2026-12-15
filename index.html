@@ -149,6 +149,10 @@
     .linha > * { flex:1; min-width:100px; }
     input, select, textarea { min-height:50px; padding:13px 16px; border:1.5px solid color-mix(in srgb, var(--texto) 22%, transparent); border-radius:16px; font:inherit; font-size:1rem; background:var(--fundo); color:var(--texto); transition:border-color .2s, box-shadow .2s; }
     textarea { min-height:96px; line-height:1.5; }
+    /* data/hora no iPhone: o Safari ignora a largura e o campo passa da borda */
+    input[type=date], input[type=time], input[type=datetime-local], input[type=month] { -webkit-appearance:none; appearance:none; min-width:0; max-width:100%; display:block; text-align:left; line-height:1.2; }
+    body.escuro input { color-scheme:dark; }
+    input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-and-time-value, input[type=datetime-local]::-webkit-date-and-time-value { text-align:left; margin:0; min-height:1.2em; }
     input::placeholder, textarea::placeholder { color:color-mix(in srgb, var(--texto) 58%, transparent); opacity:1; }
     :where(input, select, textarea):focus-visible { outline:none; border-color:var(--cor); box-shadow:0 0 0 4px color-mix(in srgb, var(--cor) 25%, transparent); }
     body.escuro input, body.escuro select, body.escuro textarea { background:rgba(0,0,0,.25); }
@@ -822,6 +826,91 @@
     .conta-l { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--borda); }
     .conta-l:last-of-type { border:0; } .conta-l span { color:var(--suave); }
     .conta-ok { color:#4fbf83; font-weight:700; } .conta-no { color:#e07a7a; font-weight:700; }
+      /* ===== Primeiro acesso em 5 passos ===== */
+    .onb-c { --onb:#f6c1d4; display:flex; flex-direction:column; max-height:min(780px,100%); }
+    .onb-c.ela { --onb:#ff9fcd; background:radial-gradient(ellipse at 50% 0%,#a8407e 0,transparent 60%),linear-gradient(170deg,#2a1426,#140912); }
+    .onb-c.ele { --onb:#7ea2ff; background:radial-gradient(ellipse at 50% 0%,#2b4fd8 0,transparent 60%),linear-gradient(170deg,#0f1a3d,#060b1a); }
+    .onb-top { display:flex; align-items:center; gap:10px; margin-bottom:14px; min-height:36px; }
+    .onb-volta { width:36px; height:36px; border-radius:12px; border:0; background:rgba(255,255,255,.1); color:#fff; font-size:1.4rem; line-height:1; cursor:pointer; flex-shrink:0; }
+    .onb-pts { display:flex; gap:6px; flex:1; } .onb-pts i { height:5px; flex:1; border-radius:9px; background:rgba(255,255,255,.14); transition:background .3s; } .onb-pts i.on { background:var(--onb); }
+    .onb-k { font-size:.8rem; opacity:.6; font-weight:700; margin-bottom:6px; }
+    .onb-corpo { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; margin:0 -4px; padding:0 4px 8px; }
+    .onb-pe { padding-top:6px; }
+    .onb-c h2 { font-size:1.75rem; }
+    .onb-lbl { font-size:.88rem; opacity:.8; margin:16px 0 8px; font-weight:600; }
+    .onb-chips { display:flex; flex-wrap:wrap; gap:7px; }
+    .onb-chip { padding:10px 14px; border-radius:99px; background:rgba(255,255,255,.07); border:1.5px solid rgba(255,255,255,.14); color:#fff; font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; }
+    .onb-chip.on { background:var(--onb); border-color:transparent; color:#1d0f22; }
+    .onb-hr { display:flex; gap:10px; }
+    .onb-hr label { flex:1; min-width:0; background:rgba(0,0,0,.25); border-radius:16px; padding:8px 12px 4px; border:1.5px solid rgba(255,255,255,.16); font-size:.78rem; color:rgba(255,255,255,.65); }
+    .onb-c .onb-hr input { background:none !important; border:0 !important; padding:2px 0 !important; font-size:1.35rem; font-weight:800; color:#fff !important; box-shadow:none !important; color-scheme:dark; }
+    .onb-dd { display:flex; gap:6px; }
+    .onb-dd button { width:34px; height:34px; border-radius:50%; border:0; background:rgba(255,255,255,.1); color:#fff; font:inherit; font-weight:700; font-size:.82rem; cursor:pointer; padding:0; }
+    .onb-dd button.on { background:var(--onb); color:#1d0f22; }
+    .onb-gt { font-size:.85rem; opacity:.75; font-weight:700; margin:16px 0 8px; }
+    .onb-tag { font-size:.7rem; padding:2px 8px; border-radius:99px; background:color-mix(in srgb,var(--onb) 25%,transparent); color:#fff; margin-left:4px; font-weight:600; }
+    .onb-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .onb-it { position:relative; display:flex; align-items:center; gap:9px; padding:11px 26px 11px 11px; border-radius:16px; background:rgba(255,255,255,.06); border:1.5px solid rgba(255,255,255,.1); color:#fff; font:inherit; font-size:.9rem; font-weight:600; text-align:left; cursor:pointer; line-height:1.2; }
+    .onb-it .e { font-size:1.25rem; flex-shrink:0; }
+    .onb-it.on { border-color:var(--onb); background:color-mix(in srgb,var(--onb) 18%,transparent); }
+    .onb-it.on:after { content:"✓"; position:absolute; right:7px; top:7px; width:18px; height:18px; border-radius:50%; background:var(--onb); color:#1d0f22; font-size:.7rem; display:grid; place-items:center; font-weight:800; }
+    .onb-c .onb-escrever { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:stretch; }
+    .onb-c .onb-escrever input { width:100%; min-width:0; }
+    .onb-escrever button { border:0; border-radius:14px; padding:0 16px; background:var(--onb); color:#1d0f22; font:inherit; font-weight:800; cursor:pointer; }
+    .onb-cada { background:rgba(255,255,255,.06); border-radius:18px; padding:11px 12px; margin-bottom:8px; border:1px solid rgba(255,255,255,.1); }
+    .onb-cada .h { display:flex; align-items:center; gap:8px; font-weight:700; margin-bottom:8px; }
+    .onb-cada .h small { margin-left:auto; opacity:.6; font-weight:500; font-size:.78rem; }
+    .onb-seg { display:flex; gap:4px; background:rgba(0,0,0,.25); border-radius:12px; padding:3px; margin-bottom:8px; }
+    .onb-seg button { flex:1; border:0; background:none; color:rgba(255,255,255,.7); font:inherit; font-size:.85rem; padding:7px 0; border-radius:9px; cursor:pointer; }
+    .onb-seg button.on { background:var(--onb); color:#1d0f22; font-weight:800; }
+    .onb-pv { border-radius:18px; background:rgba(255,255,255,.06); padding:4px 14px; border:1px solid rgba(255,255,255,.1); }
+    .onb-pv div { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+    .onb-pv div:last-child { border:0; } .onb-pv small { margin-left:auto; opacity:.6; }
+    .onb-big { font-size:2.6rem; text-align:center; margin:6px 0; }
+    .onb-bt { background:linear-gradient(110deg,color-mix(in srgb,var(--onb) 60%,#fff),var(--onb)); color:#1d0f22; }
+    .onb-pular { background:none; border:0; color:#fff; opacity:.6; font:inherit; font-size:.85rem; display:block; margin:10px auto 0; cursor:pointer; text-decoration:underline; }
+    @media (max-width:600px) {
+      .onb { padding:0; place-items:stretch; }
+      .onb-c { width:100%; height:100%; max-height:none; border-radius:0; padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px); }
+    }
+    /* ===== Tarefas dentro da linha do dia ===== */
+    .v-tarefa { font-size:.62rem; padding:2px 7px; border-radius:99px; background:color-mix(in srgb,var(--cor) 24%,transparent); color:var(--texto); font-weight:700; margin-left:4px; vertical-align:2px; text-decoration:none; display:inline-block; }
+    .v-linha li .apagar { opacity:.35; font-size:.8rem; }
+    .v-add { display:block; width:100%; text-align:left; margin:0 0 6px; padding:9px 12px; border-radius:14px; border:1.5px dashed var(--borda); background:none; color:var(--suave); font:inherit; font-size:.85rem; cursor:pointer; position:relative; }
+    .v-add:hover { color:var(--texto); border-color:var(--cor); }
+    /* ===== Folha "Nova tarefa" ===== */
+    .ft-emo { display:grid; grid-template-columns:repeat(8,1fr); gap:5px; margin:10px 0 12px; }
+    .ft-emo button { aspect-ratio:1; border:0; border-radius:11px; background:var(--cor-clara); font-size:1.15rem; cursor:pointer; box-shadow:inset 0 0 0 1px var(--aro); padding:0; }
+    .ft-emo button.on { background:color-mix(in srgb,var(--destaque) 30%,transparent); box-shadow:inset 0 0 0 2px var(--destaque); }
+    .ft-lb { font-size:.8rem; color:var(--suave); font-weight:700; margin:4px 0 6px; }
+    .ft-seg { display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--cor-clara); box-shadow:inset 0 0 0 1px var(--aro); margin-bottom:12px; }
+    .ft-seg button { flex:1; border:0; background:none; color:var(--suave); font:inherit; font-size:.85rem; padding:9px 0; border-radius:10px; cursor:pointer; }
+    .ft-seg button.on { background:var(--destaque); color:var(--sobre-destaque); font-weight:700; }
+    .ft-chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .ft-chips button { border:0; border-radius:99px; padding:8px 14px; background:var(--cor-clara); color:var(--texto); font:inherit; font-size:.85rem; cursor:pointer; box-shadow:inset 0 0 0 1px var(--aro); }
+    .ft-chips button.on { box-shadow:inset 0 0 0 2px var(--destaque); font-weight:700; }
+    #ftData { margin-bottom:12px; }
+    input[hidden] { display:none !important; }
+    #formRapido > .botao[type=submit] { width:100%; }
+    /* No computador o "+" abre a mesma folha no meio da tela */
+    @media (min-width:761px) {
+      .folha.aberto { display:block; position:fixed; z-index:55; left:50%; top:50%; transform:translate(-50%,-50%); width:min(460px,92vw); max-height:88vh; overflow:auto; padding:18px 20px 22px; border-radius:26px; background:var(--fundo); box-shadow:inset 0 0 0 1px var(--aro), 0 30px 80px rgba(0,0,0,.45); }
+      .folha .alca { display:none; }
+      .folha .tipos { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:14px; }
+      .folha .tipos button { border:0; border-radius:16px; padding:10px 2px; background:var(--cor-clara); color:var(--texto); font-size:.75rem; display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; }
+      .folha .tipos button.ativo { background:var(--destaque); color:var(--sobre-destaque); }
+      #formRapido input, #formRapido select, #formRapido textarea { width:100%; }
+      .veu.aberto { display:block; position:fixed; inset:0; z-index:45; background:rgba(5,10,24,.45); backdrop-filter:blur(3px); }
+    }
+      /* Perfil "ele": tudo azul (botões que eram rosa/lilás) */
+    body.perfil-ele .v-agora .deslizar { background:linear-gradient(100deg,#5f86ff,#a9c4ff); box-shadow:0 8px 24px #5f86ff40; }
+    body.perfil-ele .v-agora .deslizar span { color:#0b1a44; }
+    body.perfil-ele .v-bts .rosa { background:linear-gradient(100deg,#4f78f5,#7ea2ff 60%,#b3c9ff); box-shadow:0 10px 30px #4f78f555; }
+    body.perfil-ele .v-bts .rosa.ligado { background:linear-gradient(100deg,#2f5cf0,#6a93ff); }
+    body.perfil-ele .v-bts .lila { background:linear-gradient(100deg,#8fb0ff,#bcd0ff 60%,#dde7ff); box-shadow:0 10px 30px #8fb0ff55; }
+    body.perfil-ele .v-bts button { color:#0b1a44; }
+    /* Perfil "ela": rosa */
+    body.perfil-ela .v-bts .lila { background:linear-gradient(100deg,#ff9fcd,#ffc4df 60%,#ffe1ee); box-shadow:0 10px 30px #ff9fcd55; }
   </style>
 </head>
 <body>
@@ -912,19 +1001,12 @@
             <div class="sugestoes" id="sugestoes"></div>
           </div>
           <div class="cartao" data-widget="tarefas">
-            <h3 data-ico="list-todo"><span>Pra fazer hoje</span><span id="contagemTarefas"></span></h3>
-            <div class="v-abas" id="abasHoje"><button data-aba="tarefas" class="on">Tarefas</button><button data-aba="lembretes">Lembretes</button></div>
-            <div data-painel="tarefas"><ul id="listaTarefas"></ul>
-          <form class="adicionar" id="formTarefa">
-            <input id="novaTarefa" placeholder="Nova tarefa">
-            <input type="date" id="dataTarefa" title="Para quando? (vazio = hoje)" style="flex:0 0 132px;padding:8px">
-            <button class="botao" type="submit">+</button>
-          </form></div>
-            <div data-painel="lembretes" hidden><ul id="listaLembretes"></ul>
-          <form class="adicionar" id="formLembrete">
-            <input id="novoLembrete" placeholder="Novo lembrete">
-            <button class="botao" type="submit">+</button>
-          </form></div>
+            <h3 data-ico="bell"><span>Lembretes</span><span id="contagemLembretes" class="info"></span></h3>
+            <ul id="listaLembretes"></ul>
+            <form class="adicionar" id="formLembrete">
+              <input id="novoLembrete" placeholder="Novo lembrete">
+              <button class="botao" type="submit">+</button>
+            </form>
           </div>
           <div class="cartao" data-widget="aneis"><h3 data-ico="activity"><span>Anéis do dia</span></h3><div id="aneis"></div></div>
         </div>
@@ -1230,18 +1312,7 @@
   </main>
 </div>
 
-<div class="onb" id="onboarding" hidden><div class="onb-c">
-  <div class="lg">✓</div>
-  <h2>Vamos montar<br>a sua rotina</h2>
-  <p>Como você quer ser chamada(o)?</p>
-  <input id="onbNome" placeholder="Seu nome" autocomplete="given-name">
-  <p style="opacity:.9;font-weight:700;margin-top:18px">Para quem é este app?</p>
-  <button class="onb-op" data-perfil="ela"><span class="em" style="background:rgba(246,193,212,.2)">🌸</span><span><b>Para ela</b><small>Ciclo menstrual, autocuidado, pele e bem-estar</small></span><span class="ck"></span></button>
-  <button class="onb-op" data-perfil="ele"><span class="em" style="background:rgba(106,147,255,.2)">💪</span><span><b>Para ele</b><small>Treino e carga, suplementos, cuidados e foco</small></span><span class="ck"></span></button>
-  <button class="onb-op" data-perfil="livre"><span class="em">✨</span><span><b>Do meu jeito</b><small>Começo com o básico e escolho o resto</small></span><span class="ck"></span></button>
-  <button class="onb-bt" id="onbOk" disabled>Criar minha rotina</button>
-  <div class="onb-nota">Tema, cartões e hábitos prontos mudam conforme a escolha. Dá pra trocar depois em Personalizar.</div>
-</div></div>
+<div class="onb" id="onboarding" hidden><div class="onb-c" id="onbC"></div></div>
 <div class="acesso" id="acesso" hidden><div class="ac-in">
   <div data-tela="email">
     <div class="ac-lg">✓</div>
@@ -1425,7 +1496,6 @@ function tarefasDeHoje() { return tarefas.filter(t => (!t.feitaEm && t.data <= H
 /* ================================================================
    PÁGINA HOJE
    ================================================================ */
-let abaHoje = "tarefas";
 function desenharHoje() {
   const hora = hoje.getHours();
   const d = dia();
@@ -1480,21 +1550,32 @@ function desenharHoje() {
   }).join("");
 
   // Rotina do dia por período
-  document.getElementById("contagemHoje").textContent = hs.length ? `${feitosH}/${hs.length}` : "";
+  document.getElementById("contagemHoje").textContent = total ? `${feitos}/${total}` : "";
   const rotina = document.getElementById("rotinaHoje");
-  rotina.innerHTML = hs.length ? "" : (d.dificil
-    ? '<div class="vazio">Nenhum hábito marcado como ⭐ essencial. Edite um hábito em "Hábitos" para marcar.</div>'
-    : '<div class="vazio">Nenhum hábito para hoje.<br><button class="botao-leve" onclick="irPara(\'habitos\')" style="margin-top:8px">Criar meu primeiro hábito</button></div>');
-  const horaP = { manha: "08:00", tarde: "14:00", noite: "20:00" };
-  const proximoHabito = hs.filter(h => !h.feitos.includes(HOJE)).sort((a, b) => (a.horario || horaP[a.periodo]).localeCompare(b.horario || horaP[b.periodo]))[0];
+  rotina.innerHTML = d.dificil && !hs.length ? '<div class="vazio">Nenhum hábito marcado como ⭐ essencial. Edite um hábito em "Hábitos" para marcar.</div>' : "";
+  const horaP = { manha: "08:00", tarde: "14:00", noite: "20:00" }, ordemP = { manha: 0, tarde: 1, noite: 2 };
+  const perT = t => t.periodo || periodoAgora();
+  const pend = [...hs.filter(h => !h.feitos.includes(HOJE)).map(h => ({ x: h, p: h.periodo, h: h.horario || horaP[h.periodo] })),
+    ...ts.filter(t => !t.feitaEm).map(t => ({ x: t, p: perT(t), h: horaP[perT(t)] }))].sort((a, b) => a.h.localeCompare(b.h));
+  const proximoItem = (pend.find(i => ordemP[i.p] >= ordemP[periodoAgora()]) || pend[0] || {}).x;
+  const naP = { manha: "na manhã", tarde: "na tarde", noite: "na noite" };
   PERIODOS.forEach(p => {
     const doPeriodo = hs.filter(h => h.periodo === p.id).sort((a, b) => (a.horario || "99").localeCompare(b.horario || "99"));
-    if (!doPeriodo.length) return;
-    const n = doPeriodo.filter(h => h.feitos.includes(HOJE)).length;
-    rotina.insertAdjacentHTML("beforeend", `<div class="periodo"><span>${p.titulo}</span><span>${n}/${doPeriodo.length}</span></div>`);
+    const tsP = ts.filter(t => perT(t) === p.id).sort((a, b) => !!a.feitaEm - !!b.feitaEm);
+    const tot = doPeriodo.length + tsP.length;
+    if (d.dificil && !tot) return;
+    const n = doPeriodo.filter(h => h.feitos.includes(HOJE)).length + tsP.filter(t => t.feitaEm).length;
+    rotina.insertAdjacentHTML("beforeend", `<div class="periodo"><span>${p.titulo}</span><span>${tot ? n + "/" + tot : ""}</span></div>`);
     const ul = document.createElement("ul");
-    doPeriodo.forEach(h => { const li = itemHabito(h); if (h === proximoHabito) { li.classList.add("agora"); li.querySelector(".check").insertAdjacentHTML("beforebegin", '<span class="v-tag">AGORA</span>'); } ul.appendChild(li); });
-    rotina.appendChild(ul);
+    [...doPeriodo.map(h => [h, itemHabito(h)]), ...tsP.map(t => [t, itemTarefa(t)])].forEach(([x, li]) => {
+      if (x === proximoItem) { li.classList.add("agora"); (li.querySelector(".apagar") || li.querySelector(".check")).insertAdjacentHTML("beforebegin", '<span class="v-tag">AGORA</span>'); }
+      ul.appendChild(li);
+    });
+    if (tot) rotina.appendChild(ul);
+    const add = document.createElement("button");
+    add.className = "v-add"; add.type = "button"; add.textContent = "+ adicionar " + naP[p.id];
+    add.onclick = () => abrirTarefaEm(p.id);
+    rotina.appendChild(add);
   });
 
   // Progresso por área
@@ -1507,14 +1588,8 @@ function desenharHoje() {
   }).join("");
   document.getElementById("areasHoje").innerHTML = areasHTML || '<div class="vazio">Aparece quando houver hábitos hoje.</div>';
 
-  desenharTarefas(ts);
   desenharLembretes();
-  document.querySelectorAll("#abasHoje button").forEach(b => {
-    b.classList.toggle("on", b.dataset.aba === abaHoje);
-    b.textContent = b.dataset.aba === "tarefas" ? `Tarefas ${ts.filter(t => !t.feitaEm).length || ""}` : `Lembretes ${lembretes.length || ""}`;
-    b.onclick = () => { abaHoje = b.dataset.aba; desenharHoje(); colocarIcones(); };
-  });
-  document.querySelectorAll("#hoje [data-painel]").forEach(p => p.hidden = p.dataset.painel !== abaHoje);
+  document.getElementById("contagemLembretes").textContent = lembretes.length || "";
 
   // Próximos 7 dias (eventos do calendário)
   const limite = chaveDoDia(somarDias(hoje, 7));
@@ -1529,7 +1604,7 @@ function desenharHoje() {
   document.querySelectorAll("#humores button").forEach(b => b.onclick = () => { d.humor = Number(b.dataset.i); mudou(); });
   const bolinhas = k => `<div class="v-dots">${[1, 2, 3, 4, 5].map(n => `<button class="${(d[k] || 0) >= n ? "sim" : ""}" data-k="${k}" data-n="${n}" title="${n} de 5"></button>`).join("")}</div>`;
   const dias98 = ultimosDias(98);
-  const heat = dias98.map(dd => { const e = (diario[chaveDoDia(dd)] || {}).energia; return `<i style="${e ? `background:rgba(249,168,212,${0.15 + e * 0.17})` : ""}"></i>`; }).join("");
+  const heat = dias98.map(dd => { const e = (diario[chaveDoDia(dd)] || {}).energia; return `<i style="${e ? `background:${config.perfil === "ele" ? "rgba(106,147,255," : "rgba(249,168,212,"}${0.15 + e * 0.17})` : ""}"></i>`; }).join("");
   const ult10 = ultimosDias(10).map(dd => (diario[chaveDoDia(dd)] || {}).cansaco || 0);
   const pts = ult10.map((v, i) => [i * 22, 34 - v * 6]);
   const caminho = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" ");
@@ -1588,31 +1663,39 @@ function itemHabito(h) {
   return li;
 }
 
-/* ---------- Tarefas ---------- */
-function desenharTarefas(ts) {
-  const ordenadas = [...ts].sort((a, b) => (!!a.feitaEm - !!b.feitaEm) || (b.alta - a.alta));
-  document.getElementById("contagemTarefas").textContent = ts.length ? `${ts.filter(t => t.feitaEm).length}/${ts.length}` : "";
-  const ul = document.getElementById("listaTarefas");
-  ul.innerHTML = ts.length ? "" : '<div class="vazio">Sem tarefas por aqui.</div>';
-  ordenadas.forEach(t => {
-    const li = document.createElement("li");
-    if (t.feitaEm) li.className = "feito";
-    const atrasada = !t.feitaEm && t.data < HOJE;
-    li.innerHTML = `<button class="bandeira ${t.alta ? "alta" : ""}" title="Prioridade">🚩</button>
-      <div class="nome">${seguro(t.texto)}${t.data > HOJE && !t.feitaEm ? `<div class="info">${quando(t.data)}</div>` : ""}${atrasada ? `<div class="info" style="color:var(--alerta)">desde ${deChave(t.data).toLocaleDateString("pt-BR")}</div>` : ""}</div>
-      <button class="apagar" title="Apagar">✕</button><button class="check">${t.feitaEm ? "✓" : ""}</button>`;
-    li.querySelector(".bandeira").onclick = () => { t.alta = !t.alta; mudou(); };
-    li.querySelector(".check").onclick = () => { t.feitaEm = t.feitaEm ? null : HOJE; mudou(); };
-    li.querySelector(".apagar").onclick = () => { tarefas = tarefas.filter(x => x !== t); mudou(); };
-    ul.appendChild(li);
-  });
+/* ---------- Tarefas (entram na linha Manhã / Tarde / Noite) ---------- */
+function periodoAgora() { const h = new Date().getHours(); return h < 12 ? "manha" : h < 18 ? "tarde" : "noite"; }
+// Palpite de emoji pelo texto (sem acento, minúsculo)
+const PALPITES = [
+  [/\b(carro|oficina|gasolina|moto|pneu|uber)\b/, "🚗", "Casa"], [/mercado|compra|feira|padaria|acougue/, "🛒", "Casa"],
+  [/\b(ligar|liga|telefon|whats|mensagem|responder)/, "📞", "Trabalho"], [/(dentista|medic|consulta|exame|remedio|farmacia|vitamina|creatina)/, "💊", "Saúde"],
+  [/(academia|treino|treinar|correr|corrida|caminhada|exercicio|yoga|pilates)/, "🏃", "Saúde"], [/(agua)\b/, "💧", "Saúde"],
+  [/(limp|arrum|faxin|louca|lavar roupa|varrer|passar roupa|lixo)/, "🧹", "Casa"], [/(cozinh|almoco|jantar|receita|marmita)/, "🍳", "Casa"],
+  [/(cachorro|cao|gato|pet|racao|veterinari)/, "🐶", "Casa"], [/(trabalh|reuniao|e-?mail|relatorio|cliente|planilha|projeto)/, "💼", "Trabalho"],
+  [/(estud|prova|curso|aula|faculdade|escola|licao)/, "📚", "Estudos"], [/\b(ler|livro|leitura)\b/, "📖", "Estudos"],
+  [/(pagar|conta|boleto|banco|pix|fatura|imposto)/, "💰", "Finanças"], [/(presente|aniversario|festa)/, "🎁", "Casa"],
+  [/(cabelo|unha|salao|barbearia|barba|skincare|pele)/, "💅", "Autocuidado"], [/(medit|orar|oracao|gratidao)/, "🧘", "Autocuidado"],
+  [/(dormir|sono|cochilo)/, "😴", "Saúde"], [/(filho|filha|escola das criancas|crianca)/, "🧸", "Casa"],
+];
+function palpiteEmoji(texto, padrao = "📝") { const t = semAcento(String(texto || "")); const p = PALPITES.find(([r]) => r.test(t)); return p ? [p[1], p[2]] : [padrao, "Casa"]; }
+const EMOJIS_TAREFA = ["📝", "🛒", "📞", "🧹", "💼", "📚", "💊", "🎁"];
+function novaTarefa(texto, data = HOJE, periodo, icone) {
+  tarefas.push({ id: Date.now() + Math.random(), texto, data, alta: false, feitaEm: null, periodo: periodo || periodoAgora(), icone: icone || palpiteEmoji(texto)[0] });
 }
-function novaTarefa(texto, data = HOJE) { tarefas.push({ id: Date.now() + Math.random(), texto, data, alta: false, feitaEm: null }); }
-document.getElementById("formTarefa").onsubmit = e => {
-  e.preventDefault(); const c = document.getElementById("novaTarefa");
-  const quando = document.getElementById("dataTarefa");
-  if (c.value.trim()) { novaTarefa(c.value.trim(), quando.value || HOJE); c.value = ""; quando.value = ""; mudou(); }
-};
+function itemTarefa(t) {
+  const li = document.createElement("li");
+  li.className = "tarefa" + (t.feitaEm ? " feito" : "");
+  const atrasada = !t.feitaEm && t.data < HOJE;
+  li.innerHTML = `<div class="icone">${seguro(t.icone || palpiteEmoji(t.texto)[0])}</div>
+    <div class="nome">${seguro(t.texto)} <span class="v-tarefa">tarefa</span>
+      <div class="info"${atrasada ? ' style="color:var(--alerta)"' : ""}>${atrasada ? "desde " + deChave(t.data).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }) : t.feitaEm ? "feita hoje" : "pra hoje"}</div></div>
+    <button class="apagar" title="Apagar tarefa">✕</button><button class="check" title="Marcar como feita">${t.feitaEm ? "✓" : ""}</button>`;
+  li.querySelector(".check").onclick = () => { t.feitaEm = t.feitaEm ? null : HOJE; mudou(); };
+  li.querySelector(".apagar").onclick = () => { tarefas = tarefas.filter(x => x !== t); mudou(); avisar("Tarefa apagada"); };
+  return li;
+}
+let tarefaPeriodo = null;
+function abrirTarefaEm(periodo) { tarefaPeriodo = periodo; tipoRapido = "tarefa"; abrirFolha(true); }
 
 /* ---------- Lembretes ---------- */
 function desenharLembretes() {
@@ -2305,7 +2388,7 @@ notas.oninput = () => gravar("notas", notas.value);
    NOVIDADES v5: mais cartões no Hoje, Bem-estar, Personalizar…
    ================================================================ */
 // Cartões da tela Hoje (você pode esconder em "Personalizar")
-const WIDGETS = [["checkin", "✍️ Conte o seu dia"], ["tarefas", "☑️ Pra fazer hoje"], ["aneis", "⭕ Anéis do dia"], ["agora", "⚡ Fazer agora"],
+const WIDGETS = [["checkin", "✍️ Conte o seu dia"], ["tarefas", "🔔 Lembretes"], ["aneis", "⭕ Anéis do dia"], ["agora", "⚡ Fazer agora"],
   ["sono", "😴 Sono"], ["agua", "💧 Água"], ["semHoje", "⏱️ Dias sem…"], ["missao", "✨ Missão do dia"], ["mente", "🌤️ Minha mente hoje"],
   ["pensamento", "❝ Pensamento do dia"], ["ciclo", "🌸 Ciclo menstrual (em Bem-estar)"], ["perfil", "⭐ Cartão do meu perfil (ciclo ou treino)"]];
 
@@ -2324,6 +2407,7 @@ const TEMAS = [
   temaEscuro("safira", "Safira", "#0a1430", "#050a18", "#2b4fd8", "#6a93ff", "#ffffff"),
   temaClaro("ceu", "Céu", "#e9eef8", "rgba(255,255,255,.72)", "#0d1630", "#55617c", "#d6deef", "#2f5cf0", "#e1e8f7", "#2f5cf0"),
   temaClaro("creme", "Creme", "#ebe8e3", "#f8f6f2", "#1f1e1c", "#8f8a83", "#e2ded7", "#5f9f6e", "#edeae4", "#1f1e1c"),
+  temaEscuro("rose", "Rosé", "#2a1426", "#140912", "#a8407e", "#ff9fcd", "#3a0d26"),
   temaEscuro("lavanda", "Lavanda", "#2c2340", "#1c1628", "#6b4f86", "#e6e2c3"),
   temaEscuro("meianoite", "Meia-noite", "#141a2e", "#0b0f1c", "#2f4a8a", "#a9c8ff"),
   temaEscuro("noite", "Noite", "#1c1c22", "#0e0e12", "#3d3d4c", "#e8e4da"),
@@ -2342,6 +2426,7 @@ const TEMAS = [
 function aplicarTema() {
   const t = TEMAS.find(x => x.id === config.tema) || TEMAS[0];
   document.body.classList.toggle("escuro", t.escuro);
+  ["ela", "ele"].forEach(p => document.body.classList.toggle("perfil-" + p, config.perfil === p));
   Object.entries(t.v).forEach(([k, v]) => document.body.style.setProperty("--" + k, v));
   // o fundo "por trás" da página e a barra do navegador ficam da cor do tema, para nunca aparecer uma faixa diferente
   document.documentElement.style.setProperty("--fundo-html", t.v.fundo);
@@ -3031,18 +3116,55 @@ document.querySelectorAll("nav [data-pagina]").forEach(b => b.addEventListener("
 
 let tipoRapido = "tarefa";
 const CAMPOS_RAPIDOS = {
-  tarefa: () => `<input name="texto" placeholder="O que precisa fazer?" required><label class="info">Para quando? <input type="date" name="data" value="${HOJE}"></label>`,
+  tarefa: () => `<input name="texto" placeholder="O que precisa fazer?" required autocomplete="off">
+    <div class="ft-emo" id="ftEmo"></div><input type="hidden" name="icone"><input type="hidden" name="periodo">
+    <div class="ft-lb">Em que parte do dia?</div>
+    <div class="ft-seg" id="ftPer">${PERIODOS.map(p => `<button type="button" data-v="${p.id}">${p.titulo}</button>`).join("")}</div>
+    <div class="ft-lb">Quando?</div>
+    <div class="ft-chips" id="ftQuando"><button type="button" data-v="hoje">Hoje</button><button type="button" data-v="amanha">Amanhã</button><button type="button" data-v="outro">📅 Outro dia</button></div>
+    <input type="date" name="data" id="ftData" value="${HOJE}" hidden>`,
   gasto: () => `<div class="linha"><input name="valor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="R$ 0,00" required><input name="desc" placeholder="Com o quê?"></div>
     <select name="cat">${CATEGORIAS.map(c => `<option>${c}</option>`).join("")}</select>`,
   evento: () => `<input name="titulo" placeholder="Ex.: Dentista" required><div class="linha"><input type="date" name="data" value="${HOJE}" required><input type="time" name="hora"></div>`,
   lembrete: () => `<input name="texto" placeholder="O que não pode esquecer?" required>`,
   nota: () => `<textarea name="texto" rows="4" placeholder="Escreva sua ideia…" required></textarea>`,
 };
+// Folha "Nova tarefa": emoji, parte do dia e quando
+function ligarFormTarefa(f) {
+  const st = { periodo: tarefaPeriodo || periodoAgora(), quando: "hoje", icone: "📝", manual: false };
+  tarefaPeriodo = null;
+  const txt = f.elements.texto, bt = f.querySelector("button[type=submit]"), dataI = f.querySelector("#ftData");
+  const amanha = chaveDoDia(somarDias(hoje, 1));
+  function pinta() {
+    if (!st.manual) st.icone = palpiteEmoji(txt.value)[0];
+    const lista = [st.icone, ...EMOJIS_TAREFA.filter(x => x !== st.icone)].slice(0, 8);
+    const emo = f.querySelector("#ftEmo");
+    emo.innerHTML = lista.map(x => `<button type="button" class="${x === st.icone ? "on" : ""}" aria-label="Emoji ${x}">${x}</button>`).join("");
+    emo.querySelectorAll("button").forEach(b => b.onclick = () => { st.icone = b.textContent; st.manual = true; pinta(); });
+    f.querySelectorAll("#ftPer button").forEach(b => { b.classList.toggle("on", b.dataset.v === st.periodo); b.onclick = () => { st.periodo = b.dataset.v; pinta(); }; });
+    f.querySelectorAll("#ftQuando button").forEach(b => { b.classList.toggle("on", b.dataset.v === st.quando); b.onclick = () => {
+      st.quando = b.dataset.v;
+      if (st.quando === "hoje") dataI.value = HOJE;
+      if (st.quando === "amanha") dataI.value = amanha;
+      if (st.quando === "outro" && dataI.value <= amanha) dataI.value = chaveDoDia(somarDias(hoje, 2));
+      pinta(); if (st.quando === "outro") dataI.focus();
+    }; });
+    dataI.hidden = st.quando !== "outro";
+    f.elements.icone.value = st.icone; f.elements.periodo.value = st.periodo;
+    const pTxt = { manha: "na manhã", tarde: "na tarde", noite: "na noite" }[st.periodo];
+    const qTxt = st.quando === "hoje" ? "de hoje" : st.quando === "amanha" ? "de amanhã" : "do dia " + (dataI.value ? deChave(dataI.value).toLocaleDateString("pt-BR", { day: "numeric", month: "numeric" }) : "…");
+    bt.textContent = `Adicionar ${pTxt} ${qTxt}`;
+  }
+  txt.addEventListener("input", () => { if (!st.manual) pinta(); });
+  dataI.onchange = pinta;
+  pinta();
+}
 function escolherTipo(tipo) {
   tipoRapido = tipo;
   document.querySelectorAll("#tiposRapidos button").forEach(b => b.classList.toggle("ativo", b.dataset.tipo === tipo));
   const f = document.getElementById("formRapido");
   f.innerHTML = CAMPOS_RAPIDOS[tipo]() + `<button class="botao" type="submit">Adicionar</button>`;
+  if (tipo === "tarefa") ligarFormTarefa(f);
   setTimeout(() => { const c = f.querySelector("input, textarea"); if (c) c.focus(); }, 350);
 }
 document.querySelectorAll("#tiposRapidos button").forEach(b => b.onclick = () => escolherTipo(b.dataset.tipo));
@@ -3050,12 +3172,12 @@ document.getElementById("formRapido").onsubmit = e => {
   e.preventDefault();
   const v = Object.fromEntries(new FormData(e.target));
   const nomes = { tarefa: "Tarefa", gasto: "Gasto", evento: "Evento", lembrete: "Lembrete", nota: "Nota" };
-  if (tipoRapido === "tarefa") novaTarefa(v.texto.trim(), v.data || HOJE);
+  if (tipoRapido === "tarefa") novaTarefa(v.texto.trim(), v.data || HOJE, v.periodo, v.icone);
   if (tipoRapido === "gasto") financas.gastos.push({ id: Date.now(), valor: Number(v.valor), desc: v.desc.trim(), data: HOJE, cat: v.cat });
   if (tipoRapido === "evento") eventos.push({ id: Date.now(), data: v.data, hora: v.hora, titulo: v.titulo.trim() });
   if (tipoRapido === "lembrete") lembretes.push({ id: Date.now(), texto: v.texto.trim() });
   if (tipoRapido === "nota") { const n = document.getElementById("textoNotas"); n.value = (n.value ? n.value + "\n\n" : "") + v.texto.trim(); gravar("notas", n.value); }
-  abrirFolha(false); mudou(); avisar(`✓ ${nomes[tipoRapido]} adicionado${tipoRapido === "nota" ? "a" : ""}`);
+  abrirFolha(false); mudou(); avisar(`✓ ${nomes[tipoRapido]} adicionad${["nota", "tarefa"].includes(tipoRapido) ? "a" : "o"}`);
 };
 
 document.querySelectorAll("[data-rapido]").forEach(b => b.onclick = () => {
@@ -3147,31 +3269,177 @@ limparFormHabito();
 /* ================================================================
    PERFIL ELA / ELE: primeiro acesso, cartão do ciclo e cartão do treino
    ================================================================ */
-const HAB_PERFIL = {
-  ela: [["🧴", "Skincare da manhã", "manha", "Autocuidado", ["Limpar o rosto", "Sérum", "Protetor solar"]], ["💊", "Vitaminas", "manha", "Saúde", []], ["💧", "Beber água", "manha", "Saúde", []], ["🌙", "Skincare da noite", "noite", "Autocuidado", []]],
-  ele: [["🏋️", "Treino", "tarde", "Saúde", []], ["💊", "Creatina", "manha", "Saúde", []], ["🧔", "Barba e pele", "noite", "Autocuidado", []], ["🎯", "1 hora de foco sem celular", "manha", "Trabalho", []]],
-  livre: []
-};
 const TREINO_PADRAO = { plano: { 1: "Peito e tríceps", 2: "Costas e bíceps", 3: "Pernas", 4: "Ombros e abdômen", 5: "Corpo todo", 6: "", 0: "" }, ex: "Supino", cargas: [], feitos: {}, proteina: {}, metaProt: 150 };
-function escolherPerfil(p, primeiraVez) {
+function escolherPerfil(p) {
   config.perfil = p;
-  if (p === "ela") { config.tema = "lavanda"; config.ocultos = config.ocultos.filter(x => x !== "perfil"); }
+  if (p === "ela") { config.tema = "rose"; config.ocultos = config.ocultos.filter(x => x !== "perfil"); }
   if (p === "ele") { config.tema = "safira"; config.ocultos = config.ocultos.filter(x => x !== "perfil"); if (!config.treino) config.treino = JSON.parse(JSON.stringify(TREINO_PADRAO)); }
   if (p === "livre" && !config.ocultos.includes("perfil")) config.ocultos.push("perfil");
-  if (primeiraVez) {
-    const tem = new Set(habitos.map(h => semAcento(h.nome)));
-    HAB_PERFIL[p].forEach(([icone, nome, periodo, area, passos], i) => {
-      if (!tem.has(semAcento(nome))) habitos.push({ id: Date.now() + i, nome, icone, periodo, horario: "", area, dias: nome === "Barba e pele" ? [2, 5] : [0, 1, 2, 3, 4, 5, 6], passos, essencial: false, feitos: [], passosFeitos: {} });
-    });
-  }
   aplicarTema(); mudou();
 }
+/* ---------- Primeiro acesso: a pessoa monta a rotina dela (5 passos) ---------- */
+const DIAS_LETRA = ["D", "S", "T", "Q", "Q", "S", "S"];
+const PERIODO_CURTO = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
+// [grupo, ícone, nome, área, período, dias ("todos" | "uteis" | "folgas" | lista)]
+const ONB_ITENS = [
+  ["saude", "💧", "Beber água", "Saúde", "manha", "todos"], ["saude", "🏃", "Exercício", "Saúde", "manha", [1, 3, 5]],
+  ["saude", "🧴", "Skincare", "Autocuidado", "noite", "todos"], ["saude", "💊", "Vitaminas", "Saúde", "manha", "todos"],
+  ["saude", "🥗", "Comer bem", "Saúde", "tarde", "todos"], ["saude", "😴", "Dormir cedo", "Saúde", "noite", "todos"],
+  ["mente", "📖", "Ler", "Estudos", "noite", "todos"], ["mente", "🧘", "Meditar", "Autocuidado", "manha", "todos"],
+  ["mente", "🙏", "Gratidão", "Autocuidado", "noite", "todos"], ["mente", "📵", "Menos celular", "Autocuidado", "noite", "todos"],
+  ["casa", "🧹", "Arrumar a casa", "Casa", "tarde", "folgas"], ["casa", "📚", "Estudar", "Estudos", "noite", "uteis"],
+  ["casa", "🛒", "Mercado", "Casa", "tarde", [6]], ["casa", "💰", "Anotar gastos", "Finanças", "noite", "todos"],
+  ["casa", "🍳", "Cozinhar", "Casa", "tarde", "todos"], ["casa", "🎯", "Foco no trabalho", "Trabalho", "manha", "uteis"],
+];
+const ONB_SUGESTOES = {
+  ela: [["🧴", "Skincare da manhã", "Autocuidado", "manha", "todos"], ["🌙", "Skincare da noite", "Autocuidado", "noite", "todos"], ["💊", "Vitaminas", "Saúde", "manha", "todos"]],
+  ele: [["🏋️", "Treino", "Saúde", "tarde", "uteis"], ["💊", "Creatina", "Saúde", "manha", "todos"], ["🧔", "Barba e pele", "Autocuidado", "noite", [2, 5]]],
+  livre: [],
+};
+const ONB_POR_TIPO = { "Faço academia": ["🏋️", "Academia", "Saúde", "tarde", "uteis"], "Tenho filhos": ["🧸", "Tempo com os filhos", "Casa", "noite", "todos"],
+  "Estudo": ["📚", "Estudar", "Estudos", "noite", "uteis"], "Cuido da casa": ["🧹", "Arrumar a casa", "Casa", "tarde", "folgas"] };
+const ONB_TIPOS = ["Trabalho fora", "Home office", "Estudo", "Cuido da casa", "Tenho filhos", "Faço academia"];
+let onbE = null;
 function abrirPrimeiroAcesso() {
-  const o = document.getElementById("onboarding"); let esc = null;
-  o.hidden = false;
-  const ok = document.getElementById("onbOk");
-  o.querySelectorAll(".onb-op").forEach(b => b.onclick = () => { esc = b.dataset.perfil; o.querySelectorAll(".onb-op").forEach(x => x.classList.toggle("on", x === b)); ok.disabled = false; });
-  ok.onclick = () => { if (!esc) return; config.nome = document.getElementById("onbNome").value.trim(); o.hidden = true; escolherPerfil(esc, true); };
+  onbE = { passo: 1, nome: config.nome || "", perfil: null, acordo: "06:30", durmo: "23:00", tipos: [], ini: "08:00", fim: "17:00", folgas: [0, 6], sel: {}, proprios: [] };
+  document.getElementById("onboarding").hidden = false;
+  onbDesenhar();
+}
+function onbDias(d) {
+  if (Array.isArray(d)) return [...d];
+  const folgas = onbE.folgas.length ? onbE.folgas : [6];
+  if (d === "folgas") return [...folgas].sort();
+  if (d === "uteis") { const u = [0, 1, 2, 3, 4, 5, 6].filter(x => !folgas.includes(x)); return u.length ? u : [1, 2, 3, 4, 5]; }
+  return [0, 1, 2, 3, 4, 5, 6];
+}
+function onbGrupos() {
+  const sug = [...(ONB_SUGESTOES[onbE.perfil] || []), ...onbE.tipos.map(t => ONB_POR_TIPO[t]).filter(Boolean)];
+  const vistos = new Set(), item = ([icone, nome, area, periodo, dias]) => ({ icone, nome, area, periodo, dias });
+  const grupo = lista => lista.filter(i => { const k = semAcento(i.nome); if (vistos.has(k)) return false; vistos.add(k); return true; });
+  const g = [];
+  const s = grupo(sug.map(item)); if (s.length) g.push(["Sugestões pra você", s, true]);
+  [["saude", "Saúde"], ["mente", "Mente"], ["casa", "Casa e trabalho"]].forEach(([id, t]) =>
+    g.push([t, grupo(ONB_ITENS.filter(x => x[0] === id).map(x => item(x.slice(1))))]));
+  if (onbE.proprios.length) g.push(["Do meu jeito", onbE.proprios]);
+  return g;
+}
+function onbEscolhidos() { return Object.values(onbE.sel); }
+function onbDesenhar() {
+  const e = onbE, c = document.getElementById("onbC");
+  c.className = "onb-c " + (e.perfil || "");
+  const pts = [1, 2, 3, 4, 5].map(n => `<i class="${n <= e.passo ? "on" : ""}"></i>`).join("");
+  const topo = `<div class="onb-top">${e.passo > 1 && e.passo < 5 ? '<button class="onb-volta" data-onb="voltar" aria-label="Voltar">‹</button>' : ""}<div class="onb-pts">${pts}</div></div>
+    <div class="onb-k">Passo ${e.passo} de 5</div>`;
+  const dd = (lista, chave) => `<div class="onb-dd">${DIAS_LETRA.map((l, i) => `<button type="button" class="${lista.includes(i) ? "on" : ""}" data-dia="${i}" data-chave="${chave}" aria-label="${NOMES_DIAS[i]}">${l}</button>`).join("")}</div>`;
+  let corpo = "", bt = "", extra = "";
+  if (e.passo === 1) {
+    corpo = `<h2>Oi! Como você quer ser chamada(o)?</h2><p>É só pra gente falar com você do jeito certo.</p>
+      <input id="onbNome" placeholder="Seu nome" autocomplete="given-name" value="${seguro(e.nome)}">
+      <div class="onb-lbl">Essa rotina é…</div>
+      <div class="onb-chips">${[["ela", "Pra ela 🌸"], ["ele", "Pra ele 💪"], ["livre", "Prefiro não dizer"]].map(([p, t]) => `<button type="button" class="onb-chip ${e.perfil === p ? "on" : ""}" data-perfil="${p}">${t}</button>`).join("")}</div>
+      <p style="font-size:.85rem;margin-top:14px">Isso só muda as cores e as sugestões. Nenhuma tarefa entra sozinha.</p>`;
+    bt = `<button class="onb-bt" data-onb="ir" ${e.perfil ? "" : "disabled"}>Continuar</button>`;
+  }
+  if (e.passo === 2) {
+    corpo = `<h2>Como é o seu dia?</h2><p>Assim a gente coloca cada coisa na hora certa.</p>
+      <div class="onb-hr"><label>Acordo às<input type="time" data-campo="acordo" value="${e.acordo}"></label><label>Durmo às<input type="time" data-campo="durmo" value="${e.durmo}"></label></div>
+      <div class="onb-lbl">No dia a dia eu…</div>
+      <div class="onb-chips">${ONB_TIPOS.map(t => `<button type="button" class="onb-chip ${e.tipos.includes(t) ? "on" : ""}" data-tipo="${t}">${t}</button>`).join("")}</div>
+      <div class="onb-lbl">Trabalho / estudo</div>
+      <div class="onb-hr"><label>Das<input type="time" data-campo="ini" value="${e.ini}"></label><label>Até<input type="time" data-campo="fim" value="${e.fim}"></label></div>
+      <div class="onb-lbl">Dias de folga</div>${dd(e.folgas, "folgas")}`;
+    bt = `<button class="onb-bt" data-onb="ir">Continuar</button>`;
+  }
+  if (e.passo === 3) {
+    const n = onbEscolhidos().length;
+    corpo = `<h2>O que você quer na sua rotina?</h2><p>Toque pra escolher. Pode mudar tudo depois.</p>` +
+      onbGrupos().map(([t, itens, sug]) => `<div class="onb-gt">${t}${sug ? ' <span class="onb-tag">pelo que você contou</span>' : ""}</div>
+        <div class="onb-grid">${itens.map(i => `<button type="button" class="onb-it ${e.sel[semAcento(i.nome)] ? "on" : ""}" data-item="${seguro(i.nome)}"><span class="e">${i.icone}</span>${seguro(i.nome)}</button>`).join("")}</div>`).join("") +
+      `<div class="onb-gt">✍️ Escrever do meu jeito</div>
+       <form class="onb-escrever" id="onbEscrever"><input id="onbTexto" placeholder="ex.: levar o cachorro, ligar pra mãe"><button type="submit">Pôr</button></form>`;
+    bt = `<button class="onb-bt" data-onb="ir" ${n ? "" : "disabled"}>${n ? `Continuar (${n} escolhido${n > 1 ? "s" : ""})` : "Escolha pelo menos 1"}</button>`;
+    extra = `<button class="onb-pular" data-onb="pular">Prefiro montar depois</button>`;
+  }
+  if (e.passo === 4) {
+    corpo = `<h2>Quando você faz cada uma?</h2><p>Já deixamos um palpite. Toque pra mudar.</p>` +
+      onbEscolhidos().map(i => { const k = semAcento(i.nome); return `<div class="onb-cada"><div class="h">${i.icone} ${seguro(i.nome)}<small>${i.dias.length === 7 ? "todo dia" : i.dias.length + "x por semana"}</small></div>
+        <div class="onb-seg">${PERIODOS.map(p => `<button type="button" class="${i.periodo === p.id ? "on" : ""}" data-per="${p.id}" data-k="${seguro(k)}">${PERIODO_CURTO[p.id]}</button>`).join("")}</div>${dd(i.dias, k)}</div>`; }).join("");
+    bt = `<button class="onb-bt" data-onb="ir">Montar minha rotina</button>`;
+  }
+  if (e.passo === 5) {
+    const dw = hoje.getDay(), nomeDia = hoje.toLocaleDateString("pt-BR", { weekday: "long" });
+    const doDiaE = onbEscolhidos().filter(i => i.dias.includes(dw)).sort((a, b) => ["manha", "tarde", "noite"].indexOf(a.periodo) - ["manha", "tarde", "noite"].indexOf(b.periodo));
+    const trabalha = !e.folgas.includes(dw) && e.tipos.some(t => ["Trabalho fora", "Home office", "Estudo"].includes(t));
+    const linhas = [`<div>🌅 <span>Acordar</span><small>${e.acordo}</small></div>`];
+    const manha = doDiaE.filter(i => i.periodo === "manha"), resto = doDiaE.filter(i => i.periodo !== "manha");
+    const lin = i => `<div>${i.icone} <span>${seguro(i.nome)}</span><small>${PERIODO_CURTO[i.periodo].toLowerCase()}</small></div>`;
+    linhas.push(...manha.map(lin));
+    if (trabalha) linhas.push(`<div>💼 <span>${e.tipos.some(t => t === "Trabalho fora" || t === "Home office") ? "Trabalho" : "Estudo"}</span><small>${e.ini}–${e.fim}</small></div>`);
+    linhas.push(...resto.map(lin), `<div>🌙 <span>Dormir</span><small>${e.durmo}</small></div>`);
+    corpo = `<div class="onb-big">🎉</div><h2 style="text-align:center">Sua rotina está pronta${e.nome ? ", " + seguro(e.nome) : ""}</h2>
+      <p style="text-align:center">Assim fica ${dw === 0 || dw === 6 ? "o seu" : "a sua"} ${nomeDia}:</p><div class="onb-pv">${linhas.join("")}</div>`;
+    bt = `<button class="onb-bt" data-onb="fim">Começar meu dia</button>`;
+    extra = `<div class="onb-nota">Dá pra ajustar tudo depois em Hábitos</div>`;
+  }
+  c.innerHTML = `${topo}<div class="onb-corpo">${corpo}</div><div class="onb-pe">${bt}${extra}</div>`;
+  c.querySelector(".onb-corpo").scrollTop = 0;
+  onbLigar(c);
+}
+function onbLigar(c) {
+  const e = onbE;
+  const nome = c.querySelector("#onbNome"); if (nome) nome.oninput = () => e.nome = nome.value.trim();
+  c.querySelectorAll("[data-perfil]").forEach(b => b.onclick = () => { e.perfil = b.dataset.perfil; onbDesenhar(); });
+  c.querySelectorAll("[data-campo]").forEach(i => i.onchange = () => { if (i.value) e[i.dataset.campo] = i.value; });
+  c.querySelectorAll("[data-tipo]").forEach(b => b.onclick = () => { const t = b.dataset.tipo; e.tipos = e.tipos.includes(t) ? e.tipos.filter(x => x !== t) : [...e.tipos, t]; b.classList.toggle("on"); });
+  c.querySelectorAll("[data-dia]").forEach(b => b.onclick = () => {
+    const d = Number(b.dataset.dia), ch = b.dataset.chave;
+    const lista = ch === "folgas" ? e.folgas : e.sel[ch].dias;
+    if (lista.includes(d)) { if (ch !== "folgas" && lista.length === 1) return; lista.splice(lista.indexOf(d), 1); } else lista.push(d);
+    lista.sort(); onbDesenhar();
+  });
+  c.querySelectorAll("[data-item]").forEach(b => b.onclick = () => {
+    const k = semAcento(b.dataset.item.replace(/&quot;/g, '"'));
+    if (e.sel[k]) delete e.sel[k];
+    else { const i = onbGrupos().flatMap(g => g[1]).find(x => semAcento(x.nome) === k); if (i) e.sel[k] = { ...i, dias: onbDias(i.dias) }; }
+    const pos = c.querySelector(".onb-corpo").scrollTop; onbDesenhar(); c.querySelector(".onb-corpo").scrollTop = pos;
+  });
+  c.querySelectorAll("[data-per]").forEach(b => b.onclick = () => { e.sel[b.dataset.k].periodo = b.dataset.per; const pos = c.querySelector(".onb-corpo").scrollTop; onbDesenhar(); c.querySelector(".onb-corpo").scrollTop = pos; });
+  const esc = c.querySelector("#onbEscrever");
+  if (esc) esc.onsubmit = ev => {
+    ev.preventDefault();
+    const partes = c.querySelector("#onbTexto").value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+    partes.forEach(t => {
+      const nomeI = t.charAt(0).toUpperCase() + t.slice(1), k = semAcento(nomeI);
+      if (e.sel[k]) return;
+      const [icone, area] = palpiteEmoji(t, "✨");
+      const i = { icone, nome: nomeI, area, periodo: periodoAgora(), dias: [0, 1, 2, 3, 4, 5, 6] };
+      if (!e.proprios.some(p => semAcento(p.nome) === k)) e.proprios.push(i);
+      e.sel[k] = { ...i, dias: [...i.dias] };
+    });
+    onbDesenhar();
+    const corpo = c.querySelector(".onb-corpo"); corpo.scrollTop = corpo.scrollHeight;
+  };
+  c.querySelectorAll("[data-onb]").forEach(b => b.onclick = () => {
+    const a = b.dataset.onb;
+    if (a === "voltar") e.passo--;
+    if (a === "ir") { if (e.passo === 1 && e.perfil !== "livre") { config.tema = e.perfil === "ele" ? "safira" : "rose"; aplicarTema(); } e.passo++; }
+    if (a === "pular") { e.sel = {}; e.passo = 5; }
+    if (a === "fim") return onbConcluir();
+    onbDesenhar();
+  });
+}
+function onbConcluir() {
+  const e = onbE;
+  config.nome = e.nome;
+  config.rotina = { acordo: e.acordo, durmo: e.durmo, tipos: e.tipos, trabalho: { ini: e.ini, fim: e.fim }, folgas: e.folgas };
+  const tem = new Set(habitos.map(h => semAcento(h.nome)));
+  onbEscolhidos().forEach((i, n) => {
+    if (tem.has(semAcento(i.nome))) return;
+    habitos.push({ id: Date.now() + n, nome: i.nome, icone: i.icone, periodo: i.periodo, horario: "", area: AREAS.includes(i.area) ? i.area : "Casa", dias: i.dias, passos: [], essencial: false, feitos: [], passosFeitos: {} });
+  });
+  document.getElementById("onboarding").hidden = true;
+  escolherPerfil(e.perfil || "livre");
+  onbE = null;
 }
 function desenharPerfilHoje() {
   const c = document.getElementById("cartaoPerfil");
