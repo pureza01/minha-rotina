@@ -787,7 +787,7 @@ let contadores = ler("contadores", []);  // "dias sem": { id, nome, inicio, reco
 let desafios = ler("desafios", []);      // { id, nome, dias, icone, inicio, feitos:[datas] }
 let blocos = ler("blocos", []);          // blocos de horário: { id, data, inicio, dur, titulo, cat }
 // Configurações: tema, cartões escondidos, metas pessoais…
-let config = Object.assign({ tema: ler("escuro", false) ? "lavanda" : "creme", ocultos: ["ciclo"], metaAgua: 8, metaSono: 8,
+let config = Object.assign({ tema: ler("escuro", false) ? "lavanda" : "safira", ocultos: ["ciclo"], metaAgua: 8, metaSono: 8,
   suplementos: [], medalhasVistas: null, ciclo: null, desafioMes: {} }, ler("config", {}));
 if (!config.visual6) { config.tema = config.tema === "creme" ? "ceu" : "safira"; config.visual6 = true; }
 
