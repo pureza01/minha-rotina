@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="carregando">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha Rotina</title>
+  <!-- Para instalar como aplicativo no celular -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0a1430">
+  <link rel="icon" type="image/png" href="icones/favicon.png">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rotina">
+  <!-- Fontes (baixadas da internet; sem internet, o navegador usa uma parecida) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400..800&family=Fraunces:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <style>
+    /* ================================================================
+       APARÊNCIA (CSS): cores, tamanhos, espaçamentos
+       Para mudar as cores do app, mexa só nas variáveis abaixo.
+       ================================================================ */
+    /* Tema claro: creme, cartões arredondados, botões pretos em formato de pílula */
+    :root {
+      --fundo:#ebe8e3; --cartao:#f8f6f2; --texto:#1f1e1c; --suave:#8f8a83;
+      --borda:#e2ded7; --cor:#5f9f6e; --cor-clara:#edeae4; --alerta:#e2895a; --destaque:#1f1e1c; --sobre-destaque:#ffffff;
+      --sombra:0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.05); --raio:22px;
+    }
+    /* Tema escuro: roxo profundo com cartões de vidro e detalhes em creme */
+    body.escuro {
+      --fundo:#241d33; --cartao:rgba(255,255,255,.07); --texto:#f3eef9; --suave:#b3a9c6;
+      --borda:rgba(255,255,255,.13); --cor:#e6e2c3; --cor-clara:rgba(255,255,255,.09); --alerta:#f0a38a; --destaque:#e6e2c3; --sobre-destaque:#241d33;
+      --sombra:0 8px 30px rgba(10,5,25,.35);
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Urbanist", system-ui, sans-serif; color:var(--texto); }
+    button { font:inherit; cursor:pointer; color:inherit; }
+    .serifa { font-family:"Fraunces", Georgia, serif; }
+
+    /* --- Layout geral: menu lateral + conteúdo --- */
+    .app { display:flex; min-height:100vh; }
+    nav { width:196px; flex-shrink:0; margin:16px 0 16px 16px; padding:18px 10px; background:var(--cartao); border:1px solid var(--borda); border-radius:28px; box-shadow:var(--sombra); display:flex; flex-direction:column; gap:3px; position:sticky; top:16px; height:calc(100vh - 32px); overflow-y:auto; }
+    body.escuro nav { backdrop-filter:blur(16px); }
+    .logo { font-weight:700; font-size:1.15rem; padding:0 10px 16px; }
+    .logo span { color:var(--cor); }
+    nav button { text-align:left; background:none; border:0; color:var(--suave); padding:10px 14px; border-radius:99px; font-size:.93rem; white-space:nowrap; }
+    nav button:hover { background:var(--cor-clara); }
+    nav button.ativo { background:var(--destaque); color:var(--sobre-destaque); font-weight:600; }
+    nav .espaco { flex:1; min-height:12px; }
+    main { flex:1; padding:26px; max-width:1250px; min-width:0; }
+    .topo { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:18px; gap:12px; flex-wrap:wrap; }
+    h1 { margin:0; font-size:1.7rem; }
+    .subtitulo { color:var(--suave); margin-top:2px; }
+    .pagina { display:none; }
+    .pagina.ativa { display:block; }
+
+    /* --- Cartões --- */
+    .grade { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:16px; align-items:start; }
+    .cartao { background:var(--cartao); border:1px solid var(--borda); border-radius:var(--raio); padding:18px; min-width:0; box-shadow:var(--sombra); }
+    body.escuro .cartao, body.escuro .dia { backdrop-filter:blur(14px); }
+    .cartao h3 { margin:0 0 12px; font-size:.75rem; letter-spacing:.09em; text-transform:uppercase; color:var(--suave); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .largo { grid-column:1 / -1; }
+    .colunas { display:flex; flex-direction:column; gap:16px; }
+
+    /* --- Destaque do dia --- */
+    .heroi { display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+    .heroi .grande { font-size:3.2rem; font-weight:700; line-height:1; }
+    .heroi input.nome-dia { border:0; background:none; color:var(--suave); padding:0; font-size:.95rem; width:340px; max-width:100%; }
+    .legenda { font-size:.85rem; min-width:220px; }
+    .legenda div { display:flex; justify-content:space-between; gap:20px; padding:2px 0; }
+    .ponto { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+    .proximo { display:flex; align-items:center; gap:10px; background:var(--cor-clara); border-radius:99px; padding:10px 14px; margin-bottom:16px; font-size:.95rem; }
+    .proximo b { color:var(--cor); }
+
+    /* --- Check-in --- */
+    .checkin { display:flex; gap:8px; margin-bottom:6px; }
+    .checkin input { flex:1; min-width:0; }
+    .microfone { border-radius:50%; border:0; background:var(--cor-clara); color:var(--texto); align-self:center; }
+    .microfone.ouvindo { animation:pulsar 1s infinite; }
+    @keyframes pulsar { 50% { transform:scale(1.12); opacity:.7; } }
+    .resposta { font-size:.85rem; color:var(--cor); min-height:1.2em; margin-bottom:12px; }
+    .sugestoes { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+    .sugestoes button { font-size:.78rem; border:1px solid var(--borda); background:var(--cartao); border-radius:99px; padding:4px 10px; color:var(--suave); }
+
+    /* --- Faixa da semana --- */
+    .semana { display:grid; grid-template-columns:repeat(7, 1fr); gap:8px; }
+    .dia { background:var(--cartao); border:1px solid var(--borda); box-shadow:var(--sombra); border-radius:18px; padding:10px 4px; text-align:center; font-size:.8rem; color:var(--suave); }
+    .dia.hoje { background:var(--destaque); color:var(--sobre-destaque); }
+    .dia b { display:block; font-size:1.1rem; margin:2px 0 6px; }
+    .anel { width:36px; height:36px; margin:0 auto; position:relative; display:grid; place-items:center; font-size:.6rem; }
+    .anel i { position:absolute; inset:0; border-radius:50%; -webkit-mask:radial-gradient(farthest-side, transparent 76%, #000 78%); mask:radial-gradient(farthest-side, transparent 76%, #000 78%); }
+    .anel span { position:relative; }
+
+    /* --- Barras --- */
+    .area { margin-bottom:12px; }
+    .area-topo { display:flex; justify-content:space-between; font-size:.9rem; margin-bottom:4px; gap:8px; }
+    .barra { background:var(--borda); border-radius:99px; height:8px; overflow:hidden; display:flex; }
+    .barra div { background:var(--cor); height:100%; transition:width .3s; }
+    .grafico { display:flex; align-items:flex-end; gap:6px; height:130px; }
+    .grafico .col { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end; font-size:.7rem; color:var(--suave); }
+    .grafico .pilar { width:100%; max-width:34px; background:linear-gradient(180deg, var(--cor), color-mix(in srgb, var(--cor) 55%, transparent)); border-radius:10px; min-height:3px; }
+
+    /* --- Listas --- */
+    .periodo { font-size:.85rem; color:var(--suave); margin:14px 0 6px; display:flex; justify-content:space-between; }
+    .periodo:first-child { margin-top:0; }
+    ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; }
+    li { display:flex; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px solid var(--borda); flex-wrap:wrap; }
+    li:last-child { border-bottom:0; }
+    li.feito > .nome { text-decoration:line-through; color:var(--suave); }
+    .icone { width:38px; height:38px; border-radius:12px; background:var(--cor-clara); display:grid; place-items:center; flex-shrink:0; }
+    .nome { flex:1; font-size:.95rem; min-width:0; overflow-wrap:anywhere; }
+    .info { font-size:.75rem; color:var(--suave); }
+    .hora { color:var(--cor); font-weight:600; margin-right:4px; }
+    .tag { font-size:.7rem; padding:1px 6px; border-radius:6px; background:var(--cor-clara); color:var(--texto); margin-left:6px; white-space:nowrap; }
+    .check { width:26px; height:26px; border-radius:50%; border:1.5px solid var(--suave); background:none; padding:0; flex-shrink:0; color:var(--sobre-destaque); font-size:.8rem; opacity:.9; }
+    .feito > .check, .check.marcado { border-color:var(--cor); }
+    body:not(.escuro) .feito > .check, body:not(.escuro) .check.marcado { color:#fff; }
+    .feito > .check, .check.marcado { background:var(--cor); }
+    .apagar, .mini { background:none; border:0; color:var(--suave); padding:4px; }
+    .bandeira { background:none; border:0; padding:2px; font-size:1rem; opacity:.3; }
+    .bandeira.alta { opacity:1; }
+    .passos { width:100%; padding-left:42px; display:flex; flex-direction:column; gap:4px; }
+    .passo { display:flex; align-items:center; gap:8px; font-size:.85rem; }
+    .passo .check { width:20px; height:20px; font-size:.65rem; }
+    .passo.feito span { text-decoration:line-through; color:var(--suave); }
+    .adicionar { display:flex; flex-direction:row; gap:6px; margin-top:10px; align-items:center; }
+    .adicionar input { flex:1; min-width:0; }
+
+    /* --- Rastreadores --- */
+    .copos { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+    .copo { width:30px; height:38px; border:1.5px solid var(--suave); border-radius:5px 5px 9px 9px; background:var(--cor-clara); padding:0; opacity:.7; }
+    .copo.cheio { background:#7fb2d9; border-color:#7fb2d9; opacity:1; }
+    .humores { display:flex; gap:4px; }
+    .humores button { font-size:1.35rem; background:none; border:2px solid transparent; border-radius:10px; padding:3px 5px; opacity:.45; }
+    .humores button.escolhido { border-color:var(--cor); opacity:1; }
+    .escala { display:flex; align-items:center; justify-content:space-between; margin:8px 0; font-size:.9rem; gap:10px; }
+    .escala .bolas { display:flex; gap:5px; }
+    .escala .bolas button { width:20px; height:20px; border-radius:50%; border:2px solid var(--cor); background:none; padding:0; }
+    .escala .bolas button.sim { background:var(--cor); }
+    .frase { font-size:1.25rem; line-height:1.35; margin:4px 0 0; }
+
+    /* --- Formulários --- */
+    form { display:flex; flex-direction:column; gap:8px; }
+    .linha { display:flex; gap:8px; flex-wrap:wrap; }
+    .linha > * { flex:1; min-width:100px; }
+    input, select, textarea { padding:10px 14px; border:1px solid var(--borda); border-radius:14px; font:inherit; background:var(--fundo); color:var(--texto); }
+    body.escuro input, body.escuro select, body.escuro textarea { background:rgba(0,0,0,.25); }
+    .dias { display:flex; gap:4px; flex-wrap:wrap; }
+    .dias label { font-size:.78rem; border:1px solid var(--borda); border-radius:8px; padding:4px 7px; cursor:pointer; user-select:none; }
+    .dias input { display:none; }
+    .dias input:checked + span { color:var(--cor); font-weight:700; }
+    .marcar { display:flex; align-items:center; gap:6px; font-size:.88rem; color:var(--suave); }
+    .botao { padding:10px 18px; border:0; border-radius:99px; background:var(--destaque); color:var(--sobre-destaque); font-weight:500; }
+    .botao-leve { padding:7px 14px; border:1px solid var(--borda); border-radius:99px; background:var(--cartao); font-size:.88rem; }
+    .adicionar .botao, .microfone { width:38px; height:38px; padding:0; flex-shrink:0; font-size:1.2rem; }
+    .botao-leve.ligado { background:var(--alerta); color:#fff; border-color:var(--alerta); }
+    .vazio { color:var(--suave); text-align:center; padding:12px; font-size:.88rem; }
+    textarea.notas { width:100%; min-height:60vh; resize:vertical; line-height:1.6; }
+    .abas { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .abas button { border:1px solid var(--borda); background:var(--cartao); border-radius:99px; padding:6px 14px; }
+    .abas button.ativo { background:var(--destaque); color:var(--sobre-destaque); }
+
+    /* --- Tabela da semana --- */
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th, td { padding:8px 4px; text-align:center; border-bottom:1px solid var(--borda); }
+    th:first-child, td:first-child { text-align:left; }
+    .bolinha { display:inline-block; width:18px; height:18px; border-radius:50%; border:2px solid var(--borda); }
+    .bolinha.sim { background:var(--cor); border-color:var(--cor); }
+    .bolinha.nao-hoje { border-style:dashed; opacity:.4; }
+
+    /* --- Calendário --- */
+    .mes { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
+    .mes .cab { text-align:center; font-size:.75rem; color:var(--suave); padding:4px 0; }
+    .mes .celula { min-height:78px; border:1px solid var(--borda); border-radius:12px; padding:6px; font-size:.75rem; background:var(--cartao); cursor:pointer; overflow:hidden; }
+    .mes .celula.fora { opacity:.35; }
+    .mes .celula.selecionado { outline:2px solid var(--cor); }
+    .mes .num { font-weight:700; font-size:.85rem; display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; }
+    .mes .celula.hoje .num { background:var(--destaque); color:var(--sobre-destaque); }
+    .evento { background:var(--cor-clara); border-radius:6px; padding:1px 5px; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    /* --- Visão --- */
+    .numeros { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+    .numeros div { background:var(--cor-clara); border-radius:12px; padding:10px; }
+    .numeros b { display:block; font-size:1.5rem; }
+    .numeros span { font-size:.72rem; color:var(--suave); }
+    .semanas-ano { display:grid; grid-template-columns:repeat(13, 1fr); gap:4px; }
+    .semanas-ano div { aspect-ratio:1; border-radius:4px; background:var(--borda); }
+    .semanas-ano div.passou { background:var(--cor); opacity:.8; }
+    .semanas-ano div.atual { outline:2px solid var(--cor); background:none; }
+    .medalhas { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:8px; }
+    .medalha { text-align:center; padding:10px 4px; border-radius:12px; border:1px solid var(--borda); font-size:.72rem; color:var(--suave); }
+    .medalha b { display:block; font-size:1.7rem; filter:grayscale(1); opacity:.35; }
+    .medalha.ganha { color:var(--texto); background:var(--cor-clara); }
+    .medalha.ganha b { filter:none; opacity:1; }
+    .carta { line-height:1.65; }
+    .carta p { margin:0 0 10px; }
+
+    /* --- Finanças --- */
+    .valor-grande { font-size:2.4rem; font-weight:700; }
+    .barra.alta { height:14px; }
+    .cats { display:flex; gap:6px; flex-wrap:wrap; }
+    .cats label { font-size:.78rem; border:1px solid var(--borda); border-radius:99px; padding:4px 10px; cursor:pointer; }
+    .cats input { display:none; }
+    .cats input:checked + span { font-weight:700; color:var(--cor); }
+
+
+    /* ================================================================
+       NOVIDADES v5
+       ================================================================ */
+    body { background-color:var(--fundo); }
+    body.escuro { background-image:var(--fundoimg); background-attachment:fixed; }
+    /* Tela Hoje em "mosaico": os cartões se encaixam em colunas */
+    .mosaico { columns:3 300px; column-gap:16px; }
+    .mosaico > .cartao { break-inside:avoid; margin:0 0 16px; display:inline-block; width:100%; }
+    .mosaico > .cartao[hidden] { display:none; }
+    .flex { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .entre { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    /* Água: copo que enche */
+    .agua-box { display:flex; gap:18px; align-items:center; }
+    .copo-grande { width:84px; height:112px; position:relative; flex-shrink:0; clip-path:polygon(0 0,100% 0,86% 100%,14% 100%); background:var(--cor-clara); }
+    .copo-grande .nivel { position:absolute; left:0; right:0; bottom:0; background:linear-gradient(180deg,#a9d8f5,#4f9fd8); transition:height .4s; }
+    .copo-grande b { position:absolute; inset:0; display:grid; place-items:center; font-size:1.05rem; }
+    .segmentos { display:flex; gap:3px; margin:8px 0 10px; }
+    .segmentos i { flex:1; height:6px; border-radius:3px; background:var(--borda); }
+    .segmentos i.sim { background:#5aa6dc; }
+    /* Deslize para concluir */
+    .deslizar { position:relative; height:48px; border-radius:99px; background:var(--cor-clara); margin-top:12px; }
+    .deslizar span { position:absolute; inset:0; display:grid; place-items:center; color:var(--suave); font-size:.85rem; pointer-events:none; }
+    .deslizar input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:100%; background:none; margin:0; padding:0 4px; border:0; position:relative; }
+    .deslizar input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:40px; height:40px; border-radius:50%; background:var(--destaque); cursor:grab; }
+    .deslizar input[type=range]::-moz-range-thumb { width:40px; height:40px; border:0; border-radius:50%; background:var(--destaque); }
+    /* Blocos de horário */
+    .blocos { display:grid; grid-template-columns:44px repeat(7,1fr); gap:4px; min-width:640px; }
+    .blocos .cab { text-align:center; font-size:.75rem; color:var(--suave); }
+    .blocos .horas { position:relative; height:576px; font-size:.68rem; color:var(--suave); }
+    .blocos .horas span { position:absolute; right:4px; transform:translateY(-50%); }
+    .blocos .coluna { position:relative; height:576px; border-radius:10px; cursor:copy;
+      background:repeating-linear-gradient(180deg, var(--cor-clara) 0 31px, var(--borda) 31px 32px); }
+    .blocos .coluna.hoje { outline:2px solid var(--cor); }
+    .bloco { position:absolute; left:2px; right:2px; border-radius:8px; padding:3px 5px; font-size:.7rem; color:#1f1e1c; overflow:hidden; cursor:pointer; line-height:1.2; }
+    /* Mapas de calor do mês */
+    .mapa { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+    .mapa div { aspect-ratio:1; border-radius:7px; background:var(--borda); display:grid; place-items:center; font-size:.72rem; }
+    .mapa .cab, .mapa .vaziozinho { background:none; color:var(--suave); aspect-ratio:auto; }
+    /* Roda da vida */
+    .notas-area { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; font-size:.88rem; }
+    .notas-area input[type=range] { grid-column:1 / -1; padding:0; accent-color:var(--cor); background:none; border:0; }
+    /* Linha do tempo dos marcos */
+    .roteiro { border-left:2px solid var(--borda); margin:8px 0 4px 8px; padding-left:16px; }
+    .marco { position:relative; padding:5px 0; font-size:.88rem; display:flex; gap:8px; align-items:center; }
+    .marco::before { content:""; position:absolute; left:-24px; top:11px; width:12px; height:12px; border-radius:50%; background:var(--cartao); border:2px solid var(--cor); }
+    .marco.feito::before { background:var(--cor); }
+    .marco.feito .nome { text-decoration:line-through; color:var(--suave); }
+    /* Temas */
+    .paletas { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; }
+    .paleta { border:2px solid var(--borda); border-radius:16px; padding:6px; background:none; text-align:left; font-size:.8rem; }
+    .paleta.ativo { border-color:var(--cor); }
+    .paleta div { height:50px; border-radius:11px; margin-bottom:6px; display:flex; align-items:flex-end; gap:4px; padding:6px; }
+    .paleta div i { width:14px; height:14px; border-radius:50%; }
+    .opcoes { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:6px; }
+    /* Quadradinhos (suplementos) */
+    .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; }
+    .tile { border:1px solid var(--borda); border-radius:14px; padding:10px 6px; background:var(--cartao); font-size:.8rem; position:relative; }
+    .tile.sim { background:var(--cor); color:var(--sobre-destaque); border-color:var(--cor); }
+    .tile small { position:absolute; top:2px; right:6px; opacity:.5; }
+    /* Aviso de medalha nova */
+    .aviso { position:fixed; left:50%; top:20px; transform:translateX(-50%); background:var(--destaque); color:var(--sobre-destaque); padding:12px 22px; border-radius:99px; z-index:20; box-shadow:var(--sombra); animation:surgir .4s; font-weight:500; }
+    @keyframes surgir { from { opacity:0; transform:translate(-50%,-12px); } }
+    .grupo { font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:var(--suave); margin:12px 0 2px; }
+    .pontos-nivel { color:var(--cor); letter-spacing:1px; font-size:.7rem; }
+
+    /* ================================================================
+       VISUAL v6: vidro, brilhos no fundo, ícones e animações
+       ================================================================ */
+    :root { --ease:cubic-bezier(.22,1,.36,1); --vidro:rgba(255,255,255,.5); --aro:rgba(255,255,255,.6); --aura1:transparent; --aura2:transparent; --aura3:transparent; }
+    .aura { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+    .aura i { position:absolute; border-radius:50%; }
+    .aura i::before { content:""; position:absolute; inset:0; border-radius:50%; animation:flutuar 40s ease-in-out infinite alternate; }
+    .aura .a1 { width:110vmax; height:40vmax; top:-8vmax; left:-30vmax; rotate:-22deg; }
+    .aura .a1::before { background:radial-gradient(ellipse, var(--aura1), transparent 64%); }
+    .aura .a2 { width:100vmax; height:36vmax; bottom:-12vmax; right:-34vmax; rotate:-22deg; }
+    .aura .a2::before { background:radial-gradient(ellipse, var(--aura2), transparent 64%); animation-duration:48s; animation-delay:-14s; }
+    .aura .a3 { width:60vmax; height:50vmax; top:-24vmax; right:-16vmax; }
+    .aura .a3::before { background:radial-gradient(ellipse, var(--aura3), transparent 62%); animation-duration:54s; animation-delay:-30s; }
+    @keyframes flutuar { 50% { transform:translate(4vmax,3vmax) scale(1.08); } 100% { transform:translate(-3vmax,5vmax) scale(.96); } }
+    .app { position:relative; z-index:1; }
+    h1, .grande, .valor-grande, .numeros b { letter-spacing:-.02em; font-weight:700; }
+    /* Cartões de vidro com brilho no topo */
+    .cartao, nav, .dia { border-color:transparent; background:linear-gradient(160deg, var(--vidro), transparent 46%), var(--cartao);
+      box-shadow:inset 0 0 0 1px var(--aro), inset 0 1px 0 var(--aro), var(--sombra); backdrop-filter:blur(16px) saturate(150%); }
+    .dia.hoje { background:linear-gradient(135deg, color-mix(in srgb, var(--destaque) 78%, #fff), var(--destaque) 50%, color-mix(in srgb, var(--destaque) 82%, #000)); box-shadow:0 12px 26px -14px var(--destaque); }
+    .cartao { transition:transform .5s var(--ease), box-shadow .5s var(--ease); }
+    .cartao:hover { transform:translateY(-2px); }
+    /* Ícones vetoriais */
+    .ic { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; display:block; }
+    i[data-ico] { display:inline-grid; place-items:center; font-style:normal; }
+    nav button { display:flex; align-items:center; gap:11px; position:relative; z-index:1; transition:color .35s var(--ease), background .25s; }
+    nav button.ativo { background:none; }
+    .indicador { position:absolute; top:0; left:0; width:0; height:0; border-radius:99px; z-index:0; pointer-events:none;
+      background:linear-gradient(135deg, color-mix(in srgb, var(--destaque) 78%, #fff), var(--destaque) 50%, color-mix(in srgb, var(--destaque) 82%, #000));
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 10px 22px -10px var(--destaque);
+      transition:top .55s var(--ease), left .55s var(--ease), width .55s var(--ease), height .55s var(--ease); }
+    .cartao h3 > span:first-child { display:inline-flex; align-items:center; gap:9px; }
+    .chip-ic { width:28px; height:28px; border-radius:9px; display:inline-grid; place-items:center; font-style:normal;
+      background:color-mix(in srgb, var(--cor) 15%, transparent); color:var(--cor); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--cor) 26%, transparent); }
+    .chip-ic .ic { width:15px; height:15px; }
+    .proximo i[data-ico] { color:var(--cor); }
+    /* Botões */
+    .botao { background:linear-gradient(135deg, color-mix(in srgb, var(--destaque) 78%, #fff), var(--destaque) 50%, color-mix(in srgb, var(--destaque) 82%, #000));
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 10px 22px -12px var(--destaque); transition:transform .25s var(--ease), filter .25s; }
+    .botao:hover { transform:translateY(-1px); filter:brightness(1.08); }
+    .botao:active, .botao-leve:active, .check:active, nav button:active { transform:scale(.95); }
+    .botao-leve { transition:background .25s, transform .25s var(--ease); display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+    .botao-leve:hover { background:var(--cor-clara); }
+    .microfone { display:grid; place-items:center; }
+    .check { transition:background .3s var(--ease), border-color .3s, transform .2s var(--ease); }
+    /* Bolinha "ao vivo" que respira */
+    .vivo { width:8px; height:8px; border-radius:50%; background:var(--cor); position:relative; flex-shrink:0; }
+    .vivo::after { content:""; position:absolute; inset:-5px; border-radius:50%; background:var(--cor); animation:respirar 2s ease-in-out infinite; }
+    @keyframes respirar { 0%, 100% { opacity:.1; } 50% { opacity:.45; } }
+    /* Animações de entrada (rodam quando você abre uma tela) */
+    @keyframes subir { from { opacity:0; transform:translateY(20px) scale(.985); filter:blur(6px); } }
+    @keyframes letra { from { transform:translateY(110%); } }
+    @keyframes crescerX { from { transform:scaleX(0); } }
+    @keyframes crescerY { from { transform:scaleY(0); } }
+    @keyframes desenhar { from { stroke-dasharray:0 100; } }
+    .animar .cartao, .animar .dia, .animar .topo { animation:subir .8s var(--ease) both; animation-delay:calc(var(--i, 0) * 55ms); }
+    .animar li, .animar .marco { animation:subir .6s var(--ease) both; animation-delay:calc(.2s + var(--j, 0) * 35ms); }
+    .animar .barra div { transform-origin:left; animation:crescerX 1.1s var(--ease) both; animation-delay:.3s; }
+    .animar .pilar { transform-origin:bottom; animation:crescerY 1s var(--ease) both; animation-delay:calc(.25s + var(--i, 0) * 35ms); }
+    .animar circle[pathLength], .animar path[pathLength] { animation:desenhar 1.4s var(--ease) both; animation-delay:.35s; }
+    .animar .nivel { transform-origin:bottom; animation:crescerY 1.3s var(--ease) both; animation-delay:.35s; }
+    .palavra { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.12em; margin-bottom:-.12em; }
+    .letra { display:inline-block; animation:letra .9s var(--ease) both; animation-delay:calc(var(--i) * 24ms); }
+    .carregando *, .carregando *::before { transition:none !important; } /* sem transição ao abrir o app */
+    @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+
+    /* --- Celular: o menu vai para baixo da tela --- */
+    @media (max-width:760px) {
+      .app { flex-direction:column; }
+      nav { position:fixed; top:auto; bottom:10px; left:10px; right:10px; margin:0; width:auto; height:auto; flex-direction:row; padding:6px; border-radius:99px; z-index:5; overflow-x:auto; }
+      body:not(.escuro) nav { background:#fff; }
+      .logo, nav .espaco { display:none; }
+      nav button { padding:8px 10px; font-size:.75rem; }
+      main { padding:16px 12px 90px; }
+      .semana { gap:4px; }
+      .dia { padding:8px 2px; }
+      .heroi .grande { font-size:2.6rem; }
+      .mes .celula { min-height:52px; padding:3px; }
+      .mes .evento { display:none; }
+      .mes .celula.tem::after { content:"•"; color:var(--cor); display:block; text-align:center; }
+    }
+  </style>
+</head>
+<body>
+<!-- Brilhos que flutuam devagar no fundo -->
+<div class="aura"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+<!-- ================================================================
+     ESTRUTURA (HTML): o que aparece na tela
+     ================================================================ -->
+<div class="app">
+  <nav>
+    <span class="indicador" id="indicador"></span>
+    <div class="logo">Minha <span>Rotina</span></div>
+    <button data-pagina="hoje" class="ativo"><i data-ico="house"></i><span>Hoje</span></button>
+    <button data-pagina="semana"><i data-ico="calendar-range"></i><span>Semana</span></button>
+    <button data-pagina="calendario"><i data-ico="calendar-days"></i><span>Calendário</span></button>
+    <button data-pagina="habitos"><i data-ico="circle-check-big"></i><span>Hábitos</span></button>
+    <button data-pagina="metas"><i data-ico="target"></i><span>Metas</span></button>
+    <button data-pagina="visao"><i data-ico="telescope"></i><span>Visão</span></button>
+    <button data-pagina="bemestar"><i data-ico="leaf"></i><span>Bem-estar</span></button>
+    <button data-pagina="financas"><i data-ico="wallet"></i><span>Finanças</span></button>
+    <button data-pagina="listas"><i data-ico="list-checks"></i><span>Listas</span></button>
+    <button data-pagina="notas"><i data-ico="notebook-pen"></i><span>Notas</span></button>
+    <div class="espaco"></div>
+    <button data-pagina="personalizar"><i data-ico="palette"></i><span>Personalizar</span></button>
+  </nav>
+
+  <main>
+    <!-- ===== PÁGINA HOJE ===== -->
+    <section class="pagina ativa" id="hoje">
+      <div class="cartao" style="margin-bottom:16px">
+        <div class="heroi">
+          <div>
+            <h1 id="saudacao"></h1>
+            <div class="subtitulo" id="dataHoje"></div>
+            <input class="nome-dia" id="nomeDia" placeholder="✏️ Dê um nome ao dia (ex.: dia de descanso)">
+          </div>
+          <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+            <div><div class="grande" id="pctDia">0%</div><div class="info" id="resumoDia"></div></div>
+            <div class="legenda" id="legendaDia"></div>
+          </div>
+        </div>
+        <div class="proximo" id="proximo"></div>
+        <div class="checkin">
+          <input id="checkinTexto" placeholder="Conte o que fez… ex.: bebi 2 copos de água e fui na academia">
+          <button class="microfone" id="microfone" title="Falar"><i data-ico="mic"></i></button>
+          <button class="botao" id="checkinBotao">Enviar</button>
+        </div>
+        <div class="resposta" id="checkinResposta"></div>
+        <div class="sugestoes" id="sugestoes"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="info" id="textoDificil">Dia pesado? Ative o modo mínimo e faça só o essencial.</div>
+          <button class="botao-leve" id="botaoDificil">Dia difícil</button>
+        </div>
+      </div>
+
+      <div class="semana" id="faixaSemana" style="margin-bottom:16px"></div>
+
+      <div class="mosaico" id="mosaico">
+        <div class="cartao" data-widget="agora"><h3 data-ico="zap"><span>Fazer agora</span></h3><div id="agora"></div></div>
+        <div class="cartao" data-widget="aneis"><h3 data-ico="activity"><span>Anéis do dia</span></h3><div id="aneis"></div></div>
+        <div class="cartao" data-widget="rotina"><h3 data-ico="sunrise"><span>Rotina de hoje</span><span id="contagemHoje"></span></h3><div id="rotinaHoje"></div></div>
+        <div class="cartao" data-widget="agua"><h3 data-ico="droplet"><span>Água</span><span id="aguaTexto"></span></h3><div id="agua"></div></div>
+        <div class="cartao" data-widget="tarefas">
+          <h3 data-ico="list-todo"><span>Tarefas</span><span id="contagemTarefas"></span></h3>
+          <ul id="listaTarefas"></ul>
+          <form class="adicionar" id="formTarefa">
+            <input id="novaTarefa" placeholder="Nova tarefa">
+            <input type="date" id="dataTarefa" title="Para quando? (vazio = hoje)" style="flex:0 0 132px;padding:8px">
+            <button class="botao" type="submit">+</button>
+          </form>
+        </div>
+        <div class="cartao" data-widget="sono"><h3 data-ico="moon"><span>Sono</span><span id="sonoTexto"></span></h3><div id="sonoBox"></div></div>
+        <div class="cartao" data-widget="vence"><h3 data-ico="hourglass"><span>Vence em breve</span></h3><div id="vence"></div></div>
+        <div class="cartao" data-widget="mente">
+          <h3 data-ico="cloud-sun"><span>Minha mente hoje</span><span id="nomeHumor" style="text-transform:none;letter-spacing:0"></span></h3>
+          <div class="humores" id="humores" style="margin-bottom:6px"></div>
+          <div id="escalas"></div>
+        </div>
+        <div class="cartao" data-widget="medalhasSemana"><h3 data-ico="medal"><span>Medalhas da semana</span><span id="medSemTexto"></span></h3><div id="medalhasSemana"></div></div>
+        <div class="cartao" data-widget="desafioMes"><h3 data-ico="flag"><span>Desafio do mês</span></h3><div id="desafioMes"></div></div>
+        <div class="cartao" data-widget="missoes"><h3 data-ico="target"><span>Missões principais</span><button class="botao-leve" onclick="irPara('metas')">Metas</button></h3><div id="metasHoje"></div></div>
+        <div class="cartao" data-widget="foco"><h3 data-ico="compass"><span>Foco da vida</span></h3><div id="foco"></div></div>
+        <div class="cartao" data-widget="diasSem"><h3 data-ico="timer"><span>Dias sem…</span></h3><div id="diasSem"></div></div>
+        <div class="cartao" data-widget="desafios"><h3 data-ico="flame"><span>Desafios</span><button class="botao-leve" id="verCatalogo">Catálogo</button></h3><div id="desafios"></div></div>
+        <div class="cartao" data-widget="suplementos"><h3 data-ico="pill"><span>Suplementos</span></h3><div id="suplementos"></div></div>
+        <div class="cartao" data-widget="lembretes">
+          <h3 data-ico="bell"><span>Lembretes</span> <span class="info" style="text-transform:none;letter-spacing:0">ficam até você marcar</span></h3>
+          <ul id="listaLembretes"></ul>
+          <form class="adicionar" id="formLembrete">
+            <input id="novoLembrete" placeholder="Novo lembrete">
+            <button class="botao" type="submit">+</button>
+          </form>
+        </div>
+        <div class="cartao" data-widget="eventos"><h3 data-ico="calendar-clock"><span>Próximos 7 dias</span><button class="botao-leve" onclick="irPara('calendario')">Calendário</button></h3><div id="proximosEventos"></div></div>
+        <div class="cartao" data-widget="areas"><h3 data-ico="chart-column"><span>Progresso por área</span></h3><div id="areasHoje"></div></div>
+        <div class="cartao" data-widget="ciclo"><h3 data-ico="flower-2"><span>Ciclo</span></h3><div id="ciclo"></div></div>
+        <div class="cartao" data-widget="pensamento"><h3 data-ico="quote"><span>Pensamento do dia</span></h3><div class="frase serifa" id="pensamento"></div></div>
+        <div class="cartao" data-widget="missao"><h3 data-ico="sparkles"><span>Missão do dia</span></h3><div id="missao"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== PÁGINA SEMANA ===== -->
+    <section class="pagina" id="semana">
+      <div class="topo"><div><h1>Minha semana</h1><div class="subtitulo">Como foram os últimos dias</div></div></div>
+      <div class="grade">
+        <div class="cartao largo"><h3>Sua semana em 3 linhas</h3><div class="serifa" id="tresLinhas" style="font-size:1.1rem;line-height:1.5"></div></div>
+        <div class="cartao"><h3><span>Hábitos por dia</span><span id="mediaHabitos"></span></h3><div class="grafico" id="graficoHabitos"></div></div>
+        <div class="cartao"><h3><span>Tarefas feitas</span><span id="totalTarefasSemana"></span></h3><div class="grafico" id="graficoTarefas"></div></div>
+        <div class="cartao"><h3><span>Energia</span><span id="mediaEnergia"></span></h3><div class="grafico" id="graficoEnergia"></div></div>
+        <div class="cartao largo" style="overflow-x:auto"><h3>Cada hábito, cada dia <span class="info" style="text-transform:none;letter-spacing:0">clique numa bolinha para marcar</span></h3><table id="tabelaSemana"></table></div>
+        <div class="cartao largo" style="overflow-x:auto">
+          <h3><span>Blocos de horário</span><span class="info" id="resumoBlocos" style="text-transform:none;letter-spacing:0;display:flex;gap:10px;flex-wrap:wrap"></span></h3>
+          <div class="flex" style="margin-bottom:10px">
+            <select id="bCat"></select>
+            <select id="bDur"><option value="30">30 min</option><option value="60" selected>1 hora</option><option value="90">1h30</option><option value="120">2 horas</option><option value="180">3 horas</option></select>
+            <span class="info">Escolha a cor e a duração, depois clique num horário vazio. Clique num bloco para apagar.</span>
+          </div>
+          <div class="blocos" id="blocos"></div>
+        </div>
+        <div class="cartao largo"><h3>Sua semana em uma carta 💌</h3><div class="carta serifa" id="carta"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== PÁGINA CALENDÁRIO ===== -->
+    <section class="pagina" id="calendario">
+      <div class="topo">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="botao-leve" id="mesAnterior">‹</button>
+          <h1 id="tituloMes"></h1>
+          <button class="botao-leve" id="mesSeguinte">›</button>
+          <button class="botao-leve" id="mesHoje">Este mês</button>
+        </div>
+      </div>
+      <div class="grade" style="grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr)">
+        <div class="cartao"><div class="mes" id="gradeMes"></div></div>
+        <div class="cartao">
+          <h3 id="tituloDiaSel"></h3>
+          <ul id="eventosDia"></ul>
+          <form id="formEvento" style="margin-top:12px">
+            <input id="eTitulo" placeholder="Novo evento (ex.: Dentista)" required>
+            <div class="linha"><input type="time" id="eHora"><button class="botao" type="submit">Adicionar</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PÁGINA HÁBITOS ===== -->
+    <section class="pagina" id="habitos">
+      <div class="topo"><div><h1>Hábitos e rotinas</h1><div class="subtitulo">Crie, edite e organize</div></div></div>
+      <div class="grade">
+        <div class="cartao">
+          <h3 id="tituloFormHabito">Novo hábito</h3>
+          <form id="formHabito">
+            <div class="linha">
+              <input id="hIcone" maxlength="2" placeholder="🙂" title="Emoji (opcional)" style="flex:0 0 56px;min-width:56px;text-align:center">
+              <input id="hNome" placeholder="Ex.: Academia, Skincare da manhã" required>
+            </div>
+            <div class="linha">
+              <select id="hPeriodo">
+                <option value="manha">🌅 Manhã</option>
+                <option value="tarde">☀️ Tarde</option>
+                <option value="noite">🌙 Noite</option>
+              </select>
+              <input type="time" id="hHorario" title="Horário (opcional)">
+              <select id="hArea"></select>
+            </div>
+            <div class="dias" id="hDias"></div>
+            <textarea id="hPassos" rows="3" placeholder="Passos da rotina, um por linha (opcional)&#10;Ex.: Limpar o rosto&#10;Sérum&#10;Protetor solar"></textarea>
+            <label class="marcar"><input type="checkbox" id="hEssencial"> ⭐ Essencial (aparece no modo dia difícil)</label>
+            <div class="linha">
+              <button class="botao" type="submit" id="botaoSalvarHabito">Adicionar hábito</button>
+              <button class="botao-leve" type="button" id="cancelarEdicao" style="display:none">Cancelar</button>
+            </div>
+          </form>
+        </div>
+        <div class="cartao">
+          <h3>Todos os hábitos <span class="info" style="text-transform:none;letter-spacing:0">clique no ✏️ para editar</span></h3>
+          <ul id="todosHabitos"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PÁGINA METAS ===== -->
+    <section class="pagina" id="metas">
+      <div class="topo"><div><h1>Missões e metas</h1><div class="subtitulo">Objetivos maiores, divididos em passos e marcos</div></div></div>
+      <div class="grade">
+        <div class="cartao">
+          <h3>Nova meta</h3>
+          <form id="formMeta">
+            <input id="mNome" placeholder="Ex.: Ler 12 livros em 2027" required>
+            <input id="mComo" placeholder="Como vou saber que consegui? (opcional)">
+            <div class="linha">
+              <select id="mArea"></select>
+              <input type="date" id="mPrazo" title="Prazo (opcional)">
+            </div>
+            <textarea id="mPassos" rows="3" placeholder="Passos, um por linha (opcional)&#10;Ex.: Escolher a lista de livros&#10;Ler o 1º livro"></textarea>
+            <textarea id="mMarcos" rows="3" placeholder="Marcos com data, um por linha (opcional)&#10;Ex.: Terminar o 3º livro - 30/03&#10;Metade do caminho - 30/06/2027"></textarea>
+            <button class="botao" type="submit">Adicionar meta</button>
+          </form>
+        </div>
+        <div id="listaMetas" class="colunas"></div>
+      </div>
+    </section>
+
+    <!-- ===== PÁGINA VISÃO ===== -->
+    <section class="pagina" id="visao">
+      <div class="topo"><div><h1>Visão</h1><div class="subtitulo">O quadro geral do seu ano</div></div></div>
+      <div class="grade">
+        <div class="cartao largo">
+          <h3>Minha frase</h3>
+          <input class="serifa" id="fraseVisao" style="width:100%;font-size:1.4rem;border:0;background:none;padding:0" placeholder="✏️ Escreva aqui a frase que te guia este ano">
+        </div>
+        <div class="cartao"><h3 id="tituloNumeros"></h3><div class="numeros" id="numerosAno"></div></div>
+        <div class="cartao"><h3><span>Semanas do ano</span><span id="semanasFaltam"></span></h3><div class="semanas-ano" id="semanasAno"></div></div>
+        <div class="cartao">
+          <h3>Eu do futuro <span>🔭</span></h3>
+          <form onsubmit="return false">
+            <input id="futFrase" class="serifa" placeholder="Quem eu quero ser? Ex.: Uma pessoa calma e saudável">
+            <label class="info">Até quando? <input type="date" id="futData"></label>
+            <input id="futValores" placeholder="Meus valores, separados por vírgula (ex.: saúde, família, liberdade)">
+          </form>
+          <div id="futResumo" style="margin-top:10px"></div>
+        </div>
+        <div class="cartao largo">
+          <h3>Roda da vida <span class="info" style="text-transform:none;letter-spacing:0">dê uma nota de 1 a 10 este mês</span></h3>
+          <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center">
+            <div class="notas-area" id="notasVida" style="flex:1;min-width:240px"></div>
+            <div style="flex:1;min-width:260px;text-align:center"><div id="rodaVida"></div><div id="statusVida"></div></div>
+          </div>
+        </div>
+        <div class="cartao largo"><h3>Medalhas</h3><div class="medalhas" id="medalhas"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== PÁGINA BEM-ESTAR ===== -->
+    <section class="pagina" id="bemestar">
+      <div class="topo">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="botao-leve" id="bemAnterior">‹</button>
+          <h1 id="tituloBem"></h1>
+          <button class="botao-leve" id="bemSeguinte">›</button>
+        </div>
+        <div class="subtitulo">Sono, clima interno, energia e água do mês</div>
+      </div>
+      <div class="grade">
+        <div class="cartao largo"><div class="numeros" id="numerosBem" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div></div>
+        <div class="cartao largo"><h3>Horas de sono por noite</h3><div class="grafico" id="sonoMes"></div></div>
+        <div class="cartao"><h3>Clima de cada dia</h3><div class="mapa" id="mapaClima"></div></div>
+        <div class="cartao"><h3>Energia</h3><div class="mapa" id="mapaEnergia"></div></div>
+        <div class="cartao"><h3>Água</h3><div class="mapa" id="mapaAgua"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== PÁGINA FINANÇAS ===== -->
+    <section class="pagina" id="financas">
+      <div class="topo">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="botao-leve" id="finAnterior">‹</button>
+          <h1 id="tituloFin"></h1>
+          <button class="botao-leve" id="finSeguinte">›</button>
+        </div>
+      </div>
+      <div class="cartao" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center">
+          <div><div class="info">Sobra no mês</div><div class="valor-grande" id="sobra"></div><div class="info" id="resumoFin"></div></div>
+          <div style="flex:1;min-width:260px"><div class="barra alta" id="barraCats"></div><div class="info" id="legendaCats" style="margin-top:8px;display:flex;gap:12px;flex-wrap:wrap"></div></div>
+        </div>
+      </div>
+      <div class="grade">
+        <div class="cartao">
+          <h3>Gastos</h3>
+          <form id="formGasto">
+            <div class="linha"><input type="number" step="0.01" min="0" id="gValor" placeholder="R$ 0,00" required><input id="gDesc" placeholder="Com o quê? (opcional)"></div>
+            <input type="date" id="gData">
+            <div class="cats" id="gCats"></div>
+            <button class="botao" type="submit">Adicionar gasto</button>
+          </form>
+          <ul id="listaGastos" style="margin-top:12px"></ul>
+        </div>
+        <div class="cartao">
+          <h3><span>Contas do mês</span><span id="contasPagas"></span></h3>
+          <ul id="listaContas"></ul>
+          <form class="adicionar" id="formConta">
+            <input id="cNome" placeholder="Conta (ex.: Luz)" required>
+            <input type="number" step="0.01" min="0" id="cValor" placeholder="R$" required style="flex:0 0 80px">
+            <input type="number" min="1" max="31" id="cDia" placeholder="Dia" required style="flex:0 0 62px">
+            <button class="botao" type="submit">+</button>
+          </form>
+        </div>
+        <div class="cartao">
+          <h3><span>Entradas</span><span id="totalEntradas"></span></h3>
+          <ul id="listaEntradas"></ul>
+          <form class="adicionar" id="formEntrada">
+            <input id="rDesc" placeholder="Ex.: Salário" required>
+            <input type="number" step="0.01" min="0" id="rValor" placeholder="R$" required style="flex:0 0 100px">
+            <button class="botao" type="submit">+</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PÁGINA LISTAS ===== -->
+    <section class="pagina" id="listas">
+      <div class="topo"><div><h1>Minhas listas</h1><div class="subtitulo">Mercado, casa, ideias… o que precisar</div></div></div>
+      <div class="abas" id="abasListas"></div>
+      <div class="cartao" style="max-width:640px">
+        <ul id="itensLista"></ul>
+        <form class="adicionar" id="formItem"><input id="novoItem" placeholder="Novo item"><button class="botao" type="submit">+</button></form>
+        <div style="display:flex;justify-content:space-between;margin-top:12px">
+          <button class="botao-leve" id="limparFeitos">Limpar itens marcados</button>
+          <button class="botao-leve" id="apagarLista">Apagar esta lista</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PÁGINA PERSONALIZAR ===== -->
+    <section class="pagina" id="personalizar">
+      <div class="topo"><div><h1>Personalizar</h1><div class="subtitulo">Deixe o app com a sua cara</div></div></div>
+      <div class="grade">
+        <div class="cartao largo"><h3>Cores do app</h3><div class="paletas" id="paletas"></div></div>
+        <div class="cartao"><h3>Cartões da tela Hoje</h3><div class="opcoes" id="opcoesWidgets"></div></div>
+        <div class="colunas">
+          <div class="cartao">
+            <h3>Minhas metas diárias</h3>
+            <div class="escala"><span>💧 Copos de água (250 ml)</span><input type="number" id="cfgAgua" min="1" max="30" style="width:80px"></div>
+            <div class="escala"><span>😴 Horas de sono</span><input type="number" id="cfgSono" min="4" max="12" step="0.5" style="width:80px"></div>
+          </div>
+          <div class="cartao">
+            <h3>Cópia de segurança</h3>
+            <div class="info" style="margin-bottom:10px">Seus dados ficam só neste navegador. Baixe uma cópia de vez em quando para não perder nada (e para levar para outro computador).</div>
+            <div class="flex">
+              <button class="botao" id="exportar">⬇️ Baixar cópia</button>
+              <label class="botao-leve" style="cursor:pointer">⬆️ Restaurar cópia<input type="file" id="importar" accept=".json" hidden></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PÁGINA NOTAS ===== -->
+    <section class="pagina" id="notas">
+      <div class="topo"><div><h1>Notas</h1><div class="subtitulo">Ideias e pensamentos. Salva sozinho.</div></div></div>
+      <textarea class="notas cartao" id="textoNotas" placeholder="Escreva aqui..."></textarea>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ================================================================
+   COMPORTAMENTO (JavaScript): o que acontece quando você clica
+   ================================================================ */
+
+/* ---------- Configurações que você pode mudar ---------- */
+const NOMES_DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const PERIODOS = [
+  { id: "manha", titulo: "🌅 Manhã" },
+  { id: "tarde", titulo: "☀️ Tarde" },
+  { id: "noite", titulo: "🌙 Noite" },
+];
+const AREAS = ["Saúde", "Trabalho", "Estudos", "Autocuidado", "Casa", "Finanças"];
+const CORES = ["#8cc08a", "#e8914a", "#7aa6db", "#e7a1ad", "#e3c565", "#a58bd8", "#6cc1bb", "#a8a39c"];
+const HUMORES = ["⛈️", "🌧️", "☁️", "⛅", "☀️"]; // como está o "clima" por dentro
+const CATEGORIAS = ["Mercado", "Moradia", "Transporte", "Saúde", "Lazer", "Compras", "Outros"];
+
+const PENSAMENTOS = [
+  "Descansar também faz parte do plano.",
+  "Feito é melhor que perfeito.",
+  "Um passo pequeno ainda é um passo.",
+  "Você não precisa ver a escada inteira, só o próximo degrau.",
+  "Constância vence intensidade.",
+  "Cuide de você como cuidaria de alguém que ama.",
+  "Hoje conta, mesmo que seja pouco.",
+  "O que você repete, você se torna.",
+  "Respire. Uma coisa de cada vez.",
+  "Começar é a parte mais difícil, e você já está aqui.",
+  "Seu ritmo é o ritmo certo.",
+  "Disciplina é lembrar do que você quer.",
+  "Organizar a vida é um ato de carinho com o seu futuro.",
+  "Menos pressa, mais presença.",
+  "Pequenas vitórias diárias constroem grandes mudanças.",
+  "Não é sobre ser produtivo, é sobre ser intencional.",
+  "Faça hoje algo que o seu eu de amanhã vai agradecer.",
+  "Progresso, não perfeição.",
+  "Dias ruins não apagam os dias bons.",
+  "Você está construindo algo, mesmo quando não parece.",
+];
+const MISSOES = [
+  "Tome um café sozinho, sem celular.",
+  "Caminhe 10 minutos ao ar livre.",
+  "Mande uma mensagem carinhosa para alguém.",
+  "Arrume uma gaveta só.",
+  "Escreva 3 coisas pelas quais você é grato.",
+  "Fique 1 hora sem redes sociais.",
+  "Ouça um álbum inteiro sem fazer mais nada.",
+  "Prepare uma refeição com calma.",
+  "Alongue o corpo por 5 minutos.",
+  "Leia 10 páginas de um livro.",
+  "Tire uma foto de algo bonito no seu caminho.",
+  "Beba um copo de água agora.",
+  "Durma 30 minutos mais cedo hoje.",
+  "Faça um elogio sincero a alguém.",
+  "Doe ou separe uma peça de roupa que não usa.",
+  "Planeje o dia de amanhã em 5 minutos.",
+  "Dance uma música inteira.",
+  "Anote uma ideia que você vem adiando.",
+  "Coma uma fruta diferente.",
+  "Fique 5 minutos em silêncio, só respirando.",
+  "Ligue para alguém que você não fala há tempo.",
+  "Limpe a tela do celular e do computador.",
+];
+
+/* ---------- Dados: tudo fica guardado no próprio navegador ---------- */
+function ler(chave, padrao) { try { return JSON.parse(localStorage.getItem(chave)) ?? padrao; } catch { return padrao; } }
+function gravar(chave, valor) { localStorage.setItem(chave, JSON.stringify(valor)); }
+
+// Hábito: { id, nome, icone, periodo, horario, area, dias:[0..6], feitos:[datas], passos:[textos], passosFeitos:{data:[índices]}, essencial }
+let habitos = ler("habitos", []);
+habitos.forEach(h => { // completa hábitos criados nas versões anteriores
+  h.periodo = h.periodo || "manha"; h.horario = h.horario || ""; h.area = h.area || "Saúde";
+  h.icone = h.icone || "✨"; h.passos = h.passos || []; h.passosFeitos = h.passosFeitos || {}; h.essencial = !!h.essencial;
+});
+let metas = ler("metas", []);            // { id, nome, area, prazo, concluida, passos:[{texto, feito}] }
+let diario = ler("diario", {});          // { "AAAA-MM-DD": { agua, humor, energia, foco, cansaco, sono, nomeDia, dificil, missao, missaoFeita } }
+let tarefas = ler("tarefas", []);        // { id, texto, data, alta, feitaEm }
+let lembretes = ler("lembretes", []);    // { id, texto }
+let eventos = ler("eventos", []);        // { id, data, hora, titulo }
+let financas = ler("financas", { gastos: [], contas: [], entradas: [] });
+let listas = ler("listas", { "Mercado": [], "Casa": [], "Ideias": [] });
+let visao = ler("visao", { frase: "" });
+visao.notas = visao.notas || {};          // roda da vida: { "AAAA-MM": { Corpo: 7, ... } }
+visao.futuro = visao.futuro || { frase: "", data: "", valores: "" };
+metas.forEach(m => { m.marcos = m.marcos || []; m.como = m.como || ""; });
+let contadores = ler("contadores", []);  // "dias sem": { id, nome, inicio, recorde }
+let desafios = ler("desafios", []);      // { id, nome, dias, icone, inicio, feitos:[datas] }
+let blocos = ler("blocos", []);          // blocos de horário: { id, data, inicio, dur, titulo, cat }
+// Configurações: tema, cartões escondidos, metas pessoais…
+let config = Object.assign({ tema: ler("escuro", false) ? "lavanda" : "creme", ocultos: ["ciclo"], metaAgua: 8, metaSono: 8,
+  suplementos: [], medalhasVistas: null, ciclo: null, desafioMes: {} }, ler("config", {}));
+if (!config.visual6) { config.tema = config.tema === "creme" ? "ceu" : "safira"; config.visual6 = true; }
+
+function salvarTudo() {
+  gravar("habitos", habitos); gravar("metas", metas); gravar("diario", diario); gravar("tarefas", tarefas);
+  gravar("lembretes", lembretes); gravar("eventos", eventos); gravar("financas", financas); gravar("listas", listas); gravar("visao", visao);
+  gravar("contadores", contadores); gravar("desafios", desafios); gravar("blocos", blocos); gravar("config", config);
+}
+function mudou() { salvarTudo(); desenharTudo(); }
+
+/* ---------- Ajudantes de data e texto ---------- */
+function chaveDoDia(data) {
+  const d = new Date(data.getTime() - data.getTimezoneOffset() * 60000);
+  return d.toISOString().slice(0, 10);
+}
+function deChave(chave) { return new Date(chave + "T12:00"); }
+function somarDias(data, n) { const d = new Date(data); d.setDate(d.getDate() + n); return d; }
+const hoje = new Date();
+const HOJE = chaveDoDia(hoje);
+function diasDaSemanaAtual() { const ini = somarDias(hoje, -hoje.getDay()); return [...Array(7)].map((_, i) => somarDias(ini, i)); }
+function ultimosDias(n, fim = hoje) { return [...Array(n)].map((_, i) => somarDias(fim, i - n + 1)); }
+function doDia(data) { return habitos.filter(h => h.dias.includes(data.getDay())); }
+function seguro(texto) { return String(texto ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+function semAcento(t) { return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+function reais(v) { return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+function numeroDoDia(chave) { return [...chave].reduce((s, c) => s * 31 + c.charCodeAt(0), 7) >>> 0; }
+function dia(chave = HOJE) { return diario[chave] || (diario[chave] = { agua: 0 }); }
+function corDaArea(a) { return CORES[AREAS.indexOf(a) % CORES.length]; }
+
+function sequencia(h) {
+  let total = 0; let d = new Date(hoje);
+  if (!h.feitos.includes(HOJE)) d = somarDias(d, -1);
+  for (let i = 0; i < 400; i++) {
+    if (h.dias.includes(d.getDay())) { if (h.feitos.includes(chaveDoDia(d))) total++; else break; }
+    d = somarDias(d, -1);
+  }
+  return total;
+}
+function maiorSequencia() { return habitos.reduce((m, h) => Math.max(m, sequencia(h)), 0); }
+function marcar(h, chave, valor) {
+  const tem = h.feitos.includes(chave);
+  const quer = valor === undefined ? !tem : valor;
+  if (quer && !tem) h.feitos.push(chave);
+  if (!quer && tem) h.feitos = h.feitos.filter(x => x !== chave);
+  if (h.passos.length) h.passosFeitos[chave] = quer ? h.passos.map((_, i) => i) : [];
+}
+function pctHabitosDia(data) {
+  const lista = doDia(data), chave = chaveDoDia(data);
+  return lista.length ? Math.round(lista.filter(h => h.feitos.includes(chave)).length / lista.length * 100) : 0;
+}
+// Hábitos que aparecem hoje (no modo dia difícil, só os essenciais)
+function habitosDeHoje() {
+  const lista = doDia(hoje);
+  return dia().dificil ? lista.filter(h => h.essencial) : lista;
+}
+function tarefasDeHoje() { return tarefas.filter(t => (!t.feitaEm && t.data <= HOJE) || t.feitaEm === HOJE); }
+
+/* ================================================================
+   PÁGINA HOJE
+   ================================================================ */
+function desenharHoje() {
+  const hora = hoje.getHours();
+  const d = dia();
+  document.getElementById("saudacao").textContent = hora < 12 ? "Bom dia ☀️" : hora < 18 ? "Boa tarde 🌤️" : "Boa noite 🌙";
+  document.getElementById("dataHoje").textContent = hoje.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  const campoNome = document.getElementById("nomeDia");
+  if (document.activeElement !== campoNome) campoNome.value = d.nomeDia || "";
+
+  // Destaque: % do dia (hábitos + tarefas de hoje) e resumo por área
+  const hs = habitosDeHoje(), ts = tarefasDeHoje();
+  const feitosH = hs.filter(h => h.feitos.includes(HOJE)).length, feitosT = ts.filter(t => t.feitaEm).length;
+  const total = hs.length + ts.length, feitos = feitosH + feitosT;
+  document.getElementById("pctDia").textContent = (total ? Math.round(feitos / total * 100) : 0) + "%";
+  document.getElementById("resumoDia").textContent = total ? `${feitos} de ${total} feitos · ${total - feitos} faltando` : "Nada planejado ainda";
+  let legenda = AREAS.map(a => {
+    const daArea = hs.filter(h => h.area === a);
+    return daArea.length ? `<div><span><i class="ponto" style="background:${corDaArea(a)}"></i>${a}</span><span>${daArea.filter(h => h.feitos.includes(HOJE)).length}/${daArea.length}</span></div>` : "";
+  }).join("");
+  if (ts.length) legenda += `<div><span><i class="ponto" style="background:var(--suave)"></i>Tarefas</span><span>${feitosT}/${ts.length}</span></div>`;
+  legenda += `<div><span><i class="ponto" style="background:#6b8fc9"></i>Água</span><span>${d.agua}/${config.metaAgua}</span></div>`;
+  document.getElementById("legendaDia").innerHTML = legenda;
+
+  // Próximo compromisso (hábito com horário ou evento de hoje)
+  const agora = `${String(hora).padStart(2, "0")}:${String(hoje.getMinutes()).padStart(2, "0")}`;
+  const proximos = [
+    ...hs.filter(h => h.horario && h.horario > agora && !h.feitos.includes(HOJE)).map(h => ({ hora: h.horario, texto: h.icone + " " + h.nome })),
+    ...eventos.filter(e => e.data === HOJE && e.hora && e.hora > agora).map(e => ({ hora: e.hora, texto: "🗓️ " + e.titulo })),
+  ].sort((a, b) => a.hora.localeCompare(b.hora));
+  const caixaProx = document.getElementById("proximo");
+  if (proximos.length) {
+    const [hh, mm] = proximos[0].hora.split(":").map(Number);
+    const falta = hh * 60 + mm - (hora * 60 + hoje.getMinutes());
+    const emQuanto = falta >= 60 ? `${Math.floor(falta / 60)}h${falta % 60 ? " " + (falta % 60) + "min" : ""}` : `${falta} min`;
+    caixaProx.innerHTML = `<i class="vivo"></i><i data-ico="alarm-clock"></i> <span>Próximo em <b>${emQuanto}</b> · ${proximos[0].hora} ${seguro(proximos[0].texto)}</span>`;
+    caixaProx.style.display = "flex";
+  } else caixaProx.style.display = "none";
+
+  // Sugestões de check-in
+  const pendentes = hs.filter(h => !h.feitos.includes(HOJE)).slice(0, 3).map(h => "fiz " + h.nome.toLowerCase());
+  document.getElementById("sugestoes").innerHTML = ["bebi 1 copo de água", ...pendentes, "dormi 7 horas"].map(s =>
+    `<button type="button">${seguro(s)}</button>`).join("");
+  document.querySelectorAll("#sugestoes button").forEach(b => b.onclick = () => fazerCheckin(b.textContent));
+
+  // Modo dia difícil
+  const bd = document.getElementById("botaoDificil");
+  bd.classList.toggle("ligado", !!d.dificil);
+  bd.innerHTML = `<i data-ico="heart-handshake"></i>${d.dificil ? "Sair do modo mínimo" : "Dia difícil"}`;
+  document.getElementById("textoDificil").textContent = d.dificil
+    ? "Modo mínimo ligado: só o essencial hoje. Já está ótimo."
+    : "Dia pesado? Ative o modo mínimo e faça só o essencial.";
+
+  // Faixa da semana
+  document.getElementById("faixaSemana").innerHTML = diasDaSemanaAtual().map(dd => {
+    const chave = chaveDoDia(dd), futuro = chave > HOJE, pct = futuro ? 0 : pctHabitosDia(dd);
+    return `<div class="dia ${chave === HOJE ? "hoje" : ""}">${NOMES_DIAS[dd.getDay()]}<b>${dd.getDate()}</b>
+      <div class="anel"><i style="background:conic-gradient(${chave === HOJE ? "currentColor" : "var(--cor)"} ${pct}%, ${chave === HOJE ? "rgba(128,128,128,.35)" : "var(--borda)"} 0)"></i><span>${futuro ? "" : pct + "%"}</span></div></div>`;
+  }).join("");
+
+  // Rotina do dia por período
+  document.getElementById("contagemHoje").textContent = hs.length ? `${feitosH}/${hs.length}` : "";
+  const rotina = document.getElementById("rotinaHoje");
+  rotina.innerHTML = hs.length ? "" : (d.dificil
+    ? '<div class="vazio">Nenhum hábito marcado como ⭐ essencial. Edite um hábito em "Hábitos" para marcar.</div>'
+    : '<div class="vazio">Nenhum hábito para hoje.<br><button class="botao-leve" onclick="irPara(\'habitos\')" style="margin-top:8px">Criar meu primeiro hábito</button></div>');
+  PERIODOS.forEach(p => {
+    const doPeriodo = hs.filter(h => h.periodo === p.id).sort((a, b) => (a.horario || "99").localeCompare(b.horario || "99"));
+    if (!doPeriodo.length) return;
+    const n = doPeriodo.filter(h => h.feitos.includes(HOJE)).length;
+    rotina.insertAdjacentHTML("beforeend", `<div class="periodo"><span>${p.titulo}</span><span>${n}/${doPeriodo.length}</span></div>`);
+    const ul = document.createElement("ul");
+    doPeriodo.forEach(h => ul.appendChild(itemHabito(h)));
+    rotina.appendChild(ul);
+  });
+
+  // Progresso por área
+  const areasHTML = AREAS.map(a => {
+    const daArea = hs.filter(h => h.area === a);
+    if (!daArea.length) return "";
+    const pct = Math.round(daArea.filter(h => h.feitos.includes(HOJE)).length / daArea.length * 100);
+    return `<div class="area"><div class="area-topo"><span>${a}</span><span>${pct}%</span></div>
+      <div class="barra"><div style="width:${pct}%;background:${corDaArea(a)}"></div></div></div>`;
+  }).join("");
+  document.getElementById("areasHoje").innerHTML = areasHTML || '<div class="vazio">Aparece quando houver hábitos hoje.</div>';
+
+  desenharTarefas(ts);
+  desenharLembretes();
+
+  // Próximos 7 dias (eventos do calendário)
+  const limite = chaveDoDia(somarDias(hoje, 7));
+  const prox = eventos.filter(e => e.data >= HOJE && e.data <= limite).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
+  document.getElementById("proximosEventos").innerHTML = prox.length ? "<ul>" + prox.map(e =>
+    `<li><div class="nome">${seguro(e.titulo)}<div class="info">${deChave(e.data).toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "short" })}${e.hora ? " · " + e.hora : ""}</div></div></li>`).join("") + "</ul>"
+    : '<div class="vazio">Nada nos próximos 7 dias.</div>';
+
+  // Mente: humor, energia, foco, cansaço, sono
+  document.getElementById("humores").innerHTML = HUMORES.map((e, i) => `<button class="${d.humor === i ? "escolhido" : ""}" data-i="${i}" title="${NOMES_HUMOR[i]}">${e}</button>`).join("");
+  document.getElementById("nomeHumor").textContent = d.humor !== undefined && d.humor !== null ? NOMES_HUMOR[d.humor] : "";
+  document.querySelectorAll("#humores button").forEach(b => b.onclick = () => { d.humor = Number(b.dataset.i); mudou(); });
+  document.getElementById("escalas").innerHTML = [["energia", "⚡ Energia"], ["foco", "🎯 Foco"], ["cansaco", "🥱 Cansaço"]].map(([k, t]) =>
+    `<div class="escala"><span>${t}</span><span class="bolas">${[1, 2, 3, 4, 5].map(n =>
+      `<button class="${(d[k] || 0) >= n ? "sim" : ""}" data-k="${k}" data-n="${n}" title="${n}"></button>`).join("")}</span></div>`).join("");
+  document.querySelectorAll("#escalas button").forEach(b => b.onclick = () => {
+    const n = Number(b.dataset.n); d[b.dataset.k] = d[b.dataset.k] === n ? 0 : n; mudou();
+  });
+
+  // Pensamento e missão do dia
+  document.getElementById("pensamento").textContent = PENSAMENTOS[numeroDoDia(HOJE) % PENSAMENTOS.length];
+  if (d.missao === undefined) d.missao = numeroDoDia(HOJE + "m") % MISSOES.length;
+  document.getElementById("missao").innerHTML = `<div style="margin-bottom:10px;${d.missaoFeita ? "text-decoration:line-through;color:var(--suave)" : ""}">${MISSOES[d.missao]}</div>
+    <div class="linha"><button class="botao" id="missaoFeita">${d.missaoFeita ? "✓ Feita!" : "Feito"}</button><button class="botao-leve" id="missaoOutra">Outra</button></div>`;
+  document.getElementById("missaoFeita").onclick = () => { d.missaoFeita = !d.missaoFeita; mudou(); };
+  document.getElementById("missaoOutra").onclick = () => { d.missao = (d.missao + 1) % MISSOES.length; d.missaoFeita = false; mudou(); };
+
+  desenharExtrasHoje(hs, ts, d);
+}
+
+// Um item de hábito na lista de hoje (com passos, se tiver)
+function itemHabito(h) {
+  const li = document.createElement("li");
+  const feito = h.feitos.includes(HOJE);
+  if (feito) li.className = "feito";
+  const seq = sequencia(h);
+  const passosHoje = h.passosFeitos[HOJE] || [];
+  li.innerHTML = `<div class="icone">${seguro(h.icone)}</div>
+    <div class="nome">${h.horario ? `<span class="hora">${h.horario}</span>` : ""}${seguro(h.nome)}${h.essencial ? " ⭐" : ""}
+      <div class="info">${seq ? "🔥 " + seq + (seq > 1 ? " dias seguidos" : " dia") : "Comece hoje!"}${h.passos.length ? ` · ${passosHoje.length}/${h.passos.length} passos` : ""}</div></div>
+    <button class="check" title="Marcar como feito">${feito ? "✓" : ""}</button>`;
+  li.querySelector(".check").onclick = () => { marcar(h, HOJE); mudou(); };
+  if (h.passos.length) {
+    const caixa = document.createElement("div");
+    caixa.className = "passos";
+    h.passos.forEach((p, i) => {
+      const ok = passosHoje.includes(i);
+      const linha = document.createElement("div");
+      linha.className = "passo" + (ok ? " feito" : "");
+      linha.innerHTML = `<button class="check ${ok ? "marcado" : ""}">${ok ? "✓" : ""}</button><span>${seguro(p)}</span>`;
+      linha.querySelector("button").onclick = () => {
+        const lista = h.passosFeitos[HOJE] = (h.passosFeitos[HOJE] || []);
+        if (lista.includes(i)) lista.splice(lista.indexOf(i), 1); else lista.push(i);
+        // todos os passos feitos = hábito feito
+        const completo = lista.length === h.passos.length;
+        if (completo && !h.feitos.includes(HOJE)) h.feitos.push(HOJE);
+        if (!completo) h.feitos = h.feitos.filter(x => x !== HOJE);
+        mudou();
+      };
+      caixa.appendChild(linha);
+    });
+    li.appendChild(caixa);
+  }
+  return li;
+}
+
+/* ---------- Tarefas ---------- */
+function desenharTarefas(ts) {
+  const ordenadas = [...ts].sort((a, b) => (!!a.feitaEm - !!b.feitaEm) || (b.alta - a.alta));
+  document.getElementById("contagemTarefas").textContent = ts.length ? `${ts.filter(t => t.feitaEm).length}/${ts.length}` : "";
+  const ul = document.getElementById("listaTarefas");
+  ul.innerHTML = ts.length ? "" : '<div class="vazio">Sem tarefas por aqui.</div>';
+  ordenadas.forEach(t => {
+    const li = document.createElement("li");
+    if (t.feitaEm) li.className = "feito";
+    const atrasada = !t.feitaEm && t.data < HOJE;
+    li.innerHTML = `<button class="bandeira ${t.alta ? "alta" : ""}" title="Prioridade">🚩</button>
+      <div class="nome">${seguro(t.texto)}${t.data > HOJE && !t.feitaEm ? `<div class="info">${quando(t.data)}</div>` : ""}${atrasada ? `<div class="info" style="color:var(--alerta)">desde ${deChave(t.data).toLocaleDateString("pt-BR")}</div>` : ""}</div>
+      <button class="apagar" title="Apagar">✕</button><button class="check">${t.feitaEm ? "✓" : ""}</button>`;
+    li.querySelector(".bandeira").onclick = () => { t.alta = !t.alta; mudou(); };
+    li.querySelector(".check").onclick = () => { t.feitaEm = t.feitaEm ? null : HOJE; mudou(); };
+    li.querySelector(".apagar").onclick = () => { tarefas = tarefas.filter(x => x !== t); mudou(); };
+    ul.appendChild(li);
+  });
+}
+function novaTarefa(texto, data = HOJE) { tarefas.push({ id: Date.now() + Math.random(), texto, data, alta: false, feitaEm: null }); }
+document.getElementById("formTarefa").onsubmit = e => {
+  e.preventDefault(); const c = document.getElementById("novaTarefa");
+  const quando = document.getElementById("dataTarefa");
+  if (c.value.trim()) { novaTarefa(c.value.trim(), quando.value || HOJE); c.value = ""; quando.value = ""; mudou(); }
+};
+
+/* ---------- Lembretes ---------- */
+function desenharLembretes() {
+  const ul = document.getElementById("listaLembretes");
+  ul.innerHTML = lembretes.length ? "" : '<div class="vazio">Nada para lembrar. Adicione abaixo e ele fica aqui todo dia até você marcar.</div>';
+  lembretes.forEach(l => {
+    const li = document.createElement("li");
+    li.innerHTML = `<div class="nome">🔔 ${seguro(l.texto)}</div><button class="check" title="Resolvido"></button>`;
+    li.querySelector(".check").onclick = () => { lembretes = lembretes.filter(x => x !== l); mudou(); };
+    ul.appendChild(li);
+  });
+}
+document.getElementById("formLembrete").onsubmit = e => {
+  e.preventDefault(); const c = document.getElementById("novoLembrete");
+  if (c.value.trim()) { lembretes.push({ id: Date.now(), texto: c.value.trim() }); c.value = ""; mudou(); }
+};
+
+/* ---------- Campos do dia ---------- */
+document.getElementById("nomeDia").oninput = e => { dia().nomeDia = e.target.value; salvarTudo(); };
+document.getElementById("botaoDificil").onclick = () => { dia().dificil = !dia().dificil; mudou(); };
+
+/* ================================================================
+   CHECK-IN: você escreve (ou fala) o que fez e o app marca sozinho
+   ================================================================ */
+const NUMEROS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, meio: 0.5, meia: 0.5 };
+const IGNORAR = new Set(["de", "da", "do", "das", "dos", "a", "o", "e", "na", "no", "em", "para", "pra", "com", "fazer", "minha", "meu", "10", "min", "minutos"]);
+function lerNumero(t) { return isNaN(t) ? NUMEROS[t] : Number(t.replace(",", ".")); }
+
+function fazerCheckin(textoOriginal) {
+  const texto = semAcento(textoOriginal.trim());
+  if (!texto) return;
+  const d = dia();
+  const feito = [];
+
+  // Água: "bebi 2 copos", "1 litro de água", "bebi água"
+  let m = texto.match(/(\d+(?:[.,]\d+)?|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|meio|meia)\s*(copos?|garrafas?|litros?|l\b)/);
+  if (m) {
+    let n = lerNumero(m[1]) || 1;
+    if (/litro|l\b/.test(m[2])) n = n * 4; else if (/garrafa/.test(m[2])) n = n * 2;
+    n = Math.round(n); d.agua = Math.min(30, (d.agua || 0) + n); feito.push(`💧 +${n} copo${n > 1 ? "s" : ""} de água`);
+  } else if (/\bagua\b/.test(texto)) { d.agua = Math.min(30, (d.agua || 0) + 1); feito.push("💧 +1 copo de água"); }
+
+  // Sono: "dormi 7 horas"
+  m = texto.match(/dormi\s*(\d+(?:[.,]\d+)?|um|uma|dois|tres|quatro|cinco|seis|sete|oito|nove|dez)/);
+  if (m) { d.sono = lerNumero(m[1]); feito.push(`😴 sono: ${d.sono}h`); }
+
+  // Energia e humor
+  if (/cansad|exaust|esgotad/.test(texto)) { d.cansaco = 4; d.energia = Math.min(d.energia || 2, 2); feito.push("🥱 cansaço anotado"); }
+  if (/energia alta|animad|disposi/.test(texto)) { d.energia = 5; feito.push("⚡ energia alta"); }
+  if (/energia baixa|sem energia|desanimad/.test(texto)) { d.energia = 1; feito.push("⚡ energia baixa"); }
+  if (/feliz|otimo dia|dia incrivel/.test(texto)) { d.humor = 4; feito.push("😄 humor anotado"); }
+  if (/triste|dia ruim|mal hoje/.test(texto)) { d.humor = 1; feito.push("💛 humor anotado, pega leve hoje"); }
+
+  // Hábitos: procura palavras do nome do hábito no texto
+  const palavrasTexto = new Set(texto.split(/[^a-z0-9]+/));
+  doDia(hoje).forEach(h => {
+    const palavras = semAcento(h.nome).split(/[^a-z0-9]+/).filter(p => p.length >= 3 && !IGNORAR.has(p));
+    const achou = palavras.length && palavras.some(p => palavrasTexto.has(p) || palavrasTexto.has(p.replace(/s$/, "")) || texto.includes(p));
+    if (achou && !h.feitos.includes(HOJE)) { marcar(h, HOJE, true); feito.push(`✅ ${h.nome}`); }
+  });
+
+  // Suplementos: "tomei vitamina D"
+  config.suplementos.forEach(sp => {
+    if (texto.includes(semAcento(sp)) && !(d.supl || []).includes(sp)) { d.supl = [...(d.supl || []), sp]; feito.push("💊 " + sp); }
+  });
+
+  // Tarefas pendentes com o mesmo nome
+  tarefas.filter(t => !t.feitaEm).forEach(t => {
+    const palavras = semAcento(t.texto).split(/[^a-z0-9]+/).filter(p => p.length >= 4 && !IGNORAR.has(p));
+    if (palavras.length && palavras.every(p => texto.includes(p))) { t.feitaEm = HOJE; feito.push(`☑️ ${t.texto}`); }
+  });
+
+  // Se começar com "preciso", "lembrar" ou "tenho que", vira tarefa
+  if (!feito.length && /^(preciso|lembrar|tenho que|nao esquecer)/.test(texto)) {
+    novaTarefa(textoOriginal.trim()); feito.push("📝 virou tarefa");
+  }
+
+  document.getElementById("checkinResposta").textContent = feito.length
+    ? "Anotado: " + feito.join(" · ")
+    : "Não reconheci nada aqui. Tente algo como \"bebi 2 copos de água\" ou o nome de um hábito.";
+  document.getElementById("checkinTexto").value = "";
+  mudou();
+}
+document.getElementById("checkinBotao").onclick = () => fazerCheckin(document.getElementById("checkinTexto").value);
+document.getElementById("checkinTexto").onkeydown = e => { if (e.key === "Enter") fazerCheckin(e.target.value); };
+
+// Voz: usa o reconhecimento de fala do próprio navegador (funciona no Chrome e no Edge)
+const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = document.getElementById("microfone");
+if (!Reconhecimento) mic.style.display = "none";
+else mic.onclick = () => {
+  const r = new Reconhecimento();
+  r.lang = "pt-BR";
+  r.onstart = () => { mic.classList.add("ouvindo"); document.getElementById("checkinResposta").textContent = "Ouvindo… pode falar."; };
+  r.onend = () => mic.classList.remove("ouvindo");
+  r.onerror = () => { document.getElementById("checkinResposta").textContent = "Não consegui ouvir. Verifique a permissão do microfone."; };
+  r.onresult = ev => { const t = ev.results[0][0].transcript; document.getElementById("checkinTexto").value = t; fazerCheckin(t); };
+  r.start();
+};
+
+/* ================================================================
+   PÁGINA SEMANA
+   ================================================================ */
+function graficoBarras(id, valores, rotulos, maximo, formato = v => v) {
+  document.getElementById(id).innerHTML = valores.map((v, i) =>
+    `<div class="col"><span>${v === null ? "" : formato(v)}</span><div class="pilar" style="height:${v ? Math.max(3, v / maximo * 100) : 3}%;${v === null ? "opacity:.2" : ""}"></div><span>${rotulos[i]}</span></div>`).join("");
+}
+function desenharSemana() {
+  const dias7 = ultimosDias(7);
+  const rot = dias7.map(dd => NOMES_DIAS[dd.getDay()]);
+  const pcts = dias7.map(pctHabitosDia);
+  graficoBarras("graficoHabitos", pcts, rot, 100, v => v + "%");
+  document.getElementById("mediaHabitos").textContent = "média " + Math.round(pcts.reduce((a, b) => a + b, 0) / 7) + "%";
+  const ts = dias7.map(dd => tarefas.filter(t => t.feitaEm === chaveDoDia(dd)).length);
+  graficoBarras("graficoTarefas", ts, rot, Math.max(1, ...ts));
+  document.getElementById("totalTarefasSemana").textContent = ts.reduce((a, b) => a + b, 0) + " no total";
+  const en = dias7.map(dd => (diario[chaveDoDia(dd)] || {}).energia || null);
+  graficoBarras("graficoEnergia", en, rot, 5);
+  const comEnergia = en.filter(Boolean);
+  document.getElementById("mediaEnergia").textContent = comEnergia.length ? "média " + (comEnergia.reduce((a, b) => a + b, 0) / comEnergia.length).toFixed(1) + "/5" : "";
+
+  // Tabela: cada hábito em cada dia da semana atual
+  const dias = diasDaSemanaAtual();
+  let html = `<tr><th>Hábito</th>${dias.map(dd => `<th>${NOMES_DIAS[dd.getDay()]}<br><small>${dd.getDate()}</small></th>`).join("")}</tr>`;
+  if (!habitos.length) html += `<tr><td colspan="8" class="vazio">Crie hábitos para ver sua semana aqui.</td></tr>`;
+  habitos.forEach((h, idx) => {
+    html += `<tr><td>${seguro(h.icone)} ${seguro(h.nome)}</td>` + dias.map(dd => {
+      const chave = chaveDoDia(dd);
+      if (!h.dias.includes(dd.getDay())) return `<td><span class="bolinha nao-hoje"></span></td>`;
+      const pode = chave <= HOJE;
+      return `<td><span class="bolinha ${h.feitos.includes(chave) ? "sim" : ""}" ${pode ? `data-h="${idx}" data-d="${chave}" style="cursor:pointer"` : ""}></span></td>`;
+    }).join("") + "</tr>";
+  });
+  const tabela = document.getElementById("tabelaSemana");
+  tabela.innerHTML = html;
+  tabela.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { marcar(habitos[b.dataset.h], b.dataset.d); mudou(); });
+
+  document.getElementById("carta").innerHTML = escreverCarta();
+  desenharSemanaExtra();
+}
+
+// Monta a "carta da semana" com base nos seus próprios dados
+function escreverCarta() {
+  if (!habitos.length && !tarefas.length) return "<p>Querido você,</p><p>Assim que você começar a registrar seus hábitos e tarefas, eu escrevo aqui todo dia um resumo carinhoso da sua semana. 💛</p>";
+  const contar = dias => dias.reduce((s, dd) => s + habitos.filter(h => h.feitos.includes(chaveDoDia(dd))).length, 0);
+  const estaSemana = ultimosDias(7), passada = ultimosDias(7, somarDias(hoje, -7));
+  const agora = contar(estaSemana), antes = contar(passada);
+  const ps = ["<p><i>Querido você,</i></p>"];
+  ps.push(`<p>Eu estive acompanhando a sua semana. Você cumpriu seus hábitos <b>${agora} ${agora === 1 ? "vez" : "vezes"}</b>${antes ? (agora > antes ? `, mais do que na semana anterior (${antes}). Que orgulho!` : agora === antes ? ", o mesmo que na semana anterior. Constância é tudo." : `, um pouco menos que na semana anterior (${antes}). Tudo bem, semanas são diferentes.`) : "."}</p>`);
+  const taxa = h => { const dias = estaSemana.filter(dd => h.dias.includes(dd.getDay())); return dias.length ? dias.filter(dd => h.feitos.includes(chaveDoDia(dd))).length / dias.length : null; };
+  const avaliados = habitos.map(h => ({ h, t: taxa(h) })).filter(x => x.t !== null).sort((a, b) => b.t - a.t);
+  if (avaliados.length) {
+    const melhor = avaliados[0], pior = avaliados[avaliados.length - 1];
+    if (melhor.t > 0) ps.push(`<p>Seu destaque foi <b>${seguro(melhor.h.nome)}</b>${melhor.t === 1 ? ": você fez todas as vezes que planejou" : ""}. Isso já faz parte de quem você é.</p>`);
+    if (avaliados.length > 1 && pior.t < .5) ps.push(`<p>Percebi que <b>${seguro(pior.h.nome)}</b> ficou mais de lado. Talvez valha mudar o horário ou deixar mais fácil, sem culpa.</p>`);
+  }
+  const en = estaSemana.map(dd => (diario[chaveDoDia(dd)] || {}).energia).filter(Boolean);
+  if (en.length) { const media = en.reduce((a, b) => a + b, 0) / en.length; ps.push(`<p>Sua energia ficou em média <b>${media.toFixed(1)} de 5</b>. ${media >= 3.5 ? "Você esteve bem disposto, aproveite essa fase." : "Foi uma semana mais cansativa, então descansar também é progresso."}</p>`); }
+  const sonos = estaSemana.map(dd => (diario[chaveDoDia(dd)] || {}).sono).filter(Boolean);
+  if (sonos.length) { const ms = sonos.reduce((a, b) => a + b, 0) / sonos.length; ps.push(`<p>Você dormiu em média <b>${ms.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} horas</b> por noite. ${ms >= config.metaSono ? "Seu corpo agradece." : "Que tal tentar deitar um pouquinho mais cedo?"}</p>`); }
+  const agua = estaSemana.map(dd => (diario[chaveDoDia(dd)] || {}).agua || 0);
+  const diasAgua = agua.filter(a => a >= config.metaAgua).length;
+  if (agua.some(Boolean)) ps.push(`<p>Na água, você bateu a meta em <b>${diasAgua} de 7 dias</b>.</p>`);
+  const tf = tarefas.filter(t => t.feitaEm && estaSemana.some(dd => chaveDoDia(dd) === t.feitaEm)).length;
+  if (tf) ps.push(`<p>E ainda riscou <b>${tf} tarefa${tf > 1 ? "s" : ""}</b> da lista.</p>`);
+  ps.push(`<p>Para a próxima semana, só uma coisa pequena: ${avaliados.length > 1 && avaliados[avaliados.length - 1].t < 1 ? `tente fazer <b>${seguro(avaliados[avaliados.length - 1].h.nome)}</b> só um dia a mais.` : "mantenha o ritmo e comemore cada check."}</p>`);
+  ps.push("<p><i>No seu tempo. Estou torcendo por você. 💛</i></p>");
+  return ps.join("");
+}
+
+/* ================================================================
+   PÁGINA CALENDÁRIO
+   ================================================================ */
+let mesVisto = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+let diaSelecionado = HOJE;
+function desenharCalendario() {
+  const nomeMes = mesVisto.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  document.getElementById("tituloMes").textContent = nomeMes[0].toUpperCase() + nomeMes.slice(1);
+  const inicio = somarDias(mesVisto, -mesVisto.getDay());
+  let html = NOMES_DIAS.map(n => `<div class="cab">${n}</div>`).join("");
+  for (let i = 0; i < 42; i++) {
+    const dd = somarDias(inicio, i), chave = chaveDoDia(dd);
+    if (i >= 35 && dd.getMonth() !== mesVisto.getMonth()) break;
+    const doDiaEv = eventos.filter(e => e.data === chave).sort((a, b) => (a.hora || "").localeCompare(b.hora || ""));
+    html += `<div class="celula ${dd.getMonth() !== mesVisto.getMonth() ? "fora" : ""} ${chave === HOJE ? "hoje" : ""} ${chave === diaSelecionado ? "selecionado" : ""} ${doDiaEv.length ? "tem" : ""}" data-d="${chave}">
+      <span class="num">${dd.getDate()}</span>${doDiaEv.slice(0, 2).map(e => `<div class="evento">${e.hora ? e.hora + " " : ""}${seguro(e.titulo)}</div>`).join("")}${doDiaEv.length > 2 ? `<div class="info">+${doDiaEv.length - 2}</div>` : ""}</div>`;
+  }
+  const grade = document.getElementById("gradeMes");
+  grade.innerHTML = html;
+  grade.querySelectorAll(".celula").forEach(c => c.onclick = () => { diaSelecionado = c.dataset.d; desenharCalendario(); });
+
+  document.getElementById("tituloDiaSel").textContent = deChave(diaSelecionado).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  const ul = document.getElementById("eventosDia");
+  const lista = eventos.filter(e => e.data === diaSelecionado).sort((a, b) => (a.hora || "").localeCompare(b.hora || ""));
+  ul.innerHTML = lista.length ? "" : '<div class="vazio">Nenhum evento neste dia.</div>';
+  lista.forEach(e => {
+    const li = document.createElement("li");
+    li.innerHTML = `<div class="nome">${e.hora ? `<span class="hora">${e.hora}</span>` : ""}${seguro(e.titulo)}</div><button class="apagar">✕</button>`;
+    li.querySelector(".apagar").onclick = () => { eventos = eventos.filter(x => x !== e); mudou(); };
+    ul.appendChild(li);
+  });
+}
+document.getElementById("mesAnterior").onclick = () => { mesVisto.setMonth(mesVisto.getMonth() - 1); desenharCalendario(); };
+document.getElementById("mesSeguinte").onclick = () => { mesVisto.setMonth(mesVisto.getMonth() + 1); desenharCalendario(); };
+document.getElementById("mesHoje").onclick = () => { mesVisto = new Date(hoje.getFullYear(), hoje.getMonth(), 1); diaSelecionado = HOJE; desenharCalendario(); };
+document.getElementById("formEvento").onsubmit = e => {
+  e.preventDefault();
+  eventos.push({ id: Date.now(), data: diaSelecionado, hora: document.getElementById("eHora").value, titulo: document.getElementById("eTitulo").value.trim() });
+  e.target.reset(); mudou();
+};
+
+/* ================================================================
+   PÁGINA HÁBITOS (criar e editar)
+   ================================================================ */
+let editando = null;
+function desenharHabitos() {
+  const ul = document.getElementById("todosHabitos");
+  ul.innerHTML = habitos.length ? "" : '<div class="vazio">Nenhum hábito ainda.</div>';
+  habitos.forEach(h => {
+    const li = document.createElement("li");
+    const dias = h.dias.length === 7 ? "Todo dia" : h.dias.map(d => NOMES_DIAS[d]).join(", ");
+    li.innerHTML = `<div class="icone">${seguro(h.icone)}</div>
+      <div class="nome">${seguro(h.nome)}${h.essencial ? " ⭐" : ""}<span class="tag">${h.area}</span>
+        <div class="info">${PERIODOS.find(p => p.id === h.periodo).titulo}${h.horario ? " · " + h.horario : ""} · ${dias}${h.passos.length ? ` · ${h.passos.length} passos` : ""}</div></div>
+      <button class="mini" title="Editar">✏️</button><button class="apagar" title="Apagar">✕</button>`;
+    li.querySelector(".mini").onclick = () => editarHabito(h);
+    li.querySelector(".apagar").onclick = () => {
+      if (confirm(`Apagar "${h.nome}"?`)) { habitos = habitos.filter(x => x !== h); mudou(); }
+    };
+    ul.appendChild(li);
+  });
+}
+function editarHabito(h) {
+  editando = h;
+  document.getElementById("hNome").value = h.nome;
+  document.getElementById("hIcone").value = h.icone;
+  document.getElementById("hPeriodo").value = h.periodo;
+  document.getElementById("hHorario").value = h.horario;
+  document.getElementById("hArea").value = h.area;
+  document.getElementById("hPassos").value = h.passos.join("\n");
+  document.getElementById("hEssencial").checked = h.essencial;
+  document.querySelectorAll("#hDias input").forEach(c => c.checked = h.dias.includes(Number(c.value)));
+  document.getElementById("tituloFormHabito").textContent = "Editando hábito";
+  document.getElementById("botaoSalvarHabito").textContent = "Salvar alterações";
+  document.getElementById("cancelarEdicao").style.display = "";
+  window.scrollTo(0, 0);
+}
+function limparFormHabito() {
+  editando = null;
+  document.getElementById("formHabito").reset();
+  document.querySelectorAll("#hDias input").forEach(c => c.checked = true);
+  document.getElementById("tituloFormHabito").textContent = "Novo hábito";
+  document.getElementById("botaoSalvarHabito").textContent = "Adicionar hábito";
+  document.getElementById("cancelarEdicao").style.display = "none";
+  const hr = hoje.getHours();
+  document.getElementById("hPeriodo").value = hr < 12 ? "manha" : hr < 18 ? "tarde" : "noite";
+}
+document.getElementById("cancelarEdicao").onclick = limparFormHabito;
+document.getElementById("formHabito").onsubmit = e => {
+  e.preventDefault();
+  const dias = [...document.querySelectorAll("#hDias input:checked")].map(c => Number(c.value));
+  if (!dias.length) { alert("Escolha pelo menos um dia."); return; }
+  const dados = {
+    nome: document.getElementById("hNome").value.trim(),
+    icone: document.getElementById("hIcone").value.trim() || "✨",
+    periodo: document.getElementById("hPeriodo").value,
+    horario: document.getElementById("hHorario").value,
+    area: document.getElementById("hArea").value,
+    passos: document.getElementById("hPassos").value.split("\n").map(t => t.trim()).filter(Boolean),
+    essencial: document.getElementById("hEssencial").checked,
+    dias,
+  };
+  if (editando) Object.assign(editando, dados);
+  else habitos.push({ id: Date.now(), feitos: [], passosFeitos: {}, ...dados });
+  limparFormHabito(); mudou();
+};
+
+/* ================================================================
+   PÁGINA METAS
+   ================================================================ */
+function progressoMeta(m) {
+  const itens = [...m.passos, ...(m.marcos || [])];
+  if (!itens.length) return m.concluida ? 100 : 0;
+  return Math.round(itens.filter(p => p.feito).length / itens.length * 100);
+}
+function desenharMetas() {
+  const caixa = document.getElementById("listaMetas");
+  caixa.innerHTML = metas.length ? "" : '<div class="cartao vazio">Suas metas aparecem aqui.</div>';
+  metas.forEach(m => {
+    const pct = progressoMeta(m);
+    const div = document.createElement("div");
+    div.className = "cartao";
+    const prazo = m.prazo ? deChave(m.prazo).toLocaleDateString("pt-BR") : "";
+    div.innerHTML = `<div class="area-topo" style="margin-bottom:6px"><b>${pct === 100 ? "🏆 " : ""}${seguro(m.nome)}</b><button class="apagar" title="Apagar">✕</button></div>
+      <div class="info" style="margin-bottom:8px">${m.area}${prazo ? " · até " + prazo : ""} · ${pct}%</div>
+      ${m.como ? `<div class="info" style="margin-bottom:8px">✔️ Sucesso é: ${seguro(m.como)}</div>` : ""}
+      <div class="barra" style="margin-bottom:10px"><div style="width:${pct}%;background:${corDaArea(m.area)}"></div></div>
+      <ul>${m.passos.map((p, i) => `<li class="${p.feito ? "feito" : ""}"><div class="nome">${seguro(p.texto)}</div><button class="check" data-i="${i}">${p.feito ? "✓" : ""}</button></li>`).join("")}</ul>
+      ${m.marcos.length ? `<div class="grupo">Linha do tempo</div><div class="roteiro">${[...m.marcos].sort((x, y) => (x.data || "9").localeCompare(y.data || "9")).map(k =>
+        `<div class="marco ${k.feito ? "feito" : ""}"><div class="nome">${seguro(k.texto)}${k.data ? ` <span class="info">${deChave(k.data).toLocaleDateString("pt-BR")} · ${k.feito ? "feito" : quando(k.data)}</span>` : ""}</div><button class="check ${k.feito ? "marcado" : ""}" data-k="${m.marcos.indexOf(k)}">${k.feito ? "✓" : ""}</button></div>`).join("")}</div>` : ""}
+      ${m.passos.length || m.marcos.length ? "" : `<button class="botao-leve">${m.concluida ? "Reabrir" : "Marcar como concluída"}</button>`}`;
+    div.querySelector(".apagar").onclick = () => { if (confirm(`Apagar a meta "${m.nome}"?`)) { metas = metas.filter(x => x !== m); mudou(); } };
+    div.querySelectorAll(".check[data-i]").forEach(b => b.onclick = () => { const p = m.passos[b.dataset.i]; p.feito = !p.feito; mudou(); });
+    div.querySelectorAll(".check[data-k]").forEach(b => b.onclick = () => { const k = m.marcos[b.dataset.k]; k.feito = !k.feito; mudou(); });
+    const concluir = div.querySelector(".botao-leve");
+    if (concluir) concluir.onclick = () => { m.concluida = !m.concluida; mudou(); };
+    caixa.appendChild(div);
+  });
+}
+document.getElementById("formMeta").onsubmit = e => {
+  e.preventDefault();
+  metas.push({
+    id: Date.now(), concluida: false,
+    nome: document.getElementById("mNome").value.trim(),
+    area: document.getElementById("mArea").value,
+    prazo: document.getElementById("mPrazo").value,
+    como: document.getElementById("mComo").value.trim(),
+    marcos: document.getElementById("mMarcos").value.split("\n").map(t => t.trim()).filter(Boolean).map(lerMarco),
+    passos: document.getElementById("mPassos").value.split("\n").map(t => t.trim()).filter(Boolean).map(texto => ({ texto, feito: false })),
+  });
+  e.target.reset(); mudou();
+};
+
+/* ================================================================
+   PÁGINA VISÃO (ano em números, semanas, equilíbrio, medalhas)
+   ================================================================ */
+function desenharVisao() {
+  const ano = hoje.getFullYear(), prefixo = String(ano);
+  const campo = document.getElementById("fraseVisao");
+  if (document.activeElement !== campo) campo.value = visao.frase || "";
+
+  document.getElementById("tituloNumeros").textContent = `${ano} em números`;
+  const diasAno = Object.entries(diario).filter(([k]) => k.startsWith(prefixo)).map(([, v]) => v);
+  const checks = habitos.reduce((s, h) => s + h.feitos.filter(f => f.startsWith(prefixo)).length, 0);
+  const numeros = [
+    [tarefas.filter(t => t.feitaEm && t.feitaEm.startsWith(prefixo)).length, "tarefas feitas"],
+    [checks, "hábitos cumpridos"],
+    [diasAno.reduce((s, d) => s + (d.agua || 0), 0), "copos de água"],
+    [diasAno.filter(d => (d.energia || 0) >= 4).length, "dias de boa energia"],
+    [metas.filter(m => progressoMeta(m) === 100).length, "metas concluídas"],
+    [maiorSequencia(), "maior sequência atual"],
+  ];
+  document.getElementById("numerosAno").innerHTML = numeros.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+
+  // 52 semanas do ano
+  const inicioAno = new Date(ano, 0, 1);
+  const semanaAtual = Math.min(51, Math.floor((hoje - inicioAno) / (7 * 864e5)));
+  document.getElementById("semanasAno").innerHTML = [...Array(52)].map((_, i) => `<div class="${i < semanaAtual ? "passou" : i === semanaAtual ? "atual" : ""}" title="Semana ${i + 1}"></div>`).join("");
+  document.getElementById("semanasFaltam").textContent = `${51 - semanaAtual} semanas restantes`;
+
+  desenharFuturo();
+  desenharRodaVida();
+  document.getElementById("medalhas").innerHTML = listaMedalhas().map(([e, t, ok]) => `<div class="medalha ${ok ? "ganha" : ""}"><b>${e}</b>${t}</div>`).join("");
+}
+document.getElementById("fraseVisao").oninput = e => { visao.frase = e.target.value; salvarTudo(); };
+
+/* ================================================================
+   PÁGINA FINANÇAS
+   ================================================================ */
+let mesFin = HOJE.slice(0, 7); // "AAAA-MM"
+function desenharFinancas() {
+  const [a, m] = mesFin.split("-").map(Number);
+  const titulo = new Date(a, m - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  document.getElementById("tituloFin").textContent = titulo[0].toUpperCase() + titulo.slice(1);
+
+  const gastos = financas.gastos.filter(g => g.data.startsWith(mesFin)).sort((x, y) => y.data.localeCompare(x.data));
+  const entradas = financas.entradas.filter(r => r.data.startsWith(mesFin));
+  const contasPagas = financas.contas.filter(c => c.pagas.includes(mesFin));
+  const totalEntradas = entradas.reduce((s, r) => s + r.valor, 0);
+  const totalGastos = gastos.reduce((s, g) => s + g.valor, 0) + contasPagas.reduce((s, c) => s + c.valor, 0);
+  const sobra = totalEntradas - totalGastos;
+  document.getElementById("sobra").textContent = reais(sobra);
+  document.getElementById("sobra").style.color = sobra < 0 ? "var(--alerta)" : "";
+  document.getElementById("resumoFin").textContent = `Entrou ${reais(totalEntradas)} · saiu ${reais(totalGastos)}`;
+
+  // Barra colorida por categoria (contas pagas entram como "Contas")
+  const porCat = {};
+  gastos.forEach(g => porCat[g.cat] = (porCat[g.cat] || 0) + g.valor);
+  if (contasPagas.length) porCat["Contas"] = contasPagas.reduce((s, c) => s + c.valor, 0);
+  const base = Math.max(totalEntradas, totalGastos) || 1;
+  const cats = Object.entries(porCat);
+  const corCat = c => c === "Contas" ? CORES[7] : CORES[CATEGORIAS.indexOf(c) % CORES.length];
+  document.getElementById("barraCats").innerHTML = cats.map(([c, v]) => `<div style="width:${v / base * 100}%;background:${corCat(c)}" title="${c}"></div>`).join("");
+  document.getElementById("legendaCats").innerHTML = cats.length ? cats.map(([c, v]) => `<span><i class="ponto" style="background:${corCat(c)}"></i>${c} ${reais(v)}</span>`).join("") + (sobra > 0 ? `<span><i class="ponto" style="background:var(--borda)"></i>Sobra ${reais(sobra)}</span>` : "") : "Nenhum gasto neste mês ainda.";
+
+  // Lista de gastos
+  const ulG = document.getElementById("listaGastos");
+  ulG.innerHTML = gastos.length ? "" : '<div class="vazio">Nenhum gasto neste mês.</div>';
+  gastos.forEach(g => {
+    const li = document.createElement("li");
+    li.innerHTML = `<i class="ponto" style="background:${corCat(g.cat)}"></i><div class="nome">${seguro(g.desc || g.cat)}<div class="info">${g.cat} · ${deChave(g.data).toLocaleDateString("pt-BR")}</div></div><b>${reais(g.valor)}</b><button class="apagar">✕</button>`;
+    li.querySelector(".apagar").onclick = () => { financas.gastos = financas.gastos.filter(x => x !== g); mudou(); };
+    ulG.appendChild(li);
+  });
+
+  // Contas fixas do mês
+  const contas = [...financas.contas].sort((x, y) => x.dia - y.dia);
+  document.getElementById("contasPagas").textContent = contas.length ? `${contasPagas.length}/${contas.length} pagas` : "";
+  const ulC = document.getElementById("listaContas");
+  ulC.innerHTML = contas.length ? "" : '<div class="vazio">Cadastre suas contas fixas (luz, aluguel…). Elas se repetem todo mês.</div>';
+  contas.forEach(c => {
+    const paga = c.pagas.includes(mesFin);
+    const li = document.createElement("li");
+    if (paga) li.className = "feito";
+    li.innerHTML = `<button class="check">${paga ? "✓" : ""}</button><div class="nome">${seguro(c.nome)}<div class="info">vence dia ${c.dia}</div></div><b>${reais(c.valor)}</b><button class="apagar">✕</button>`;
+    li.querySelector(".check").onclick = () => { c.pagas = paga ? c.pagas.filter(x => x !== mesFin) : [...c.pagas, mesFin]; mudou(); };
+    li.querySelector(".apagar").onclick = () => { if (confirm(`Apagar a conta "${c.nome}"?`)) { financas.contas = financas.contas.filter(x => x !== c); mudou(); } };
+    ulC.appendChild(li);
+  });
+
+  // Entradas
+  document.getElementById("totalEntradas").textContent = reais(totalEntradas);
+  const ulR = document.getElementById("listaEntradas");
+  ulR.innerHTML = entradas.length ? "" : '<div class="vazio">Nenhuma entrada neste mês.</div>';
+  entradas.forEach(r => {
+    const li = document.createElement("li");
+    li.innerHTML = `<div class="nome">${seguro(r.desc)}<div class="info">${deChave(r.data).toLocaleDateString("pt-BR")}</div></div><b>${reais(r.valor)}</b><button class="apagar">✕</button>`;
+    li.querySelector(".apagar").onclick = () => { financas.entradas = financas.entradas.filter(x => x !== r); mudou(); };
+    ulR.appendChild(li);
+  });
+}
+function mudarMesFin(n) { const [a, m] = mesFin.split("-").map(Number); const d = new Date(a, m - 1 + n, 1); mesFin = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; desenharFinancas(); }
+document.getElementById("finAnterior").onclick = () => mudarMesFin(-1);
+document.getElementById("finSeguinte").onclick = () => mudarMesFin(1);
+function dataNoMesVisto() { return HOJE.startsWith(mesFin) ? HOJE : mesFin + "-01"; }
+document.getElementById("formGasto").onsubmit = e => {
+  e.preventDefault();
+  financas.gastos.push({ id: Date.now(), valor: Number(document.getElementById("gValor").value), desc: document.getElementById("gDesc").value.trim(),
+    data: document.getElementById("gData").value || dataNoMesVisto(), cat: (document.querySelector("#gCats input:checked") || {}).value || "Outros" });
+  document.getElementById("gValor").value = ""; document.getElementById("gDesc").value = ""; mudou();
+};
+document.getElementById("formConta").onsubmit = e => {
+  e.preventDefault();
+  financas.contas.push({ id: Date.now(), nome: document.getElementById("cNome").value.trim(), valor: Number(document.getElementById("cValor").value), dia: Number(document.getElementById("cDia").value), pagas: [] });
+  e.target.reset(); mudou();
+};
+document.getElementById("formEntrada").onsubmit = e => {
+  e.preventDefault();
+  financas.entradas.push({ id: Date.now(), desc: document.getElementById("rDesc").value.trim(), valor: Number(document.getElementById("rValor").value), data: dataNoMesVisto() });
+  e.target.reset(); mudou();
+};
+
+/* ================================================================
+   PÁGINA LISTAS (mercado, casa, ideias…)
+   ================================================================ */
+let listaAtual = Object.keys(listas)[0] || "Mercado";
+function desenharListas() {
+  if (!listas[listaAtual]) listaAtual = Object.keys(listas)[0];
+  const abas = document.getElementById("abasListas");
+  abas.innerHTML = Object.keys(listas).map(n => `<button class="${n === listaAtual ? "ativo" : ""}" data-n="${seguro(n)}">${seguro(n)} <small>${listas[n].filter(i => !i.feito).length}</small></button>`).join("") + `<button id="novaLista">+ Nova lista</button>`;
+  abas.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { listaAtual = b.dataset.n; desenharListas(); });
+  document.getElementById("novaLista").onclick = () => {
+    const nome = (prompt("Nome da nova lista:") || "").trim();
+    if (nome && !listas[nome]) { listas[nome] = []; listaAtual = nome; mudou(); }
+  };
+  const itens = listas[listaAtual] || [];
+  const ul = document.getElementById("itensLista");
+  ul.innerHTML = itens.length ? "" : '<div class="vazio">Lista vazia.</div>';
+  itens.forEach(it => {
+    const li = document.createElement("li");
+    if (it.feito) li.className = "feito";
+    li.innerHTML = `<button class="check">${it.feito ? "✓" : ""}</button><div class="nome">${seguro(it.texto)}</div><button class="apagar">✕</button>`;
+    li.querySelector(".check").onclick = () => { it.feito = !it.feito; mudou(); };
+    li.querySelector(".apagar").onclick = () => { listas[listaAtual] = itens.filter(x => x !== it); mudou(); };
+    ul.appendChild(li);
+  });
+}
+document.getElementById("formItem").onsubmit = e => {
+  e.preventDefault(); const c = document.getElementById("novoItem");
+  if (c.value.trim() && listas[listaAtual]) { listas[listaAtual].push({ texto: c.value.trim(), feito: false }); c.value = ""; mudou(); }
+};
+document.getElementById("limparFeitos").onclick = () => { if (listas[listaAtual]) { listas[listaAtual] = listas[listaAtual].filter(i => !i.feito); mudou(); } };
+document.getElementById("apagarLista").onclick = () => {
+  if (Object.keys(listas).length > 1 && confirm(`Apagar a lista "${listaAtual}"?`)) { delete listas[listaAtual]; listaAtual = Object.keys(listas)[0]; mudou(); }
+};
+
+/* ---------- Notas ---------- */
+const notas = document.getElementById("textoNotas");
+notas.value = ler("notas", "");
+notas.oninput = () => gravar("notas", notas.value);
+
+
+/* ================================================================
+   NOVIDADES v5: mais cartões no Hoje, Bem-estar, Personalizar…
+   ================================================================ */
+// Cartões da tela Hoje (você pode esconder em "Personalizar")
+const WIDGETS = [["agora", "⚡ Fazer agora"], ["aneis", "⭕ Anéis do dia"], ["rotina", "🌅 Rotina de hoje"], ["agua", "💧 Água"],
+  ["tarefas", "☑️ Tarefas"], ["sono", "😴 Sono"], ["vence", "⏳ Vence em breve"], ["mente", "🌤️ Minha mente hoje"],
+  ["medalhasSemana", "🥇 Medalhas da semana"], ["desafioMes", "🏁 Desafio do mês"], ["missoes", "🎯 Missões principais"],
+  ["foco", "🧭 Foco da vida"], ["diasSem", "⏱️ Dias sem…"], ["desafios", "🔥 Desafios"], ["suplementos", "💊 Suplementos"],
+  ["lembretes", "🔔 Lembretes"], ["eventos", "🗓️ Próximos 7 dias"], ["areas", "📊 Progresso por área"],
+  ["ciclo", "🌸 Ciclo menstrual"], ["pensamento", "❝ Pensamento do dia"], ["missao", "✨ Missão do dia"]];
+
+// Temas de cores (claros e escuros com efeito de vidro)
+function temaClaro(id, nome, fundo, cartao, texto, suave, borda, cor, corClara, destaque) {
+  return { id, nome, escuro: false, v: { fundo, cartao, texto, suave, borda, cor, "cor-clara": corClara, destaque, "sobre-destaque": "#ffffff", alerta: "#e2895a", fundoimg: fundo,
+    aura1: cor + "38", aura2: destaque + "1f", aura3: cor + "26", vidro: "rgba(255,255,255,.55)", aro: "rgba(255,255,255,.7)" } };
+}
+function temaEscuro(id, nome, base, fim, brilho, cor, sobre) {
+  return { id, nome, escuro: true, v: { fundo: base, cartao: "rgba(255,255,255,.06)", texto: "#f2f5ff", suave: "rgba(225,232,255,.62)", borda: "rgba(200,215,255,.13)",
+    cor, "cor-clara": "rgba(200,215,255,.08)", destaque: cor, "sobre-destaque": sobre || fim, alerta: "#ff8d8d",
+    aura1: brilho + "cc", aura2: brilho + "88", aura3: cor + "40", vidro: "rgba(170,195,255,.08)", aro: "rgba(170,195,255,.14)",
+    fundoimg: `radial-gradient(ellipse at 85% 5%, ${brilho} 0, transparent 45%), radial-gradient(ellipse at 10% 100%, ${brilho}aa 0, transparent 50%), linear-gradient(160deg, ${base}, ${fim})` } };
+}
+const TEMAS = [
+  temaEscuro("safira", "Safira", "#0a1430", "#050a18", "#2b4fd8", "#6a93ff", "#ffffff"),
+  temaClaro("ceu", "Céu", "#e9eef8", "rgba(255,255,255,.72)", "#0d1630", "#55617c", "#d6deef", "#2f5cf0", "#e1e8f7", "#2f5cf0"),
+  temaClaro("creme", "Creme", "#ebe8e3", "#f8f6f2", "#1f1e1c", "#8f8a83", "#e2ded7", "#5f9f6e", "#edeae4", "#1f1e1c"),
+  temaEscuro("lavanda", "Lavanda", "#2c2340", "#1c1628", "#6b4f86", "#e6e2c3"),
+  temaEscuro("meianoite", "Meia-noite", "#141a2e", "#0b0f1c", "#2f4a8a", "#a9c8ff"),
+  temaEscuro("noite", "Noite", "#1c1c22", "#0e0e12", "#3d3d4c", "#e8e4da"),
+  temaEscuro("vinho", "Vinho", "#3a1a24", "#1f0e14", "#7a2c45", "#f2c9b8"),
+  temaEscuro("floresta", "Floresta", "#16261f", "#0c1612", "#2f5a43", "#c8e6b0"),
+  temaEscuro("marinho", "Marinho", "#10253a", "#08131f", "#1f5a7a", "#8fd3e0"),
+  temaEscuro("preto", "Preto", "#111111", "#000000", "#2a2a2a", "#ffffff"),
+  temaClaro("rosa", "Rosa", "#f5e9ea", "#fdf7f7", "#2b1f22", "#9b8589", "#ecdadd", "#d07a8c", "#f3e3e6", "#2b1f22"),
+  temaClaro("matcha", "Matcha", "#e8ece1", "#f7f9f3", "#1e2419", "#86907c", "#dbe2d2", "#6f9a5a", "#e6ecdf", "#2f3d27"),
+  temaClaro("outono", "Outono", "#f1e7dc", "#fbf6f0", "#2a1f17", "#9a8676", "#e9dccd", "#c9773f", "#f1e3d3", "#3a2a1e"),
+  temaEscuro("oceano", "Oceano", "#0f2b33", "#071a1f", "#1e6b6b", "#7fe0c8"),
+  temaClaro("algodao", "Algodão", "#eceaf6", "#f9f8fd", "#221f33", "#8c88a3", "#dfdcee", "#8b7fd0", "#e7e4f5", "#2a2540"),
+  temaClaro("cafe", "Café", "#e7ded4", "#f6f1eb", "#2b2118", "#8f7f70", "#ddd1c4", "#8a6a4d", "#ece2d6", "#3b2c20"),
+  temaEscuro("grafite", "Grafite", "#2a2d31", "#1a1c1f", "#4a5058", "#f0c674"),
+];
+function aplicarTema() {
+  const t = TEMAS.find(x => x.id === config.tema) || TEMAS[0];
+  document.body.classList.toggle("escuro", t.escuro);
+  Object.entries(t.v).forEach(([k, v]) => document.body.style.setProperty("--" + k, v));
+}
+
+// Áreas da "roda da vida", cada uma com 3 ideias de passo pequeno
+const AREAS_VIDA = [
+  ["Corpo", "💪", ["Caminhar 10 minutos", "Beber 2 copos de água agora", "Alongar 5 minutos"]],
+  ["Mente", "🧠", ["Ficar 5 minutos sem celular, só respirando", "Escrever como estou me sentindo", "Ler 5 páginas"]],
+  ["Trabalho", "💼", ["Fazer a tarefa mais chata primeiro", "Organizar a mesa de trabalho", "Planejar amanhã em 5 minutos"]],
+  ["Dinheiro", "💰", ["Anotar os gastos de hoje", "Cancelar uma assinatura que não uso", "Guardar R$ 10"]],
+  ["Amor", "💗", ["Mandar uma mensagem carinhosa", "Fazer um elogio sincero", "Planejar um momento a dois"]],
+  ["Família e casa", "🏡", ["Ligar para alguém da família", "Arrumar um cantinho da casa", "Cozinhar algo gostoso"]],
+  ["Diversão", "🎨", ["Ouvir um álbum que eu amo", "Fazer algo criativo por 15 minutos", "Marcar um rolê com amigos"]],
+  ["Crescimento", "🌱", ["Assistir uma aula curta", "Aprender uma palavra nova", "Anotar uma ideia"]],
+];
+const NOMES_HUMOR = ["Tempestade", "Chuva", "Nublado", "Abrindo", "Ensolarado"];
+const CATS_BLOCO = [["Trabalho", "#f2b880"], ["Estudos", "#9cc3ec"], ["Treino", "#9ed39a"], ["Família", "#f3a9b8"], ["Metas", "#e9d27a"], ["Eu", "#c3b0ee"]];
+const PRESETS_SEM = ["Sem açúcar", "Sem álcool", "Sem cigarro", "Sem refrigerante", "Sem celular à noite", "Sem gastar à toa", "Sem fast-food"];
+const NIVEIS = ["", "Fácil", "Constante", "Ousado"];
+const CATALOGO_DESAFIOS = [
+  ["Beber 2 L de água", 21, "💧", 1, "Corpo"], ["Caminhar 20 min", 30, "🚶", 1, "Corpo"], ["10 mil passos", 30, "👟", 2, "Corpo"],
+  ["Treinar 5x por semana", 30, "🏋️", 3, "Corpo"], ["Sem açúcar", 21, "🍬", 3, "Corpo"],
+  ["Ler 10 páginas", 30, "📖", 1, "Mente"], ["Meditar 5 min", 21, "🧘", 1, "Mente"], ["Diário de gratidão", 30, "🙏", 1, "Mente"],
+  ["Sem redes sociais à noite", 14, "📵", 2, "Mente"],
+  ["Arrumar a cama", 30, "🛏️", 1, "Rotina"], ["Dormir antes das 23h", 21, "🌙", 2, "Rotina"], ["Cozinhar em casa", 14, "🍳", 2, "Rotina"],
+  ["Acordar às 6h", 21, "⏰", 3, "Rotina"], ["75 dias firmes", 75, "🔥", 3, "Rotina"],
+];
+const FASES_CICLO = [
+  ["Menstrual", 5, "Pegue leve: descanso, calor e alongamento."],
+  ["Folicular", 13, "Energia subindo: bom para começar coisas novas."],
+  ["Ovulatória", 16, "Pico de energia e disposição para encontros."],
+  ["Lútea", 99, "Foque em terminar o que começou e durma bem."],
+];
+
+/* ---------- Pequenos ajudantes ---------- */
+function diasEntre(a, b) { return Math.round((deChave(b) - deChave(a)) / 864e5); }
+function quando(chave) {
+  const n = diasEntre(HOJE, chave);
+  return n < 0 ? "atrasado" : n === 0 ? "hoje" : n === 1 ? "amanhã" : `em ${n} dias`;
+}
+function anelSvg(r, pct, cor, larg = 10) {
+  const p = Math.max(0, Math.min(100, pct));
+  return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--borda)" stroke-width="${larg}"/>` + (p > 0 ?
+    `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${cor}" stroke-width="${larg}" stroke-linecap="round" pathLength="100" stroke-dasharray="${p} 100" transform="rotate(-90 60 60)"/>` : "");
+}
+function litros(copos) { return (copos * 0.25).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " L"; }
+function avisar(texto) {
+  const a = document.createElement("div"); a.className = "aviso"; a.textContent = texto;
+  document.body.appendChild(a); setTimeout(() => a.remove(), 3500);
+}
+function mesAtual() { return HOJE.slice(0, 7); }
+function notasAtuais() {
+  if (visao.notas[mesAtual()]) return visao.notas[mesAtual()];
+  const meses = Object.keys(visao.notas).sort();
+  return meses.length ? visao.notas[meses[meses.length - 1]] : null;
+}
+function checksDoMes(mes) {
+  return habitos.reduce((s, h) => s + h.feitos.filter(f => f.startsWith(mes)).length, 0) + tarefas.filter(t => t.feitaEm && t.feitaEm.startsWith(mes)).length;
+}
+
+/* ================================================================
+   CARTÕES NOVOS DA TELA HOJE
+   ================================================================ */
+function desenharExtrasHoje(hs, ts, d) {
+  document.querySelectorAll("[data-widget]").forEach(c => c.hidden = config.ocultos.includes(c.dataset.widget));
+  const feitosH = hs.filter(h => h.feitos.includes(HOJE)).length, feitosT = ts.filter(t => t.feitaEm).length;
+
+  // --- Fazer agora: próximo hábito pendente + deslize para concluir
+  const pend = hs.filter(h => !h.feitos.includes(HOJE));
+  const horaPadrao = { manha: "08:00", tarde: "14:00", noite: "20:00" };
+  pend.sort((a, b) => (a.horario || horaPadrao[a.periodo]).localeCompare(b.horario || horaPadrao[b.periodo]));
+  const agora = document.getElementById("agora");
+  if (!pend.length) agora.innerHTML = `<div class="vazio">${hs.length ? "🎉 Tudo da rotina feito hoje!" : "Crie hábitos para ver aqui o próximo passo."}</div>`;
+  else {
+    const h = pend[0];
+    agora.innerHTML = `<div class="flex" style="flex-wrap:nowrap"><div class="icone" style="width:52px;height:52px;font-size:1.5rem">${seguro(h.icone)}</div>
+      <div class="nome"><b style="font-size:1.1rem">${seguro(h.nome)}</b><div class="info">${h.horario || PERIODOS.find(p => p.id === h.periodo).titulo}${pend.length > 1 ? ` · depois: ${seguro(pend[1].nome)}` : ""}</div></div></div>
+      <div class="deslizar"><span>deslize para concluir →</span><input type="range" min="0" max="100" value="0" id="deslizarAgora"></div>`;
+    const r = document.getElementById("deslizarAgora");
+    r.oninput = () => { if (Number(r.value) >= 95) { marcar(h, HOJE, true); mudou(); } };
+    r.onchange = () => { if (Number(r.value) < 95) r.value = 0; };
+  }
+
+  // --- Anéis do dia: plano, água, hábitos
+  const total = hs.length + ts.length;
+  const pPlano = total ? (feitosH + feitosT) / total * 100 : 0;
+  const pAgua = d.agua / config.metaAgua * 100;
+  const pHab = hs.length ? feitosH / hs.length * 100 : 0;
+  document.getElementById("aneis").innerHTML = `<div class="flex" style="gap:18px;flex-wrap:nowrap">
+    <svg viewBox="0 0 120 120" width="130" height="130" style="flex-shrink:0">${anelSvg(52, pPlano, "#e8914a")}${anelSvg(39, pAgua, "#5aa6dc")}${anelSvg(26, pHab, "#7cc47a")}</svg>
+    <div class="legenda" style="min-width:0;flex:1">
+      <div><span><i class="ponto" style="background:#e8914a"></i>Plano do dia</span><b>${Math.round(pPlano)}%</b></div>
+      <div><span><i class="ponto" style="background:#5aa6dc"></i>Água</span><b>${Math.min(100, Math.round(pAgua))}%</b></div>
+      <div><span><i class="ponto" style="background:#7cc47a"></i>Hábitos</span><b>${Math.round(pHab)}%</b></div>
+    </div></div>`;
+
+  // --- Água: copo que enche, + copo, + garrafa, desfazer
+  const meta = config.metaAgua, pctA = Math.min(100, d.agua / meta * 100);
+  document.getElementById("aguaTexto").textContent = `${d.agua}/${meta} copos`;
+  document.getElementById("agua").innerHTML = `<div class="agua-box">
+    <div class="copo-grande"><div class="nivel" style="height:${pctA}%"></div><b>${Math.round(pctA)}%</b></div>
+    <div style="flex:1;min-width:0"><b style="font-size:1.6rem">${litros(d.agua)}</b> <span class="info">de ${litros(meta)}</span>
+      <div class="segmentos">${[...Array(meta)].map((_, i) => `<i class="${i < d.agua ? "sim" : ""}"></i>`).join("")}</div>
+      <div class="flex" style="gap:6px"><button class="botao-leve" data-a="1">+ Copo</button><button class="botao-leve" data-a="2">+ Garrafa</button><button class="botao-leve" data-a="-1" title="Desfazer">↶</button></div>
+      <div class="info" style="margin-top:6px">copo = 250 ml · garrafa = 500 ml</div></div></div>`;
+  document.querySelectorAll("#agua [data-a]").forEach(b => b.onclick = () => { d.agua = Math.max(0, Math.min(30, (d.agua || 0) + Number(b.dataset.a))); mudou(); });
+
+  // --- Sono: medidor em meia-lua + horários
+  const horas = d.sono || 0, metaS = config.metaSono;
+  const ponto = f => { const ang = Math.PI * (1 - Math.min(1, f)); return [(100 + 80 * Math.cos(ang)).toFixed(1), (100 - 80 * Math.sin(ang)).toFixed(1)]; };
+  const [mx, my] = ponto(metaS / 12);
+  document.getElementById("sonoTexto").textContent = horas ? (horas >= metaS ? "meta batida 🌙" : `faltou ${(metaS - horas).toLocaleString("pt-BR")}h`) : "";
+  document.getElementById("sonoBox").innerHTML = `<svg viewBox="0 0 200 112" width="100%" style="max-width:260px;display:block;margin:0 auto">
+      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--borda)" stroke-width="14" stroke-linecap="round"/>
+      ${horas ? `<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#9b8ae0" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.min(100, horas / 12 * 100)} 100"/>` : ""}
+      <circle cx="${mx}" cy="${my}" r="5" fill="var(--texto)"/>
+      <text x="100" y="86" text-anchor="middle" font-size="26" font-weight="700" fill="var(--texto)">${horas ? horas.toLocaleString("pt-BR") + "h" : "–"}</text>
+      <text x="100" y="104" text-anchor="middle" font-size="10" fill="var(--suave)">meta ${metaS}h</text></svg>
+    <div class="flex" style="justify-content:center;margin-top:8px">
+      <label class="info">Deitei <input type="time" id="deitei" value="${d.deitei || ""}" style="padding:6px 8px"></label>
+      <label class="info">Acordei <input type="time" id="acordei" value="${d.acordei || ""}" style="padding:6px 8px"></label>
+      <label class="info">ou horas <input type="number" id="sono" min="0" max="16" step="0.5" value="${d.sono ?? ""}" style="width:70px;padding:6px 8px"></label>
+    </div>`;
+  const calcSono = () => {
+    d.deitei = document.getElementById("deitei").value; d.acordei = document.getElementById("acordei").value;
+    if (d.deitei && d.acordei) {
+      const [h1, m1] = d.deitei.split(":").map(Number), [h2, m2] = d.acordei.split(":").map(Number);
+      d.sono = Math.round(((h2 * 60 + m2 - h1 * 60 - m1 + 1440) % 1440) / 30) / 2;
+    }
+    mudou();
+  };
+  document.getElementById("deitei").onchange = calcSono;
+  document.getElementById("acordei").onchange = calcSono;
+  document.getElementById("sono").onchange = e => { d.sono = e.target.value === "" ? null : Number(e.target.value); mudou(); };
+
+  // --- Vence em breve
+  const limite = chaveDoDia(somarDias(hoje, 7)), itens = [];
+  tarefas.filter(t => !t.feitaEm && t.data > HOJE && t.data <= limite).forEach(t => itens.push([t.data, "☑️ " + t.texto]));
+  const [ano, mes] = HOJE.split("-").map(Number), ultimo = new Date(ano, mes, 0).getDate();
+  financas.contas.filter(c => !c.pagas.includes(mesAtual())).forEach(c => {
+    const dt = `${mesAtual()}-${String(Math.min(c.dia, ultimo)).padStart(2, "0")}`;
+    if (dt <= limite) itens.push([dt, `💳 ${c.nome} · ${reais(c.valor)}`]);
+  });
+  metas.filter(m => progressoMeta(m) < 100).forEach(m => {
+    if (m.prazo && m.prazo <= limite) itens.push([m.prazo, "🎯 Prazo: " + m.nome]);
+    m.marcos.filter(k => !k.feito && k.data && k.data <= limite).forEach(k => itens.push([k.data, "🚩 " + k.texto]));
+  });
+  itens.sort((a, b) => a[0].localeCompare(b[0]));
+  document.getElementById("vence").innerHTML = itens.length ? "<ul>" + itens.map(([dt, t]) =>
+    `<li><div class="nome">${seguro(t)}</div><span class="tag" style="${dt < HOJE ? "background:var(--alerta);color:#fff" : ""}">${quando(dt)}</span></li>`).join("") + "</ul>"
+    : '<div class="vazio">Nada vencendo nos próximos 7 dias. 😌<br><span class="info">Tarefas com data, contas e marcos de metas aparecem aqui.</span></div>';
+
+  // --- Medalhas da semana (🥇 100% · 🥈 metade · 🥉 algo feito)
+  let ouro = 0;
+  document.getElementById("medalhasSemana").innerHTML = `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">` + diasDaSemanaAtual().map(dd => {
+    const k = chaveDoDia(dd); let m = "·";
+    if (k <= HOJE && doDia(dd).length) { const p = pctHabitosDia(dd); m = p === 100 ? "🥇" : p >= 50 ? "🥈" : p > 0 ? "🥉" : "○"; if (p === 100) ouro++; }
+    return `<div><div class="info">${NOMES_DIAS[dd.getDay()]}</div><div style="font-size:1.5rem;${k === HOJE ? "border-bottom:2px solid var(--cor)" : ""}">${m}</div></div>`;
+  }).join("") + "</div>";
+  document.getElementById("medSemTexto").textContent = ouro ? `${ouro}× 🥇` : "";
+
+  // --- Desafio do mês
+  const alvo = config.desafioMes[mesAtual()], feitosMes = checksDoMes(mesAtual());
+  const caixaDM = document.getElementById("desafioMes");
+  if (!alvo) {
+    caixaDM.innerHTML = `<div class="info" style="margin-bottom:8px">Quantos check-ins (hábitos + tarefas) você quer fazer este mês?</div>
+      <div class="flex">${[20, 35, 50, 80].map(n => `<button class="botao-leve" data-n="${n}">${n}</button>`).join("")}</div>`;
+  } else {
+    const p = feitosMes / alvo * 100, faltamDias = ultimo - Number(HOJE.slice(8));
+    caixaDM.innerHTML = `<div class="flex" style="gap:16px;flex-wrap:nowrap"><svg viewBox="0 0 120 120" width="96" height="96" style="flex-shrink:0">${anelSvg(48, p, "var(--cor)", 12)}
+      <text x="60" y="66" text-anchor="middle" font-size="22" font-weight="700" fill="var(--texto)">${Math.min(100, Math.round(p))}%</text></svg>
+      <div><b>${feitosMes} de ${alvo}</b> check-ins<div class="info">${p >= 100 ? "🏆 Desafio batido!" : `faltam ${alvo - feitosMes} · ${faltamDias} dias no mês`}</div>
+      <button class="mini info" id="trocarDM">trocar meta</button></div></div>`;
+    document.getElementById("trocarDM").onclick = () => { delete config.desafioMes[mesAtual()]; mudou(); };
+  }
+  caixaDM.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { config.desafioMes[mesAtual()] = Number(b.dataset.n); mudou(); });
+
+  // --- Missões principais (metas abertas, com o próximo passo)
+  const abertas = metas.filter(m => progressoMeta(m) < 100).slice(0, 3);
+  const caixaM = document.getElementById("metasHoje");
+  caixaM.innerHTML = abertas.length ? "" : '<div class="vazio">Nenhuma meta em andamento.<br><button class="botao-leve" onclick="irPara(\'metas\')" style="margin-top:8px">Criar uma meta</button></div>';
+  abertas.forEach(m => {
+    const pct = progressoMeta(m);
+    const prox = m.passos.find(p => !p.feito) || [...m.marcos].sort((a, b) => (a.data || "9").localeCompare(b.data || "9")).find(k => !k.feito);
+    const div = document.createElement("div"); div.className = "area";
+    div.innerHTML = `<div class="area-topo"><b>${seguro(m.nome)}</b><span>${pct}%</span></div><div class="barra"><div style="width:${pct}%;background:${corDaArea(m.area)}"></div></div>
+      ${prox ? `<div class="passo" style="margin-top:6px"><button class="check"></button><span class="info">Próximo: ${seguro(prox.texto)}</span></div>` : ""}`;
+    if (prox) div.querySelector(".check").onclick = () => { prox.feito = true; mudou(); };
+    caixaM.appendChild(div);
+  });
+
+  // --- Foco da vida: a área com a menor nota ganha um passo pequeno
+  const notas = notasAtuais(), caixaF = document.getElementById("foco");
+  if (!notas || !Object.keys(notas).length) caixaF.innerHTML = `<div class="info" style="margin-bottom:8px">Dê uma nota de 1 a 10 para cada área da sua vida e eu sugiro onde focar.</div><button class="botao-leve" onclick="irPara('visao')">Avaliar minha roda da vida</button>`;
+  else {
+    const [nome, icone, ideias] = AREAS_VIDA.reduce((m, a) => (notas[a[0]] ?? 10) < (notas[m[0]] ?? 10) ? a : m, AREAS_VIDA[0]);
+    const ideia = ideias[numeroDoDia(HOJE) % ideias.length];
+    caixaF.innerHTML = `<div class="flex" style="flex-wrap:nowrap"><div class="icone">${icone}</div><div class="nome"><b>${nome}</b> <span class="info">nota ${notas[nome] ?? "–"}/10</span><div class="info">Passo pequeno de hoje: ${ideia}</div></div></div>
+      <button class="botao-leve" id="focoTarefa" style="margin-top:10px">+ Virar tarefa de hoje</button>`;
+    document.getElementById("focoTarefa").onclick = () => { novaTarefa(ideia); mudou(); };
+  }
+
+  // --- Dias sem…
+  const caixaS = document.getElementById("diasSem");
+  caixaS.innerHTML = (contadores.length ? "<ul>" + contadores.map((c, i) => {
+    const n = Math.max(0, diasEntre(c.inicio, HOJE)), med = n >= 100 ? "🥇" : n >= 30 ? "🥈" : n >= 7 ? "🥉" : "";
+    const prox = n < 7 ? 7 : n < 30 ? 30 : n < 100 ? 100 : null;
+    return `<li><div class="nome">${seguro(c.nome)} ${med}<div class="info">recorde ${Math.max(c.recorde || 0, n)} dias${prox ? ` · medalha em ${prox - n} dias` : ""}</div></div>
+      <b style="font-size:1.5rem">${n}</b><span class="info">dias</span><button class="mini" data-r="${i}" title="Recomeçar">↺</button><button class="apagar" data-x="${i}">✕</button></li>`;
+  }).join("") + "</ul>" : '<div class="info">Conte quantos dias você está sem algo que quer deixar.</div>') +
+    `<form class="adicionar" id="formSem"><input id="novoSem" list="presetsSem" placeholder="Ex.: Sem açúcar"><datalist id="presetsSem">${PRESETS_SEM.map(p => `<option value="${p}">`).join("")}</datalist><button class="botao" type="submit">+</button></form>`;
+  caixaS.querySelectorAll("[data-r]").forEach(b => b.onclick = () => {
+    const c = contadores[b.dataset.r];
+    if (confirm(`Recomeçar a contagem de "${c.nome}"? Seu recorde fica guardado.`)) { c.recorde = Math.max(c.recorde || 0, diasEntre(c.inicio, HOJE)); c.inicio = HOJE; mudou(); }
+  });
+  caixaS.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { if (confirm("Apagar este contador?")) { contadores.splice(b.dataset.x, 1); mudou(); } });
+  document.getElementById("formSem").onsubmit = e => {
+    e.preventDefault(); const v = document.getElementById("novoSem").value.trim();
+    if (v) { contadores.push({ id: Date.now(), nome: v, inicio: HOJE, recorde: 0 }); mudou(); }
+  };
+
+  // --- Desafios (com catálogo)
+  const caixaD = document.getElementById("desafios");
+  let html = desafios.length ? "<ul>" + desafios.map((x, i) => {
+    const n = x.feitos.length, ok = x.feitos.includes(HOJE), fim = n >= x.dias;
+    return `<li class="${ok ? "feito" : ""}"><div class="icone">${x.icone}</div><div class="nome">${fim ? "🏆 " : ""}${seguro(x.nome)}<div class="info">dia ${Math.min(n, x.dias)} de ${x.dias}</div>
+      <div class="barra" style="margin-top:4px"><div style="width:${Math.min(100, n / x.dias * 100)}%"></div></div></div>
+      <button class="apagar" data-x="${i}">✕</button><button class="check" data-c="${i}">${ok ? "✓" : ""}</button></li>`;
+  }).join("") + "</ul>" : '<div class="info">Escolha um desafio no catálogo ou crie o seu.</div>';
+  if (catalogoAberto) {
+    html += [...new Set(CATALOGO_DESAFIOS.map(c => c[4]))].map(g => `<div class="grupo">${g}</div><ul>` + CATALOGO_DESAFIOS.filter(c => c[4] === g).map(c =>
+      `<li><div class="icone">${c[2]}</div><div class="nome">${c[0]}<div class="info">${c[1]} dias · <span class="pontos-nivel">${"●".repeat(c[3])}${"○".repeat(3 - c[3])}</span> ${NIVEIS[c[3]]}</div></div>
+      <button class="botao-leve" data-cat="${CATALOGO_DESAFIOS.indexOf(c)}">Começar</button></li>`).join("") + "</ul>").join("");
+  }
+  html += `<button class="botao-leve" id="criarDesafio" style="margin-top:10px">+ Criar o meu</button>`;
+  caixaD.innerHTML = html;
+  caixaD.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+    const x = desafios[b.dataset.c]; x.feitos = x.feitos.includes(HOJE) ? x.feitos.filter(f => f !== HOJE) : [...x.feitos, HOJE]; mudou();
+  });
+  caixaD.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { if (confirm("Desistir deste desafio?")) { desafios.splice(b.dataset.x, 1); mudou(); } });
+  caixaD.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
+    const c = CATALOGO_DESAFIOS[b.dataset.cat];
+    desafios.push({ id: Date.now(), nome: c[0], dias: c[1], icone: c[2], inicio: HOJE, feitos: [] }); catalogoAberto = false; mudou();
+  });
+  document.getElementById("criarDesafio").onclick = () => {
+    const nome = (prompt("Nome do desafio:") || "").trim(); if (!nome) return;
+    const dias = Number(prompt("Quantos dias?", "21")) || 21;
+    desafios.push({ id: Date.now(), nome, dias, icone: "⭐", inicio: HOJE, feitos: [] }); mudou();
+  };
+
+  // --- Suplementos
+  const caixaSu = document.getElementById("suplementos"), tomados = d.supl || [];
+  caixaSu.innerHTML = (config.suplementos.length ? `<div class="tiles">${config.suplementos.map((s, i) =>
+    `<button class="tile ${tomados.includes(s) ? "sim" : ""}" data-s="${i}">${tomados.includes(s) ? "✓ " : ""}${seguro(s)}<small data-del="${i}" title="Remover">✕</small></button>`).join("")}</div>`
+    : `<div class="info" style="margin-bottom:6px">Toque para adicionar:</div><div class="flex">${["Vitamina D", "Ômega 3", "Magnésio", "Creatina", "Multivitamínico"].map(s => `<button class="botao-leve" data-sug="${s}">+ ${s}</button>`).join("")}</div>`) +
+    `<form class="adicionar" id="formSupl"><input id="novoSupl" placeholder="Outro suplemento ou remédio"><button class="botao" type="submit">+</button></form>`;
+  caixaSu.querySelectorAll("[data-s]").forEach(b => b.onclick = e => {
+    const s = config.suplementos[b.dataset.s];
+    if (e.target.dataset.del !== undefined) { if (confirm(`Remover "${s}" da lista?`)) config.suplementos.splice(b.dataset.s, 1); }
+    else d.supl = tomados.includes(s) ? tomados.filter(x => x !== s) : [...tomados, s];
+    mudou();
+  });
+  caixaSu.querySelectorAll("[data-sug]").forEach(b => b.onclick = () => { config.suplementos.push(b.dataset.sug); mudou(); });
+  document.getElementById("formSupl").onsubmit = e => {
+    e.preventDefault(); const v = document.getElementById("novoSupl").value.trim();
+    if (v && !config.suplementos.includes(v)) { config.suplementos.push(v); mudou(); }
+  };
+
+  // --- Ciclo menstrual (opcional)
+  const caixaC = document.getElementById("ciclo");
+  if (!config.ciclo) {
+    caixaC.innerHTML = `<div class="info" style="margin-bottom:8px">Acompanhe as fases do seu ciclo (opcional). Quando começou a última menstruação?</div>
+      <div class="flex"><input type="date" id="inicioCiclo" value="${HOJE}"><button class="botao" id="ativarCiclo">Ativar</button><button class="botao-leve" id="semCiclo">Não se aplica</button></div>`;
+    document.getElementById("ativarCiclo").onclick = () => { config.ciclo = { inicio: document.getElementById("inicioCiclo").value || HOJE, duracao: 28 }; mudou(); };
+    document.getElementById("semCiclo").onclick = () => { config.ocultos.push("ciclo"); mudou(); };
+  } else {
+    const diaC = ((diasEntre(config.ciclo.inicio, HOJE) % config.ciclo.duracao) + config.ciclo.duracao) % config.ciclo.duracao + 1;
+    const fase = FASES_CICLO.find(f => diaC <= f[1]);
+    caixaC.innerHTML = `<div class="entre"><div><div class="info">Dia do ciclo</div><b style="font-size:2rem">${diaC}</b></div><div style="text-align:right"><b>Fase ${fase[0]}</b><div class="info">próximo ciclo em ${config.ciclo.duracao - diaC + 1} dias</div></div></div>
+      <div class="barra" style="margin:10px 0"><div style="width:${diaC / config.ciclo.duracao * 100}%;background:#e7a1ad"></div></div>
+      <div class="info" style="margin-bottom:8px">${fase[2]}</div>
+      <div class="flex"><button class="botao-leve" id="cicloHoje">Menstruação começou hoje</button><button class="mini info" id="cicloOff">desativar</button></div>`;
+    document.getElementById("cicloHoje").onclick = () => { config.ciclo.inicio = HOJE; mudou(); };
+    document.getElementById("cicloOff").onclick = () => { config.ciclo = null; config.ocultos.push("ciclo"); mudou(); };
+  }
+}
+let catalogoAberto = false;
+document.getElementById("verCatalogo").onclick = () => { catalogoAberto = !catalogoAberto; desenharHoje(); colocarIcones(); };
+
+/* ================================================================
+   SEMANA: "sua semana em 3 linhas" e blocos de horário
+   ================================================================ */
+function desenharSemanaExtra() {
+  const d7 = ultimosDias(7);
+  const comHabito = d7.filter(dd => doDia(dd).length);
+  const linhas = [];
+  if (comHabito.length) {
+    const melhor = comHabito.reduce((m, dd) => pctHabitosDia(dd) > pctHabitosDia(m) ? dd : m, comHabito[0]);
+    linhas.push(`🌟 Seu melhor dia foi <b>${melhor.toLocaleDateString("pt-BR", { weekday: "long" })}</b>, com ${pctHabitosDia(melhor)}% dos hábitos.`);
+    const ranking = habitos.map(h => [h, d7.filter(dd => h.feitos.includes(chaveDoDia(dd))).length]).sort((a, b) => b[1] - a[1]);
+    if (ranking[0][1]) linhas.push(`💪 O hábito que você mais cumpriu foi <b>${seguro(ranking[0][0].nome)}</b> (${ranking[0][1]}×).`);
+  }
+  const agua = d7.reduce((s, dd) => s + ((diario[chaveDoDia(dd)] || {}).agua || 0), 0);
+  linhas.push(`💧 Você bebeu <b>${litros(agua)}</b> de água em 7 dias.`);
+  document.getElementById("tresLinhas").innerHTML = linhas.map(l => `<p style="margin:4px 0">${l}</p>`).join("");
+
+  // Blocos de horário (6h às 24h)
+  const dias = diasDaSemanaAtual(), H = 32;
+  let html = `<div></div>` + dias.map(dd => `<div class="cab">${NOMES_DIAS[dd.getDay()]} ${dd.getDate()}</div>`).join("");
+  html += `<div class="horas">${[...Array(18)].map((_, i) => `<span style="top:${i * H}px">${6 + i}h</span>`).join("")}</div>`;
+  html += dias.map(dd => {
+    const k = chaveDoDia(dd);
+    return `<div class="coluna ${k === HOJE ? "hoje" : ""}" data-d="${k}">` + blocos.filter(b => b.data === k).map(b => {
+      const [hh, mm] = b.inicio.split(":").map(Number), cor = (CATS_BLOCO.find(c => c[0] === b.cat) || CATS_BLOCO[5])[1];
+      return `<div class="bloco" data-id="${b.id}" style="top:${(hh * 60 + mm - 360) / 60 * H}px;height:${b.dur / 60 * H - 2}px;background:${cor}" title="${seguro(b.titulo)} (clique para apagar)"><b>${b.inicio}</b> ${seguro(b.titulo)}</div>`;
+    }).join("") + "</div>";
+  }).join("");
+  const grade = document.getElementById("blocos");
+  grade.innerHTML = html;
+  grade.querySelectorAll(".coluna").forEach(col => col.onclick = e => {
+    if (e.target !== col) return;
+    const meiaHora = Math.floor(e.offsetY / (H / 2)), min = 360 + meiaHora * 30;
+    const inicio = `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+    const titulo = (prompt(`O que você vai fazer às ${inicio}?`) || "").trim();
+    if (titulo) { blocos.push({ id: Date.now(), data: col.dataset.d, inicio, dur: Number(document.getElementById("bDur").value), titulo, cat: document.getElementById("bCat").value }); mudou(); }
+  });
+  grade.querySelectorAll(".bloco").forEach(b => b.onclick = () => {
+    if (confirm("Apagar este bloco?")) { blocos = blocos.filter(x => String(x.id) !== b.dataset.id); mudou(); }
+  });
+  const horasCat = {};
+  blocos.filter(b => dias.some(dd => chaveDoDia(dd) === b.data)).forEach(b => horasCat[b.cat] = (horasCat[b.cat] || 0) + b.dur / 60);
+  document.getElementById("resumoBlocos").innerHTML = CATS_BLOCO.filter(c => horasCat[c[0]]).map(c => `<span><i class="ponto" style="background:${c[1]}"></i>${c[0]} ${horasCat[c[0]].toLocaleString("pt-BR")}h</span>`).join(" ");
+}
+
+/* ================================================================
+   METAS: marcos com data (linha do tempo)
+   ================================================================ */
+// "Terminar o curso - 15/03" ou "Terminar o curso - 15/03/2027"
+function lerMarco(linha) {
+  const m = linha.match(/^(.*?)\s*[-–]\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*$/);
+  if (!m) return { texto: linha, data: "", feito: false };
+  let ano = m[4] ? Number(m[4].length === 2 ? "20" + m[4] : m[4]) : hoje.getFullYear();
+  let data = `${ano}-${m[3].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+  if (!m[4] && data < HOJE) data = `${ano + 1}${data.slice(4)}`;
+  return { texto: m[1].trim(), data, feito: false };
+}
+
+/* ================================================================
+   VISÃO: eu do futuro e roda da vida
+   ================================================================ */
+function desenharFuturo() {
+  const f = visao.futuro;
+  ["futFrase", "futData", "futValores"].forEach((id, i) => {
+    const c = document.getElementById(id), k = ["frase", "data", "valores"][i];
+    if (document.activeElement !== c) c.value = f[k] || "";
+  });
+  const faltam = f.data ? diasEntre(HOJE, f.data) : null;
+  document.getElementById("futResumo").innerHTML = (faltam !== null ? `<b style="font-size:1.8rem">${Math.max(0, faltam)}</b> <span class="info">dias para conhecer essa versão de você</span><br>` : "") +
+    (f.valores || "").split(",").map(v => v.trim()).filter(Boolean).map(v => `<span class="tag" style="margin:6px 6px 0 0;display:inline-block;padding:4px 10px;border-radius:99px">${seguro(v)}</span>`).join("");
+}
+["futFrase", "futData", "futValores"].forEach((id, i) => document.getElementById(id).oninput = e => {
+  visao.futuro[["frase", "data", "valores"][i]] = e.target.value; salvarTudo(); desenharFuturo();
+});
+
+function desenharRodaVida(soDesenho) {
+  const notas = notasAtuais() || {};
+  if (!soDesenho) {
+    document.getElementById("notasVida").innerHTML = AREAS_VIDA.map(([n, ic]) =>
+      `<span>${ic} ${n}</span><b id="nv-${n.replace(/\W/g, "")}">${notas[n] ?? "–"}</b><input type="range" min="1" max="10" value="${notas[n] ?? 5}" data-a="${n}">`).join("");
+    document.querySelectorAll("#notasVida input").forEach(r => r.oninput = () => {
+      const mes = mesAtual();
+      visao.notas[mes] = { ...(notasAtuais() || {}), [r.dataset.a]: Number(r.value) };
+      document.getElementById("nv-" + r.dataset.a.replace(/\W/g, "")).textContent = r.value;
+      salvarTudo(); desenharRodaVida(true);
+    });
+    document.querySelectorAll("#notasVida input").forEach(r => r.onchange = () => desenharTudo());
+  }
+  const R = 115, r0 = 34, cx = 150, cy = 150, fatia = 2 * Math.PI / AREAS_VIDA.length;
+  const p = (ang, rr) => [(cx + rr * Math.cos(ang)).toFixed(1), (cy + rr * Math.sin(ang)).toFixed(1)];
+  let svg = `<svg viewBox="0 0 300 300" width="100%" style="max-width:330px">`;
+  [.5, 1].forEach(f => svg += `<circle cx="${cx}" cy="${cy}" r="${r0 + (R - r0) * f}" fill="none" stroke="var(--borda)" stroke-dasharray="3 4"/>`);
+  const valores = AREAS_VIDA.map(([n]) => notas[n]);
+  AREAS_VIDA.forEach(([n, ic], i) => {
+    const v = valores[i] ?? 0, raio = r0 + (R - r0) * v / 10;
+    const a1 = i * fatia - Math.PI / 2, a2 = a1 + fatia, meio = a1 + fatia / 2;
+    if (v) svg += `<path d="M ${p(a1, r0).join(" ")} L ${p(a1, raio).join(" ")} A ${raio} ${raio} 0 0 1 ${p(a2, raio).join(" ")} L ${p(a2, r0).join(" ")} A ${r0} ${r0} 0 0 0 ${p(a1, r0).join(" ")} Z" fill="${CORES[i % CORES.length]}" opacity=".85" stroke="var(--cartao)" stroke-width="2"/>`;
+    const [lx, ly] = p(meio, R + 18);
+    svg += `<text x="${lx}" y="${Number(ly) + 5}" text-anchor="middle" font-size="15">${ic}</text>`;
+  });
+  const dadas = valores.filter(v => v !== undefined);
+  const media = dadas.length ? Math.round(dadas.reduce((a, b) => a + b, 0) / dadas.length * 10) : null;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${r0 - 2}" fill="var(--cartao)"/><text x="${cx}" y="${cy + 2}" text-anchor="middle" font-size="20" font-weight="700" fill="var(--texto)">${media ?? "–"}</text>
+    <text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="7" letter-spacing="1" fill="var(--suave)">NOTA DA VIDA</text></svg>`;
+  document.getElementById("rodaVida").innerHTML = svg;
+  document.getElementById("statusVida").innerHTML = dadas.length ? AREAS_VIDA.filter(([n]) => notas[n] !== undefined).map(([n, ic]) => {
+    const v = notas[n], s = v >= 7 ? ["no caminho", "var(--cor)"] : v >= 5 ? ["ok", "var(--suave)"] : ["atenção", "var(--alerta)"];
+    return `<span class="tag" style="display:inline-block;margin:3px;color:${s[1]}">${ic} ${n}: ${s[0]}</span>`;
+  }).join("") : '<span class="info">Arraste as barrinhas para dar nota de 1 a 10 a cada área.</span>';
+}
+
+// Todas as medalhas (as ganhas ficam coloridas)
+function listaMedalhas() {
+  const todosDias = Object.values(diario);
+  const maiorHist = habitos.reduce((m, h) => {
+    const ds = [...h.feitos].sort(); let best = 0, cur = 0, ant = null;
+    ds.forEach(k => { cur = ant && chaveDoDia(somarDias(deChave(ant), 1)) === k ? cur + 1 : 1; best = Math.max(best, cur); ant = k; });
+    return Math.max(m, best);
+  }, 0);
+  const semanaPerfeita = habitos.length && ultimosDias(7).every(dd => doDia(dd).length === 0 || pctHabitosDia(dd) === 100) && ultimosDias(7).some(dd => doDia(dd).length);
+  return [
+    ["🌱", "Primeiro passo", habitos.some(h => h.feitos.length)],
+    ["🔥", "3 dias seguidos", maiorHist >= 3],
+    ["⚡", "7 dias seguidos", maiorHist >= 7],
+    ["👑", "30 dias seguidos", maiorHist >= 30],
+    ["💧", "Bateu a meta de água", todosDias.some(d => (d.agua || 0) >= config.metaAgua)],
+    ["🌊", "10 dias hidratado", todosDias.filter(d => (d.agua || 0) >= config.metaAgua).length >= 10],
+    ["✅", "10 tarefas feitas", tarefas.filter(t => t.feitaEm).length >= 10],
+    ["🎯", "Meta concluída", metas.some(m => progressoMeta(m) === 100)],
+    ["✨", "5 missões do dia", todosDias.filter(d => d.missaoFeita).length >= 5],
+    ["🏆", "Semana perfeita", !!semanaPerfeita],
+    ["🫶", "Cuidou de si num dia difícil", Object.entries(diario).some(([k, d]) => d.dificil && habitos.some(h => h.essencial && h.feitos.includes(k)))],
+    ["📝", "Escreveu sua visão", !!(visao.frase || "").trim()],
+    ["😴", "7 noites bem dormidas", todosDias.filter(d => (d.sono || 0) >= config.metaSono).length >= 7],
+    ["⏱️", "7 dias sem…", contadores.some(c => Math.max(c.recorde || 0, diasEntre(c.inicio, HOJE)) >= 7)],
+    ["💎", "30 dias sem…", contadores.some(c => Math.max(c.recorde || 0, diasEntre(c.inicio, HOJE)) >= 30)],
+    ["🚀", "Desafio concluído", desafios.some(x => x.feitos.length >= x.dias)],
+    ["🏁", "Desafio do mês batido", Object.entries(config.desafioMes).some(([m, alvo]) => checksDoMes(m) >= alvo)],
+    ["🧭", "Avaliou a roda da vida", Object.keys(visao.notas).length > 0],
+  ];
+}
+function verificarMedalhasNovas() {
+  const ganhas = listaMedalhas().filter(m => m[2]).map(m => m[1]);
+  if (config.medalhasVistas === null) { config.medalhasVistas = ganhas; gravar("config", config); return; }
+  const novas = ganhas.filter(n => !config.medalhasVistas.includes(n));
+  if (novas.length) {
+    const m = listaMedalhas().find(x => x[1] === novas[0]);
+    avisar(`${m[0]} Nova medalha: ${m[1]}!`);
+    config.medalhasVistas = ganhas; gravar("config", config);
+  }
+}
+
+/* ================================================================
+   PÁGINA BEM-ESTAR (sono, clima, energia e água do mês)
+   ================================================================ */
+let mesBem = mesAtual();
+function desenharBemEstar() {
+  const [a, m] = mesBem.split("-").map(Number), nDias = new Date(a, m, 0).getDate();
+  const titulo = new Date(a, m - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  document.getElementById("tituloBem").textContent = titulo[0].toUpperCase() + titulo.slice(1);
+  const dias = [...Array(nDias)].map((_, i) => new Date(a, m - 1, i + 1));
+  const passados = dias.filter(dd => chaveDoDia(dd) <= HOJE);
+  const reg = dd => diario[chaveDoDia(dd)] || {};
+  const sonos = passados.map(dd => reg(dd).sono).filter(Boolean);
+  const comHab = passados.filter(dd => doDia(dd).length);
+  const pcts = comHab.map(pctHabitosDia);
+  document.getElementById("numerosBem").innerHTML = [
+    [sonos.length ? (sonos.reduce((x, y) => x + y, 0) / sonos.length).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "h" : "–", "média de sono"],
+    [sonos.filter(s => s >= config.metaSono).length, `noites com ${config.metaSono}h ou mais`],
+    [pcts.length ? Math.round(pcts.reduce((x, y) => x + y, 0) / pcts.length) + "%" : "–", "dos hábitos cumpridos"],
+    [pcts.filter(p => p === 100).length, "dias perfeitos"],
+  ].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+  graficoBarras("sonoMes", dias.map(dd => reg(dd).sono || null), dias.map(dd => [1, 5, 10, 15, 20, 25, 30].includes(dd.getDate()) ? dd.getDate() : ""), 12, v => "");
+  const vazios = new Date(a, m - 1, 1).getDay();
+  const cab = "DSTQQSS".split("").map(l => `<div class="cab">${l}</div>`).join("") + '<div class="vaziozinho"></div>'.repeat(vazios);
+  const futuro = dd => chaveDoDia(dd) > HOJE;
+  document.getElementById("mapaClima").innerHTML = cab + dias.map(dd => {
+    const h = reg(dd).humor; return `<div title="${dd.getDate()}" style="${h !== undefined ? "background:var(--cor-clara)" : ""}${futuro(dd) ? ";opacity:.35" : ""}">${h !== undefined ? HUMORES[h] : dd.getDate()}</div>`;
+  }).join("");
+  document.getElementById("mapaEnergia").innerHTML = cab + dias.map(dd => {
+    const e = reg(dd).energia || 0; return `<div title="Energia ${e}/5" style="${e ? `background:color-mix(in srgb, var(--cor) ${e * 20}%, var(--borda))` : ""}${futuro(dd) ? ";opacity:.35" : ""}">${dd.getDate()}</div>`;
+  }).join("");
+  document.getElementById("mapaAgua").innerHTML = cab + dias.map(dd => {
+    const g = Math.min(1, (reg(dd).agua || 0) / config.metaAgua); return `<div title="${reg(dd).agua || 0} copos" style="${g ? `background:color-mix(in srgb, #4f9fd8 ${Math.round(g * 100)}%, var(--borda))` : ""}${futuro(dd) ? ";opacity:.35" : ""}">${dd.getDate()}</div>`;
+  }).join("");
+}
+function mudarMesBem(n) { const [a, m] = mesBem.split("-").map(Number); const d = new Date(a, m - 1 + n, 1); mesBem = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; desenharBemEstar(); }
+document.getElementById("bemAnterior").onclick = () => mudarMesBem(-1);
+document.getElementById("bemSeguinte").onclick = () => mudarMesBem(1);
+
+/* ================================================================
+   PÁGINA PERSONALIZAR (cores, cartões, metas, cópia de segurança)
+   ================================================================ */
+function desenharPersonalizar() {
+  document.getElementById("paletas").innerHTML = TEMAS.map(t => `<button class="paleta ${t.id === config.tema ? "ativo" : ""}" data-t="${t.id}">
+    <div style="background:${t.v.fundoimg};background-color:${t.v.fundo}"><i style="background:${t.v.cor}"></i><i style="background:${t.escuro ? "rgba(255,255,255,.25)" : t.v.cartao}"></i><i style="background:${t.v.destaque}"></i></div>${t.nome}${t.escuro ? " 🌙" : ""}</button>`).join("");
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { config.tema = b.dataset.t; aplicarTema(); mudou(); });
+  document.getElementById("opcoesWidgets").innerHTML = WIDGETS.map(([id, nome]) =>
+    `<label class="marcar"><input type="checkbox" data-w="${id}" ${config.ocultos.includes(id) ? "" : "checked"}> ${nome}</label>`).join("");
+  document.querySelectorAll("[data-w]").forEach(c => c.onchange = () => {
+    config.ocultos = c.checked ? config.ocultos.filter(x => x !== c.dataset.w) : [...config.ocultos, c.dataset.w]; mudou();
+  });
+  const ma = document.getElementById("cfgAgua"), ms = document.getElementById("cfgSono");
+  if (document.activeElement !== ma) ma.value = config.metaAgua;
+  if (document.activeElement !== ms) ms.value = config.metaSono;
+}
+document.getElementById("cfgAgua").onchange = e => { config.metaAgua = Math.max(1, Math.min(30, Math.round(Number(e.target.value) || 8))); mudou(); };
+document.getElementById("cfgSono").onchange = e => { config.metaSono = Math.max(4, Math.min(12, Number(e.target.value) || 8)); mudou(); };
+const CHAVES_BACKUP = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "blocos", "financas", "listas", "visao", "contadores", "desafios", "config", "notas"];
+document.getElementById("exportar").onclick = () => {
+  const dados = {}; CHAVES_BACKUP.forEach(k => dados[k] = ler(k, null));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 1)], { type: "application/json" }));
+  a.download = `minha-rotina-backup-${HOJE}.json`; a.click();
+};
+document.getElementById("importar").onchange = e => {
+  const arquivo = e.target.files[0]; if (!arquivo) return;
+  const leitor = new FileReader();
+  leitor.onload = () => {
+    try {
+      const dados = JSON.parse(leitor.result);
+      if (!confirm("Isso vai substituir os dados atuais pelos do arquivo. Continuar?")) return;
+      CHAVES_BACKUP.forEach(k => { if (dados[k] !== undefined && dados[k] !== null) gravar(k, dados[k]); });
+      location.reload();
+    } catch { alert("Esse arquivo não parece ser um backup do app."); }
+  };
+  leitor.readAsText(arquivo);
+};
+
+/* Ícones vetoriais: Lucide (lucide.dev, licença ISC) */
+const ICONES = {
+"activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>",
+"alarm-clock": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2 2\"/><path d=\"M5 3 2 6\"/><path d=\"m22 6-3-3\"/><path d=\"M6.38 18.7 4 21\"/><path d=\"M17.64 18.67 20 21\"/>",
+"bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>",
+"calendar-clock": "<path d=\"M16 2v3\"/><path d=\"M17 15.5v1.7l1 .625\"/><path d=\"M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935\"/><path d=\"M3 9h9.873\"/><path d=\"M8 2v3\"/><circle cx=\"17\" cy=\"17\" r=\"5\"/>",
+"calendar-days": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>",
+"calendar-range": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/><path d=\"M17 13h-6\"/><path d=\"M13 17H7\"/><path d=\"M7 13h.01\"/><path d=\"M17 17h.01\"/>",
+"chart-column": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>",
+"circle-check-big": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\"/><path d=\"m9 11 3 3L22 4\"/>",
+"cloud-sun": "<path d=\"M12 2v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"M20 12h2\"/><path d=\"m19.07 4.93-1.41 1.41\"/><path d=\"M15.947 12.65a4 4 0 0 0-5.925-4.128\"/><path d=\"M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6\"/>",
+"compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>",
+"droplet": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\"/>",
+"flag": "<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>",
+"flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>",
+"flower-2": "<path d=\"M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><path d=\"M12 10v12\"/><path d=\"M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5\"/><path d=\"M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5\"/>",
+"heart-handshake": "<path d=\"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762\"/>",
+"hourglass": "<path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>",
+"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
+"leaf": "<path d=\"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20\"/><path d=\"M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13\"/>",
+"list-checks": "<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>",
+"list-todo": "<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><rect x=\"3\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/>",
+"medal": "<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\"/><path d=\"M11 12 5.12 2.2\"/><path d=\"m13 12 5.88-9.8\"/><path d=\"M8 7h8\"/><circle cx=\"12\" cy=\"17\" r=\"5\"/><path d=\"M12 18v-2h-.5\"/>",
+"mic": "<path d=\"M12 19v3\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\"/>",
+"moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>",
+"notebook-pen": "<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>",
+"palette": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>",
+"pill": "<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7\"/><path d=\"m8.5 8.5 7 7\"/>",
+"quote": "<path d=\"M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\"/><path d=\"M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\"/>",
+"send": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\"/><path d=\"M20.7 3.3 9.34 14.66\"/>",
+"sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>",
+"sunrise": "<path d=\"M12 3v6\"/><path d=\"M16 17a4 4 0 0 0-8 0\"/><path d=\"m19.07 9.93-1.41 1.41\"/><path d=\"M2 17h2\"/><path d=\"M20 17h2\"/><path d=\"M22 21H2\"/><path d=\"m4.93 9.93 1.41 1.41\"/><path d=\"m9 6 3-3 3 3\"/>",
+"target": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>",
+"telescope": "<path d=\"m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44\"/><path d=\"m13.56 11.747 4.332-.924\"/><path d=\"m16 21-3.105-6.21\"/><path d=\"M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z\"/><path d=\"m6.158 8.633 1.114 4.456\"/><path d=\"m8 21 3.105-6.21\"/><circle cx=\"12\" cy=\"13\" r=\"2\"/>",
+"timer": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>",
+"wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>",
+"zap": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\"/>"
+};
+/* ================================================================
+   ANIMAÇÕES: entrada das telas, letras do título, números contando
+   ================================================================ */
+const MOVIMENTO = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+function ic(nome) { return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome] || ""}</svg>`; }
+// Troca as marcações data-ico pelos desenhos dos ícones
+function colocarIcones() {
+  document.querySelectorAll("i[data-ico]").forEach(el => { if (!el.firstChild) el.innerHTML = ic(el.dataset.ico); });
+  document.querySelectorAll("h3[data-ico]").forEach(h => {
+    const alvo = h.querySelector("span");
+    if (alvo && !alvo.querySelector(".chip-ic")) alvo.insertAdjacentHTML("afterbegin", `<i class="chip-ic">${ic(h.dataset.ico)}</i>`);
+  });
+}
+// A "pílula" do menu desliza até a tela escolhida
+function moverIndicador() {
+  const b = document.querySelector("nav button.ativo"), ind = document.getElementById("indicador");
+  if (!b || !ind) return;
+  Object.assign(ind.style, { top: b.offsetTop + "px", left: b.offsetLeft + "px", width: b.offsetWidth + "px", height: b.offsetHeight + "px" });
+}
+let tempoAnimacao;
+function animarEntrada(id) {
+  if (!MOVIMENTO) return;
+  const pg = document.getElementById(id);
+  pg.classList.remove("animar"); void pg.offsetWidth; pg.classList.add("animar");
+  let i = 0;
+  pg.querySelectorAll(".topo, .cartao, .dia").forEach(c => { if (c.offsetParent !== null) c.style.setProperty("--i", Math.min(i++, 18)); });
+  pg.querySelectorAll(".pilar").forEach((p, k) => p.style.setProperty("--i", k % 31));
+  pg.querySelectorAll("li, .marco").forEach((l, k) => l.style.setProperty("--j", k % 12));
+  // Título: as letras sobem uma a uma
+  const h1 = pg.querySelector("h1");
+  if (h1 && !h1.querySelector(".letra")) {
+    let n = 0;
+    const separar = t => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter("pt-BR").segment(t)].map(x => x.segment) : [...t];
+    h1.innerHTML = h1.textContent.split(" ").map(p => `<span class="palavra">${separar(p).map(c => `<span class="letra" style="--i:${n++}">${seguro(c)}</span>`).join("")}</span>`).join(" ");
+  }
+  // Números grandes contam a partir do zero
+  pg.querySelectorAll(".grande, .valor-grande, .numeros b").forEach(contarAte);
+  clearTimeout(tempoAnimacao);
+  tempoAnimacao = setTimeout(() => pg.classList.remove("animar"), 1800);
+}
+function contarAte(el) {
+  const original = el.textContent, m = original.match(/\d[\d.]*(?:,\d+)?/);
+  if (!m) return;
+  const casas = (m[0].split(",")[1] || "").length, alvo = Number(m[0].replace(/\./g, "").replace(",", "."));
+  if (!alvo) return;
+  const inicio = performance.now(), dur = 1200;
+  let escrito = original;
+  const passo = agora => {
+    if (el.textContent !== escrito) return; // a tela foi redesenhada no meio: para
+    const t = Math.min(1, (agora - inicio) / dur), e = 1 - Math.pow(1 - t, 4);
+    escrito = t < 1 ? original.replace(m[0], (alvo * e).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas })) : original;
+    el.textContent = escrito;
+    if (t < 1) requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+}
+
+/* ================================================================
+   MENU, TEMA E INÍCIO
+   ================================================================ */
+function irPara(id) {
+  document.querySelectorAll(".pagina").forEach(p => p.classList.toggle("ativa", p.id === id));
+  document.querySelectorAll("nav [data-pagina]").forEach(b => b.classList.toggle("ativo", b.dataset.pagina === id));
+  window.scrollTo(0, 0);
+  moverIndicador(); animarEntrada(id);
+}
+document.querySelectorAll("nav [data-pagina]").forEach(b => b.onclick = () => irPara(b.dataset.pagina));
+
+// Preenche as opções dos formulários
+const opcoesAreas = AREAS.map(a => `<option>${a}</option>`).join("");
+document.getElementById("hArea").innerHTML = opcoesAreas;
+document.getElementById("mArea").innerHTML = opcoesAreas;
+document.getElementById("hDias").innerHTML = NOMES_DIAS.map((n, i) => `<label><input type="checkbox" value="${i}" checked><span>${n}</span></label>`).join("");
+document.getElementById("gCats").innerHTML = CATEGORIAS.map((c, i) => `<label><input type="radio" name="cat" value="${c}" ${i === 0 ? "checked" : ""}><span><i class="ponto" style="background:${CORES[i % CORES.length]}"></i>${c}</span></label>`).join("");
+document.getElementById("gData").value = HOJE;
+document.getElementById("bCat").innerHTML = CATS_BLOCO.map(c => `<option>${c[0]}</option>`).join("");
+limparFormHabito();
+
+function desenharTudo() {
+  desenharHoje(); desenharSemana(); desenharCalendario(); desenharHabitos();
+  desenharMetas(); desenharVisao(); desenharFinancas(); desenharListas();
+  desenharBemEstar(); desenharPersonalizar(); verificarMedalhasNovas();
+  colocarIcones();
+}
+aplicarTema();
+salvarTudo(); // grava o formato novo dos dados
+desenharTudo();
+moverIndicador(); animarEntrada("hoje");
+window.addEventListener("resize", moverIndicador);
+setTimeout(() => document.documentElement.classList.remove("carregando"), 60);
+// Liga o modo offline quando o app está publicado na internet (não funciona abrindo o arquivo direto)
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
