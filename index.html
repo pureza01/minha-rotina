@@ -347,14 +347,22 @@
       .logo-movel { font-weight:700; font-size:1.05rem; flex:1; }
       .logo-movel span { color:var(--cor); }
       .pagina-movel { font-size:.85rem; color:var(--suave); }
-      /* O menu vira uma gaveta que sai da esquerda */
-      body nav#menu { position:fixed; top:8px; bottom:8px; left:8px; right:auto; width:min(78vw, 290px); height:auto; margin:0; z-index:50;
-        flex-direction:column; padding:18px 10px; border-radius:26px; overflow-y:auto; background-color:var(--fundo);
-        transform:translateX(-110%); transition:transform .5s var(--ease); }
+      /* O menu vira uma folha que sobe de baixo, com ícones em grade */
+      body nav#menu { position:fixed; top:auto; left:8px; right:8px; bottom:8px; width:auto; height:auto; max-height:85vh; margin:0; z-index:50; overflow-y:auto;
+        display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; padding:10px 14px 18px; border-radius:28px;
+        background:linear-gradient(160deg, var(--vidro), transparent 40%), var(--fundo); box-shadow:inset 0 0 0 1px var(--aro), 0 -10px 40px rgba(0,0,0,.25);
+        transform:translateY(115%); transition:transform .5s var(--ease); }
       body nav#menu.aberto { transform:none; }
-      nav#menu .logo { display:block; }
-      nav#menu .espaco { display:block; }
-      nav#menu button { padding:12px 14px; font-size:.98rem; }
+      nav#menu .logo { grid-column:1 / -1; display:block; text-align:center; font-size:1.05rem; padding:0 0 6px; }
+      nav#menu .logo::before { content:""; display:block; width:42px; height:5px; border-radius:9px; background:var(--borda); margin:0 auto 10px; }
+      nav#menu .espaco, nav#menu .indicador { display:none; }
+      nav#menu button { flex-direction:column; justify-content:center; gap:7px; padding:8px 2px; border-radius:18px; font-size:.74rem; color:var(--suave); white-space:normal; text-align:center; }
+      nav#menu button:hover { background:none; }
+      nav#menu button i { width:50px; height:50px; border-radius:17px; background:var(--cor-clara); box-shadow:inset 0 0 0 1px var(--aro); color:var(--texto); }
+      nav#menu button .ic { width:22px; height:22px; }
+      nav#menu button.ativo { color:var(--texto); font-weight:600; }
+      nav#menu button.ativo i { color:var(--sobre-destaque); box-shadow:0 12px 24px -12px var(--destaque);
+        background:linear-gradient(135deg, color-mix(in srgb, var(--destaque) 78%, #fff), var(--destaque) 50%, color-mix(in srgb, var(--destaque) 82%, #000)); }
       .veu { display:block; position:fixed; inset:0; z-index:45; background:rgba(5,10,24,.45); backdrop-filter:blur(3px); opacity:0; pointer-events:none; transition:opacity .4s var(--ease); }
       .veu.aberto { opacity:1; pointer-events:auto; }
       main { padding:14px 12px 110px; }
