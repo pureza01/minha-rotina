@@ -911,6 +911,87 @@
     body.perfil-ele .v-bts button { color:#0b1a44; }
     /* Perfil "ela": rosa */
     body.perfil-ela .v-bts .lila { background:linear-gradient(100deg,#ff9fcd,#ffc4df 60%,#ffe1ee); box-shadow:0 10px 30px #ff9fcd55; }
+      /* ===== Frase do dia + afirmação (topo do Hoje) ===== */
+    .v-frases { margin:4px 0 14px; }
+    .vf-trilho { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:0; scrollbar-width:none; border-radius:24px; }
+    .vf-trilho::-webkit-scrollbar { display:none; }
+    .vf-slide { flex:0 0 100%; scroll-snap-align:start; border-radius:24px; padding:16px 16px 14px; background:linear-gradient(150deg,color-mix(in srgb,var(--cor) 22%,transparent),rgba(255,255,255,.03) 65%); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cor) 35%,transparent); }
+    .vf-slide small { font-size:.78rem; color:var(--cor); font-weight:700; }
+    .vf-slide q { display:block; quotes:none; font-style:italic; font-size:1.3rem; line-height:1.28; margin:8px 0 12px; color:var(--texto); }
+    .vf-bts { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .vf-bts button { border:0; border-radius:99px; padding:9px 13px; background:var(--cor-clara); color:var(--texto); font:inherit; font-size:.85rem; cursor:pointer; box-shadow:inset 0 0 0 1px var(--aro); }
+    .vf-bts button.ok { background:var(--destaque); color:var(--sobre-destaque); font-weight:800; box-shadow:none; }
+    .vf-bts button.ok.feito { opacity:.75; }
+    .vf-bts .fogo { margin-left:auto; font-size:.82rem; color:var(--suave); }
+    .v-frases .dot2 { display:flex; gap:5px; justify-content:center; margin-top:8px; }
+    .v-frases .dot2 i { width:6px; height:6px; border-radius:9px; background:var(--borda); cursor:pointer; transition:width .25s, background .25s; }
+    .v-frases .dot2 i.on { width:16px; background:var(--cor); }
+    /* Minhas afirmações */
+    .af-li { display:flex; gap:10px; align-items:center; padding:11px 12px; border-radius:16px; background:var(--cor-clara); box-shadow:inset 0 0 0 1px var(--aro); margin-bottom:7px; }
+    .af-li span { flex:1; font-style:italic; line-height:1.3; }
+    .af-li small { color:var(--cor); font-weight:700; font-size:.75rem; }
+    .af-li.hj { box-shadow:inset 0 0 0 1.5px var(--cor); }
+    .af-sg { display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; border:0; border-radius:14px; padding:10px 12px; margin-bottom:6px; background:var(--cor-clara); color:var(--texto); font:inherit; font-size:.9rem; cursor:pointer; }
+    .af-sg i { font-style:normal; color:var(--cor); font-weight:800; }
+    .rot2 { font-size:.85rem; color:var(--suave); font-weight:700; margin:4px 0 8px; }
+    @media (min-width:901px) {
+      #painelAfirm { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:min(480px,92vw); max-height:86vh; z-index:80; display:none; background:var(--fundo); box-shadow:inset 0 0 0 1px var(--aro), 0 30px 80px rgba(0,0,0,.45); }
+      #painelAfirm.aberto { display:flex; }
+      body:has(#painelAfirm.aberto) .veu2.aberto { opacity:1; pointer-events:auto; }
+    }
+    /* ===== Escrever a tarefa direto ===== */
+    .v-esc { display:flex; flex-direction:row; align-items:center; gap:9px; padding:7px 7px 7px 10px; border-radius:18px; background:rgba(0,0,0,.18); box-shadow:inset 0 0 0 1.5px var(--borda); margin:6px 0 8px; transition:box-shadow .2s; }
+    body:not(.escuro) .v-esc { background:rgba(255,255,255,.6); }
+    .v-esc:focus-within, .v-esc.on { box-shadow:inset 0 0 0 2px var(--cor); }
+    .v-esc .e { width:32px; height:32px; border-radius:10px; background:var(--cor-clara); display:grid; place-items:center; font-size:1rem; flex-shrink:0; }
+    .v-esc input { flex:1; min-width:0; border:0 !important; background:none !important; box-shadow:none !important; padding:6px 0 !important; font-size:16px; color:var(--texto); outline:none; }
+    .v-esc button { width:36px; height:36px; border-radius:12px; border:0; background:var(--destaque); color:var(--sobre-destaque); font-weight:800; font-size:1rem; flex-shrink:0; opacity:0; transform:scale(.8); transition:opacity .2s, transform .2s; pointer-events:none; }
+    .v-esc.on button { opacity:1; transform:none; pointer-events:auto; }
+    .v-det { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 10px; }
+    .v-det[hidden] { display:none; }
+    .v-det em { font-style:normal; font-size:.8rem; color:var(--suave); }
+    .v-det button { border:0; border-radius:99px; padding:6px 11px; background:var(--cor-clara); color:var(--texto); font:inherit; font-size:.8rem; cursor:pointer; box-shadow:inset 0 0 0 1px var(--aro); }
+    .v-det button.on { box-shadow:inset 0 0 0 1.5px var(--cor); background:color-mix(in srgb,var(--cor) 22%,transparent); font-weight:700; }
+    .v-add-esc { display:flex; flex-direction:row; align-items:center; gap:8px; padding:4px 12px; }
+    .v-add-esc input { flex:1; min-width:0; border:0 !important; background:none !important; box-shadow:none !important; padding:6px 0 !important; font-size:16px; color:var(--texto); outline:none; }
+    .v-add-esc:focus-within { border-style:solid; border-color:var(--cor); }
+    .v-linha ul li.novo { animation:novoIt 1.6s var(--ease); }
+    @keyframes novoIt { 0% { box-shadow:inset 0 0 0 2px var(--cor); transform:scale(.97); } 70% { box-shadow:inset 0 0 0 2px var(--cor); } 100% { box-shadow:none; } }
+    /* ===== Meta de hoje + metas da semana ===== */
+    .md-tx { font-size:1.02rem; margin-bottom:10px; }
+    .md-temas { margin-top:2px; } .md-temas button { padding:7px 11px; font-size:.8rem; }
+    .md-minha { margin-bottom:10px; }
+    .met-topo { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:16px; margin-bottom:16px; }
+    .sm-li { padding:11px 12px; border-radius:16px; background:var(--cor-clara); box-shadow:inset 0 0 0 1px var(--aro); margin-bottom:8px; }
+    .sm-li.ok { box-shadow:inset 0 0 0 1.5px var(--cor); }
+    .sm-top { display:flex; justify-content:space-between; gap:8px; font-weight:600; } .sm-top small { color:var(--suave); font-weight:500; white-space:nowrap; }
+    .sm-bar { height:7px; border-radius:9px; background:var(--borda); margin:8px 0; overflow:hidden; } .sm-bar i { display:block; height:100%; border-radius:9px; background:linear-gradient(90deg,var(--cor),color-mix(in srgb,var(--cor) 50%,#fff)); transition:width .4s var(--ease); }
+    .sm-bts { display:flex; gap:6px; align-items:center; }
+    .sm-bts button { border:0; border-radius:99px; padding:6px 14px; background:var(--cor-clara); color:var(--texto); font:inherit; font-weight:700; cursor:pointer; box-shadow:inset 0 0 0 1px var(--aro); }
+    .sm-bts .mais { background:var(--destaque); color:var(--sobre-destaque); box-shadow:none; }
+    .sm-bts .apagar { margin-left:auto; box-shadow:none; background:none; opacity:.4; }
+    .sm-nova .chips button { font-size:.8rem; padding:7px 11px; }
+    .sm-form { display:grid; grid-template-columns:1fr 70px 100px auto; gap:6px; } .sm-form input, .sm-form select { min-width:0; width:100%; }
+    @media (max-width:500px) { .sm-form { grid-template-columns:1fr 70px; } .sm-form select { grid-column:1; } }
+    /* ===== Estudos e devocional ===== */
+    .est-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:18px; align-items:start; }
+    @media (max-width:900px) { .est-grid { grid-template-columns:1fr; } }
+    .est-form { display:flex; flex-direction:column; gap:8px; }
+    .est-form input, .est-form textarea { width:100%; }
+    .est-form .chips button { font-size:.82rem; padding:8px 12px; }
+    .est-rev { margin:6px 0; display:flex; align-items:center; gap:10px; justify-content:flex-start; text-align:left; }
+    .est-form input[type=checkbox] { width:20px; height:20px; flex-shrink:0; }
+    .est-c { margin-bottom:12px; }
+    .est-t { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; } .est-t .apagar { opacity:.4; }
+    .est-tags { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 8px; } .est-tags span { font-size:.75rem; padding:3px 9px; border-radius:99px; background:var(--cor-clara); color:var(--suave); }
+    .est-r { color:var(--texto); line-height:1.45; white-space:pre-line; margin-bottom:6px; }
+    .est-ap { color:var(--suave); line-height:1.5; }
+    .dev-vs { background:linear-gradient(150deg,rgba(255,215,168,.16),rgba(255,255,255,.03) 65%) !important; box-shadow:inset 0 0 0 1px rgba(255,215,168,.35) !important; margin-bottom:16px; }
+    .dev-vs small { font-size:.78rem; font-weight:700; color:#e8b97a; } body.escuro .dev-vs small { color:#ffe2bf; }
+    .dev-vs q { display:block; quotes:none; font-style:italic; font-size:1.35rem; line-height:1.3; margin:8px 0; }
+    .dev-vs .dev-ref { color:var(--suave) !important; font-weight:500 !important; }
+    #devFeito.feito { opacity:.8; }
+    .dev-h { padding:9px 0; border-bottom:1px solid var(--borda); } .dev-h summary { cursor:pointer; font-weight:600; } .dev-h p { color:var(--suave); margin-top:6px; line-height:1.4; }
   </style>
 </head>
 <body>
@@ -966,6 +1047,8 @@
     <button data-pagina="calendario"><i data-ico="calendar-days"></i><span>Calendário</span></button>
     <button data-pagina="habitos"><i data-ico="circle-check-big"></i><span>Hábitos</span></button>
     <button data-pagina="metas"><i data-ico="target"></i><span>Metas</span></button>
+    <button data-pagina="estudos"><i data-ico="graduation-cap"></i><span>Estudos</span></button>
+    <button data-pagina="devocional"><i data-ico="book-open"></i><span>Devocional</span></button>
     <button data-pagina="visao"><i data-ico="telescope"></i><span>Visão</span></button>
     <button data-pagina="bemestar"><i data-ico="leaf"></i><span>Bem-estar</span></button>
     <button data-pagina="financas"><i data-ico="wallet"></i><span>Finanças</span></button>
@@ -985,9 +1068,12 @@
               <input class="nome-dia" id="nomeDia" placeholder="✏️ Dê um nome ao dia (ex.: dia de descanso)"></div>
             <div class="v-pct" id="pctDia">0%</div>
           </div>
+          <div class="v-frases" id="frasesDia" data-widget="pensamento"></div>
           <div class="v-sem" id="faixaSemana"></div>
           <div class="proximo" id="proximo"></div>
           <div class="v-agora" id="agora" data-widget="agora"></div>
+          <form class="v-esc" id="escTarefa" autocomplete="off"><span class="e" id="escEmoji">✍️</span><input id="escTexto" placeholder="Escreva uma tarefa e aperte Enter" enterkeyhint="done" aria-label="Escrever uma tarefa"><button type="submit" aria-label="Adicionar tarefa">↵</button></form>
+          <div class="v-det" id="escDet" hidden></div>
           <div id="rotinaHoje" class="v-linha"></div>
           <div class="v-rev"><button class="mini" onclick="irPara('semana')">↺ Revisar a minha semana</button><span id="contagemHoje" class="info"></span></div>
         </div>
@@ -1023,7 +1109,7 @@
         <div class="cartao" data-widget="sono"><h3 data-ico="moon"><span>Sono</span><span id="sonoTexto"></span></h3><div id="sonoBox"></div></div>
         <div class="cartao" data-widget="agua"><h3 data-ico="droplet"><span>Água</span><span id="aguaTexto"></span></h3><div id="agua"></div></div>
         <div class="cartao" data-widget="semHoje"><h3 data-ico="timer"><span id="semTitulo">Dias sem…</span><button class="mini" onclick="irPara('bemestar')">ver todos</button></h3><div id="semHoje"></div></div>
-        <div class="cartao" data-widget="missao"><h3 data-ico="sparkles"><span>Missão do dia</span></h3><div id="missao"></div></div>
+        <div class="cartao" data-widget="missao"><h3 data-ico="target"><span>Meta de hoje</span></h3><div id="missao"></div></div>
       </div>
 
       <div class="cartao" data-widget="mente" style="margin-bottom:16px">
@@ -1032,7 +1118,6 @@
         <div class="v-mente" id="escalas"></div>
       </div>
 
-      <div class="cartao v-frase" data-widget="pensamento"><span>✨</span><div class="frase serifa" id="pensamento"></div></div>
       <div class="v-mais"><button class="mini" onclick="irPara('personalizar')">Quer esconder ou mostrar quadros? Vá em Personalizar → Tela Hoje</button></div>
     </section>
 
@@ -1121,6 +1206,10 @@
       </div>
       <div class="pg-dupla">
         <div>
+          <div class="met-topo">
+            <div class="cartao"><h3 data-ico="target"><span>Meta de hoje</span></h3><div id="metaDiaMetas"></div></div>
+            <div class="cartao"><h3 data-ico="calendar-range"><span>Metas da semana</span><span class="info" id="semInfo"></span></h3><div id="semanais"></div></div>
+          </div>
           <div class="stats" id="metStats"></div>
           <div class="filtros" id="metFiltros"></div>
           <div id="listaMetas"></div>
@@ -1147,6 +1236,48 @@
           <button class="botao grande" id="salvarMeta">Criar meta</button>
           <button class="botao-leve" id="apagarMeta" style="display:none">Apagar esta meta</button>
         </div>
+      </div>
+    </section>
+
+    <!-- ===== PÁGINA ESTUDOS ===== -->
+    <section class="pagina" id="estudos">
+      <div class="pg-topo"><div><h1>Resumo de estudos</h1><div class="subtitulo" id="estSub"></div></div></div>
+      <div class="est-grid">
+        <div class="cartao est-form">
+          <div class="rot2">O que você estudou?</div>
+          <input id="estTitulo" placeholder="Ex.: Direito Civil · Contratos">
+          <div class="chips" id="estCats"></div>
+          <div class="rot2">Resumo</div>
+          <textarea id="estTexto" rows="4" placeholder="Explique com as suas palavras, como se fosse ensinar alguém…"></textarea>
+          <div class="rot2">3 coisas que eu aprendi</div>
+          <input class="estAp" placeholder="1."><input class="estAp" placeholder="2."><input class="estAp" placeholder="3.">
+          <div class="rot2">Quanto tempo?</div><div class="chips" id="estMin"></div>
+          <div class="rot2">Como foi?</div><div class="chips" id="estComo"></div>
+          <label class="marcar est-rev"><input type="checkbox" id="estRevisar" checked> 🔁 Me lembrar de revisar daqui a 3 dias</label>
+          <button class="botao grande" id="estSalvar">Salvar resumo</button>
+        </div>
+        <div><div class="filtros" id="estFiltros"></div><div id="estLista"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== PÁGINA DEVOCIONAL ===== -->
+    <section class="pagina" id="devocional">
+      <div class="pg-topo"><div><h1>Devocional</h1><div class="subtitulo" id="devSub"></div></div></div>
+      <div class="est-grid">
+        <div>
+          <div class="cartao dev-vs"><small>Versículo de hoje</small><q class="serifa" id="devVerso"></q><small id="devRef" class="dev-ref"></small></div>
+          <div class="cartao est-form">
+            <div class="rot2">O que Deus falou comigo</div>
+            <textarea id="devFala" rows="3" placeholder="O que esse versículo diz pra você hoje?"></textarea>
+            <div class="rot2">Minha oração</div>
+            <textarea id="devOracao" rows="3" placeholder="Escreva sua oração…"></textarea>
+            <div class="rot2" id="devGratRot">Sou grata por</div>
+            <input class="devGrat" placeholder="1."><input class="devGrat" placeholder="2."><input class="devGrat" placeholder="3.">
+            <button class="botao grande" id="devFeito">✓ Marcar devocional feito</button>
+            <div class="info" style="text-align:center">Salva sozinho enquanto você escreve.</div>
+          </div>
+        </div>
+        <div class="cartao"><h3 data-ico="calendar-days"><span>Dias anteriores</span></h3><div id="devHist"></div></div>
       </div>
     </section>
 
@@ -1312,6 +1443,14 @@
   </main>
 </div>
 
+<div class="painel" id="painelAfirm">
+  <div class="entre"><b>Minhas afirmações</b><button class="x" id="fecharAfirm" aria-label="Fechar">✕</button></div>
+  <div class="info" style="margin-top:-8px">Escreva com as suas palavras, no presente. O app mostra uma por dia.</div>
+  <div id="afLista"></div>
+  <form class="adicionar" id="afForm"><input id="afNova" placeholder="Escreva uma afirmação sua…"><button class="botao" type="submit">+</button></form>
+  <div><div class="rot2">Sem ideia? Toque pra usar</div><div class="chips" id="afTemas"></div></div>
+  <div id="afSug"></div>
+</div>
 <div class="onb" id="onboarding" hidden><div class="onb-c" id="onbC"></div></div>
 <div class="acesso" id="acesso" hidden><div class="ac-in">
   <div data-tela="email">
@@ -1433,7 +1572,10 @@ visao.futuro = visao.futuro || { frase: "", data: "", valores: "" };
 metas.forEach(m => { m.marcos = m.marcos || []; m.como = m.como || ""; });
 let contadores = ler("contadores", []);  // "dias sem": { id, nome, inicio, recorde }
 let desafios = ler("desafios", []);      // { id, nome, dias, icone, inicio, feitos:[datas] }
-let blocos = ler("blocos", []);          // blocos de horário: { id, data, inicio, dur, titulo, cat }
+let blocos = ler("blocos", []);
+let semanais = ler("semanais", []);       // metas da semana: { id, icone, nome, alvo, unidade, feitos: { "inicioDaSemana": n } }
+let estudos = ler("estudos", []);         // resumos: { id, data, titulo, cat, resumo, aprendi:[], min, como }
+let devocional = ler("devocional", {});   // { "AAAA-MM-DD": { fala, oracao, gratidao:[3], feito } }          // blocos de horário: { id, data, inicio, dur, titulo, cat }
 // Configurações: tema, cartões escondidos, metas pessoais…
 let config = Object.assign({ tema: ler("escuro", false) ? "lavanda" : "safira", ocultos: ["ciclo"], metaAgua: 8, metaSono: 8,
   suplementos: [], medalhasVistas: null, ciclo: null, desafioMes: {}, perfil: null, nome: "", sintomas: {}, treino: null }, ler("config", {}));
@@ -1443,6 +1585,7 @@ function salvarTudo() {
   gravar("habitos", habitos); gravar("metas", metas); gravar("diario", diario); gravar("tarefas", tarefas);
   gravar("lembretes", lembretes); gravar("eventos", eventos); gravar("financas", financas); gravar("listas", listas); gravar("visao", visao);
   gravar("contadores", contadores); gravar("desafios", desafios); gravar("blocos", blocos); gravar("config", config);
+  gravar("semanais", semanais); gravar("estudos", estudos); gravar("devocional", devocional);
 }
 function mudou() { salvarTudo(); desenharTudo(); if (typeof agendarSubida === "function") agendarSubida(); }
 
@@ -1572,9 +1715,10 @@ function desenharHoje() {
       ul.appendChild(li);
     });
     if (tot) rotina.appendChild(ul);
-    const add = document.createElement("button");
-    add.className = "v-add"; add.type = "button"; add.textContent = "+ adicionar " + naP[p.id];
-    add.onclick = () => abrirTarefaEm(p.id);
+    const add = document.createElement("form");
+    add.className = "v-add v-add-esc"; add.dataset.p = p.id; add.autocomplete = "off";
+    add.innerHTML = `<span>✍️</span><input placeholder="escrever ${naP[p.id]}…" enterkeyhint="done" aria-label="Escrever tarefa ${naP[p.id]}">`;
+    add.onsubmit = ev => { ev.preventDefault(); const v = add.querySelector("input").value; if (adicionarEscrita(v, p.id)) setTimeout(() => { const i = document.querySelector(`#rotinaHoje .v-add[data-p="${p.id}"] input`); if (i) i.focus(); }, 30); };
     rotina.appendChild(add);
   });
 
@@ -1616,13 +1760,9 @@ function desenharHoje() {
     const n = Number(b.dataset.n); d[b.dataset.k] = d[b.dataset.k] === n ? 0 : n; mudou();
   });
 
-  // Pensamento e missão do dia
-  document.getElementById("pensamento").textContent = PENSAMENTOS[numeroDoDia(HOJE) % PENSAMENTOS.length];
-  if (d.missao === undefined) d.missao = numeroDoDia(HOJE + "m") % MISSOES.length;
-  document.getElementById("missao").innerHTML = `<div style="margin-bottom:10px;${d.missaoFeita ? "text-decoration:line-through;color:var(--suave)" : ""}">${MISSOES[d.missao]}</div>
-    <div class="linha"><button class="botao" id="missaoFeita">${d.missaoFeita ? "✓ Feita!" : "Feito"}</button><button class="botao-leve" id="missaoOutra">Outra</button></div>`;
-  document.getElementById("missaoFeita").onclick = () => { d.missaoFeita = !d.missaoFeita; mudou(); };
-  document.getElementById("missaoOutra").onclick = () => { d.missao = (d.missao + 1) % MISSOES.length; d.missaoFeita = false; mudou(); };
+  // Frase do dia, afirmação e meta de hoje
+  desenharFrases(d);
+  ligarMetaDia(document.getElementById("missao"), d);
 
   desenharExtrasHoje(hs, ts, d);
 }
@@ -1684,7 +1824,7 @@ function novaTarefa(texto, data = HOJE, periodo, icone) {
 }
 function itemTarefa(t) {
   const li = document.createElement("li");
-  li.className = "tarefa" + (t.feitaEm ? " feito" : "");
+  li.className = "tarefa" + (t.feitaEm ? " feito" : "") + (t.id === ultimaTarefaId ? " novo" : "");
   const atrasada = !t.feitaEm && t.data < HOJE;
   li.innerHTML = `<div class="icone">${seguro(t.icone || palpiteEmoji(t.texto)[0])}</div>
     <div class="nome">${seguro(t.texto)} <span class="v-tarefa">tarefa</span>
@@ -2110,6 +2250,8 @@ function desenharMetas() {
     caixa.appendChild(div);
   });
   desenharFormMeta();
+  ligarMetaDia(document.getElementById("metaDiaMetas"), dia());
+  desenharSemanais();
 }
 
 /* ================================================================
@@ -2389,8 +2531,8 @@ notas.oninput = () => gravar("notas", notas.value);
    ================================================================ */
 // Cartões da tela Hoje (você pode esconder em "Personalizar")
 const WIDGETS = [["checkin", "✍️ Conte o seu dia"], ["tarefas", "🔔 Lembretes"], ["aneis", "⭕ Anéis do dia"], ["agora", "⚡ Fazer agora"],
-  ["sono", "😴 Sono"], ["agua", "💧 Água"], ["semHoje", "⏱️ Dias sem…"], ["missao", "✨ Missão do dia"], ["mente", "🌤️ Minha mente hoje"],
-  ["pensamento", "❝ Pensamento do dia"], ["ciclo", "🌸 Ciclo menstrual (em Bem-estar)"], ["perfil", "⭐ Cartão do meu perfil (ciclo ou treino)"]];
+  ["sono", "😴 Sono"], ["agua", "💧 Água"], ["semHoje", "⏱️ Dias sem…"], ["missao", "🎯 Meta de hoje"], ["mente", "🌤️ Minha mente hoje"],
+  ["pensamento", "✨ Frase e afirmação do dia"], ["ciclo", "🌸 Ciclo menstrual (em Bem-estar)"], ["perfil", "⭐ Cartão do meu perfil (ciclo ou treino)"]];
 
 // Temas de cores (claros e escuros com efeito de vidro)
 function temaClaro(id, nome, fundo, cartao, texto, suave, borda, cor, corClara, destaque) {
@@ -2973,7 +3115,7 @@ function desenharPersonalizar() {
 }
 document.getElementById("cfgAgua").onchange = e => { config.metaAgua = Math.max(1, Math.min(30, Math.round(Number(e.target.value) || 8))); mudou(); };
 document.getElementById("cfgSono").onchange = e => { config.metaSono = Math.max(4, Math.min(12, Number(e.target.value) || 8)); mudou(); };
-const CHAVES_BACKUP = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "blocos", "financas", "listas", "visao", "contadores", "desafios", "config", "notas"];
+const CHAVES_BACKUP = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "blocos", "financas", "listas", "visao", "contadores", "desafios", "config", "notas", "semanais", "estudos", "devocional"];
 document.getElementById("exportar").onclick = () => {
   const dados = {}; CHAVES_BACKUP.forEach(k => dados[k] = ler(k, null));
   const a = document.createElement("a");
@@ -2996,6 +3138,8 @@ document.getElementById("importar").onchange = e => {
 
 /* Ícones vetoriais: Lucide (lucide.dev, licença ISC) */
 const ICONES = {
+"graduation-cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>",
+"book-open": "<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>",
 "dumbbell": "<path d=\"M17.6 20.5a2 2 0 0 1-2.8 0l-11.3-11.3a2 2 0 0 1 0-2.8l1.4-1.4a2 2 0 0 1 2.8 0l11.3 11.3a2 2 0 0 1 0 2.8z\"/><path d=\"m21.5 21.5-1.4-1.4\"/><path d=\"M3.9 3.9 2.5 2.5\"/><path d=\"M6.4 21.2a2 2 0 0 1-2.8 0l-.8-.8a2 2 0 0 1 0-2.8l1.8-1.8a2 2 0 0 1 2.8 0l2.1 2.1a2 2 0 0 1 0 2.8z\"/><path d=\"m21.2 6.4-1.8 1.8a2 2 0 0 1-2.8 0l-2.1-2.1a2 2 0 0 1 0-2.8l1.8-1.8a2 2 0 0 1 2.8 0l.8.8a2 2 0 0 1 0 2.8z\"/>",
 "user": "<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>",
 "menu": "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
@@ -3299,8 +3443,9 @@ const ONB_SUGESTOES = {
 const ONB_POR_TIPO = { "Faço academia": ["🏋️", "Academia", "Saúde", "tarde", "uteis"], "Tenho filhos": ["🧸", "Tempo com os filhos", "Casa", "noite", "todos"],
   "Estudo": ["📚", "Estudar", "Estudos", "noite", "uteis"], "Cuido da casa": ["🧹", "Arrumar a casa", "Casa", "tarde", "folgas"] };
 const ONB_TIPOS = ["Trabalho fora", "Home office", "Estudo", "Cuido da casa", "Tenho filhos", "Faço academia"];
-let onbE = null;
+let onbE = null, onbUltimoPasso = 0;
 function abrirPrimeiroAcesso() {
+  onbUltimoPasso = 0;
   onbE = { passo: 1, nome: config.nome || "", perfil: null, acordo: "06:30", durmo: "23:00", tipos: [], ini: "08:00", fim: "17:00", folgas: [0, 6], sel: {}, proprios: [] };
   document.getElementById("onboarding").hidden = false;
   onbDesenhar();
@@ -3326,6 +3471,8 @@ function onbGrupos() {
 function onbEscolhidos() { return Object.values(onbE.sel); }
 function onbDesenhar() {
   const e = onbE, c = document.getElementById("onbC");
+  // mesma tela: guarda onde a pessoa estava rolando (não volta pro topo a cada toque)
+  const antes = c.querySelector(".onb-corpo"), pos = antes && onbUltimoPasso === e.passo ? antes.scrollTop : 0;
   c.className = "onb-c " + (e.perfil || "");
   const pts = [1, 2, 3, 4, 5].map(n => `<i class="${n <= e.passo ? "on" : ""}"></i>`).join("");
   const topo = `<div class="onb-top">${e.passo > 1 && e.passo < 5 ? '<button class="onb-volta" data-onb="voltar" aria-label="Voltar">‹</button>' : ""}<div class="onb-pts">${pts}</div></div>
@@ -3382,7 +3529,7 @@ function onbDesenhar() {
     extra = `<div class="onb-nota">Dá pra ajustar tudo depois em Hábitos</div>`;
   }
   c.innerHTML = `${topo}<div class="onb-corpo">${corpo}</div><div class="onb-pe">${bt}${extra}</div>`;
-  c.querySelector(".onb-corpo").scrollTop = 0;
+  c.querySelector(".onb-corpo").scrollTop = pos; onbUltimoPasso = e.passo;
   onbLigar(c);
 }
 function onbLigar(c) {
@@ -3520,7 +3667,7 @@ function ligarPerfil(c) {
    ================================================================ */
 const NUVEM = { url: "https://ikchdltrocuqfqbvgjob.supabase.co", chave: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlrY2hkbHRyb2N1cWZxYnZnam9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDgwOTYsImV4cCI6MjExMjkyNDA5Nn0.lvprWBaCQxkAQ69IJ5YbqdBFIku-tgkXl9OyRPf5I4E" };  // projeto minha-rotina no Supabase (chave pública "anon")
 const LINKS_PAGAR = { anual: "", mensal: "", planos: "", gerenciar: "" };  // links da Kiwify
-const CHAVES_DADOS = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "financas", "listas", "visao", "contadores", "desafios", "blocos", "config", "notas"];
+const CHAVES_DADOS = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "financas", "listas", "visao", "contadores", "desafios", "blocos", "config", "notas", "semanais", "estudos", "devocional"];
 const LOGIN_ATIVO = false;   // false = app aberto pra todos (sem login). Mudar pra true quando o e-mail do código e a Kiwify estiverem prontos.
 const loginLigado = () => LOGIN_ATIVO && !!(NUVEM.url && NUVEM.chave);
 let sessao = ler("sessao", null), assinatura = ler("assinatura", null);
@@ -3699,9 +3846,259 @@ async function iniciarLogin() {
   desenharConta();
 }
 
+/* ================================================================
+   FRASE DO DIA + AFIRMAÇÕES, ESCREVER A TAREFA, METAS DA SEMANA,
+   RESUMO DE ESTUDOS E DEVOCIONAL
+   ================================================================ */
+// Quantos dias seguidos algo aconteceu (hoje conta se já aconteceu; se não, conta a partir de ontem)
+function diasSeguidos(fn) {
+  let n = 0;
+  for (let k = 0; k < 500; k++) { const c = chaveDoDia(somarDias(hoje, -k)); if (fn(c)) n++; else if (k > 0) break; }
+  return n;
+}
+const AF_SUGESTOES = {
+  "Amor-próprio": ["Eu sou suficiente do jeito que sou hoje.", "Eu me trato com o mesmo carinho que dou aos outros.", "Eu mereço descanso sem culpa.", "Meu valor não depende da opinião de ninguém."],
+  "Dinheiro": ["O dinheiro chega até mim de formas boas e honestas.", "Meu trabalho é valorizado e bem pago.", "Eu cuido bem de cada real que entra.", "Eu tenho uma vida financeira tranquila."],
+  "Saúde": ["Eu cuido do meu corpo com carinho.", "Cada escolha boa de hoje fortalece a minha saúde.", "Meu corpo é forte e capaz.", "Eu escolho a calma antes da pressa."],
+  "Trabalho": ["Eu termino o que começo.", "Eu sou capaz de aprender qualquer coisa.", "Minhas ideias têm valor.", "Eu faço um passo de cada vez, com foco."],
+  "Fé": ["Deus está no controle da minha vida.", "Eu sou guiada(o) e protegida(o) todos os dias.", "O que é meu ninguém tira.", "Hoje eu confio mais e me preocupo menos."],
+};
+let afTema = "Amor-próprio", frasesIdx = 0;
+function desenharFrases(d) {
+  const box = document.getElementById("frasesDia"); if (!box) return;
+  const trilhoAntes = box.querySelector(".vf-trilho"); if (trilhoAntes && trilhoAntes.clientWidth) frasesIdx = Math.round(trilhoAntes.scrollLeft / trilhoAntes.clientWidth);
+  const frase = PENSAMENTOS[numeroDoDia(HOJE) % PENSAMENTOS.length];
+  const afs = config.afirmacoes || [];
+  const iA = afs.length ? (d.afIdx ?? numeroDoDia(HOJE + "a")) % afs.length : -1;
+  const salva = (config.frasesSalvas || []).includes(frase);
+  const seq = diasSeguidos(c => (diario[c] || {}).afirmou);
+  box.innerHTML = `<div class="vf-trilho">
+    <div class="vf-slide"><small>✨ Frase do dia</small><q class="serifa">${seguro(frase)}</q>
+      <div class="vf-bts"><button data-vf="salvar">${salva ? "💗 Salva" : "🤍 Salvar"}</button><button data-vf="mandar">↗ Mandar pra amiga</button></div></div>
+    <div class="vf-slide af">${iA < 0
+      ? `<small>Sua afirmação</small><q class="serifa">Escreva uma frase sua, no presente. Ela aparece aqui todo dia.</q><div class="vf-bts"><button class="ok" data-vf="editar">✏️ Escrever a minha</button></div>`
+      : `<small>Sua afirmação de hoje</small><q class="serifa">${seguro(afs[iA])}</q><div class="vf-bts"><button class="ok ${d.afirmou ? "feito" : ""}" data-vf="afirmei">${d.afirmou ? "✓ Afirmado" : "✓ Afirmei"}</button><button data-vf="outra" title="Outra afirmação">↻</button><button data-vf="editar" title="Minhas afirmações">✏️</button>${seq ? `<span class="fogo">🔥 ${seq} dia${seq > 1 ? "s" : ""}</span>` : ""}</div>`}</div>
+  </div><div class="dot2"><i class="on"></i><i></i></div>`;
+  const tr = box.querySelector(".vf-trilho"), pts = box.querySelectorAll(".dot2 i");
+  tr.scrollLeft = frasesIdx * tr.clientWidth;
+  const marcaPonto = () => { const i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); pts.forEach((p, j) => p.classList.toggle("on", j === i)); };
+  tr.onscroll = marcaPonto; marcaPonto();
+  pts.forEach((p, j) => p.onclick = () => tr.scrollTo({ left: j * tr.clientWidth, behavior: "smooth" }));
+  box.querySelectorAll("[data-vf]").forEach(b => b.onclick = async () => {
+    const a = b.dataset.vf;
+    if (a === "salvar") { const s = config.frasesSalvas = config.frasesSalvas || []; if (s.includes(frase)) s.splice(s.indexOf(frase), 1); else { s.push(frase); avisar("💗 Frase salva"); } mudou(); }
+    if (a === "mandar") {
+      const txt = `“${frase}” ✨`;
+      try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); avisar("Frase copiada. É só colar no WhatsApp 💬"); } } catch (e) {}
+    }
+    if (a === "afirmei") { d.afirmou = !d.afirmou; if (d.afirmou) avisar("Afirmado! 💗"); mudou(); }
+    if (a === "outra") { d.afIdx = iA + 1; d.afirmou = false; mudou(); }
+    if (a === "editar") { desenharAfirm(); abrirPainel("painelAfirm", true); }
+  });
+}
+function desenharAfirm() {
+  const afs = config.afirmacoes = config.afirmacoes || [];
+  const d = dia(), iA = afs.length ? (d.afIdx ?? numeroDoDia(HOJE + "a")) % afs.length : -1;
+  document.getElementById("afLista").innerHTML = afs.length ? afs.map((t, i) => `<div class="af-li ${i === iA ? "hj" : ""}"><span class="serifa">${seguro(t)}</span>${i === iA ? "<small>hoje</small>" : ""}<button class="apagar" data-i="${i}" title="Apagar">✕</button></div>`).join("")
+    : '<div class="vazio" style="padding:8px 0">Nenhuma ainda. Escreva abaixo ou toque numa sugestão.</div>';
+  document.getElementById("afTemas").innerHTML = Object.keys(AF_SUGESTOES).map(t => `<button type="button" class="${t === afTema ? "on" : ""}" data-t="${t}">${t}</button>`).join("");
+  document.getElementById("afSug").innerHTML = AF_SUGESTOES[afTema].filter(s => !afs.includes(s)).map(s => `<button type="button" class="af-sg">${seguro(s)}<i>+</i></button>`).join("") || '<div class="info">Você já usou todas deste tema. 💗</div>';
+  document.querySelectorAll("#afLista [data-i]").forEach(b => b.onclick = () => { afs.splice(Number(b.dataset.i), 1); mudou(); desenharAfirm(); });
+  document.querySelectorAll("#afTemas button").forEach(b => b.onclick = () => { afTema = b.dataset.t; desenharAfirm(); });
+  document.querySelectorAll("#afSug .af-sg").forEach(b => b.onclick = () => { afs.push(b.firstChild.textContent); mudou(); desenharAfirm(); });
+}
+document.getElementById("afForm").onsubmit = e => {
+  e.preventDefault(); const c = document.getElementById("afNova"), t = c.value.trim();
+  if (!t) return; (config.afirmacoes = config.afirmacoes || []).push(t); c.value = ""; mudou(); desenharAfirm(); avisar("Afirmação guardada 💗");
+};
+document.getElementById("fecharAfirm").onclick = () => abrirPainel("painelAfirm", false);
+
+/* ---------- Escrever a tarefa direto na lista (sem abrir o +) ---------- */
+// Entende "à tarde", "de noite", "de manhã", "amanhã" e "hoje" no meio da frase
+function lerTarefaEscrita(texto, periodoPadrao) {
+  let t = " " + texto.replace(/\s+/g, " ") + " ", periodo = null, data = HOJE;
+  const tira = re => { const m = semAcento(t).match(re); if (!m) return false; t = t.slice(0, m.index) + " " + t.slice(m.index + m[0].length); return true; };
+  if (tira(/ (pra |para )?amanha(?= )/)) data = chaveDoDia(somarDias(hoje, 1));
+  if (tira(/ (hoje |amanha )?(a |de |pela |na |durante a )?manha(?= )/) || tira(/ (bem )?cedo(?= )/)) periodo = "manha";
+  else if (tira(/ (hoje |amanha )?(a |de |pela |na |durante a |a tarde de )?tarde(?= )/)) periodo = "tarde";
+  else if (tira(/ (hoje |amanha )?(a |de |pela |na |durante a )?noite(?= )/)) periodo = "noite";
+  tira(/ (pra |para )?hoje(?= )/);
+  t = t.replace(/\s+/g, " ").trim().replace(/[\s,.;-]+$/, "");
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  return { texto: t, periodo: periodo || periodoPadrao || periodoAgora(), data, achouP: !!periodo };
+}
+let escEscolha = { periodo: null, data: null }, ultimaTarefaId = null;
+const NOME_PER = { manha: "manhã", tarde: "tarde", noite: "noite" };
+function desenharEscrita() {
+  const campo = document.getElementById("escTexto"), det = document.getElementById("escDet");
+  const v = campo.value.trim();
+  document.getElementById("escTarefa").classList.toggle("on", !!v);
+  if (!v) { det.hidden = true; document.getElementById("escEmoji").textContent = "✍️"; return; }
+  const r = lerTarefaEscrita(v), per = escEscolha.periodo || r.periodo, data = escEscolha.data || r.data;
+  const amanha = chaveDoDia(somarDias(hoje, 1));
+  document.getElementById("escEmoji").textContent = palpiteEmoji(r.texto)[0];
+  det.hidden = false;
+  det.innerHTML = `<em>Vai entrar:</em>${PERIODOS.map(p => `<button type="button" class="${per === p.id ? "on" : ""}" data-p="${p.id}">${p.titulo}</button>`).join("")}<button type="button" class="${data === HOJE ? "on" : ""}" data-d="${HOJE}">Hoje</button><button type="button" class="${data === amanha ? "on" : ""}" data-d="${amanha}">Amanhã</button>`;
+  det.querySelectorAll("[data-p]").forEach(b => b.onpointerdown = ev => { ev.preventDefault(); escEscolha.periodo = b.dataset.p; desenharEscrita(); });
+  det.querySelectorAll("[data-d]").forEach(b => b.onpointerdown = ev => { ev.preventDefault(); escEscolha.data = b.dataset.d; desenharEscrita(); });
+}
+function adicionarEscrita(texto, periodoPadrao, escolha = {}) {
+  const r = lerTarefaEscrita(texto, periodoPadrao);
+  if (!r.texto) return false;
+  const per = escolha.periodo || r.periodo, data = escolha.data || r.data;
+  novaTarefa(r.texto, data, per);
+  ultimaTarefaId = tarefas[tarefas.length - 1].id;
+  mudou();
+  avisar(`✓ Entrou na ${NOME_PER[per]} ${data === HOJE ? "de hoje" : data === chaveDoDia(somarDias(hoje, 1)) ? "de amanhã" : ""}`);
+  return true;
+}
+document.getElementById("escTexto").addEventListener("input", desenharEscrita);
+document.getElementById("escTarefa").onsubmit = e => {
+  e.preventDefault(); const c = document.getElementById("escTexto");
+  if (adicionarEscrita(c.value, null, escEscolha)) { c.value = ""; escEscolha = { periodo: null, data: null }; desenharEscrita(); c.focus(); }
+};
+
+/* ---------- Meta de hoje (com temas) ---------- */
+const META_TEMAS = {
+  "Saúde": ["Caminhar 20 minutos depois do almoço.", "Beber 2 litros de água hoje.", "Comer uma fruta diferente.", "Dormir antes das 23h.", "Alongar 10 minutos ao acordar.", "Trocar o refrigerante por água com limão.", "Subir escada em vez do elevador.", "Fazer uma refeição sem tela."],
+  "Mente": ["Ler 10 páginas de um livro.", "Ficar 1 hora sem redes sociais.", "Meditar 5 minutos.", "Escrever 3 coisas boas do dia.", "Aprender uma palavra nova.", "Ouvir um podcast que te ensine algo.", "Dizer não para algo que te esgota.", "Desligar o celular 30 minutos antes de dormir."],
+  "Casa": ["Arrumar uma gaveta só.", "Lavar a louça logo depois de comer.", "Separar roupas para doar.", "Deixar a cama arrumada.", "Limpar a geladeira.", "Planejar o cardápio da semana.", "Tirar 5 coisas do lugar errado.", "Regar as plantas."],
+  "Dinheiro": ["Anotar todos os gastos de hoje.", "Ficar um dia sem gastar nada.", "Guardar R$ 10 hoje.", "Cancelar uma assinatura que não usa.", "Comparar o preço antes de comprar.", "Levar marmita em vez de pedir.", "Ver quanto falta para a sua meta.", "Vender algo parado em casa."],
+};
+const TEMAS_META = [["Surpresa", "✨ Surpresa"], ["Saúde", "Saúde"], ["Mente", "Mente"], ["Casa", "Casa"], ["Dinheiro", "Dinheiro"], ["minha", "✍️ A minha"]];
+function ligarMetaDia(caixa, d) {
+  const tema = d.metaTema || config.metaTema || "Surpresa";
+  const lista = tema === "Surpresa" || tema === "minha" ? MISSOES : META_TEMAS[tema];
+  if (d.missao === undefined) d.missao = numeroDoDia(HOJE + "m") % MISSOES.length;
+  const texto = tema === "minha" ? (d.metaPropria || "") : lista[d.missao % lista.length];
+  caixa.innerHTML = `<div class="md-tx" style="${d.missaoFeita ? "text-decoration:line-through;color:var(--suave)" : ""}">${tema === "minha" && !texto ? "" : seguro(texto)}</div>
+    ${tema === "minha" && !texto ? `<form class="adicionar md-minha"><input placeholder="Qual é a sua meta de hoje?"><button class="botao" type="submit">OK</button></form>` : ""}
+    <div class="chips md-temas">${TEMAS_META.map(([k, t]) => `<button type="button" class="${k === tema ? "on" : ""}" data-t="${k}">${t}</button>`).join("")}</div>
+    <div class="linha" style="margin-top:10px"><button class="botao md-feito" ${tema === "minha" && !texto ? "disabled" : ""}>${d.missaoFeita ? "✓ Feita!" : "Feito"}</button><button class="botao-leve md-outra">${tema === "minha" ? "Escrever outra" : "Outra"}</button></div>`;
+  caixa.querySelectorAll(".md-temas button").forEach(b => b.onclick = () => {
+    d.metaTema = config.metaTema = b.dataset.t; d.missaoFeita = false;
+    if (b.dataset.t !== "minha" && b.dataset.t !== "Surpresa") d.missao = numeroDoDia(HOJE + b.dataset.t) % META_TEMAS[b.dataset.t].length;
+    mudou();
+  });
+  const fm = caixa.querySelector(".md-minha");
+  if (fm) fm.onsubmit = e => { e.preventDefault(); const v = fm.querySelector("input").value.trim(); if (v) { d.metaPropria = v; d.missaoFeita = false; mudou(); } };
+  caixa.querySelector(".md-feito").onclick = () => { d.missaoFeita = !d.missaoFeita; if (d.missaoFeita) avisar("Meta de hoje feita! 🎯"); mudou(); };
+  caixa.querySelector(".md-outra").onclick = () => { if (tema === "minha") d.metaPropria = ""; else d.missao = d.missao + 1; d.missaoFeita = false; mudou(); };
+}
+
+/* ---------- Metas da semana ---------- */
+const SEM_IDEIAS = [["🏋️", "Treinar", 4, "vezes"], ["📖", "Ler", 100, "páginas"], ["😴", "Dormir antes das 23h", 7, "dias"], ["💧", "Beber 2 litros de água", 7, "dias"],
+  ["📚", "Estudar", 5, "dias"], ["🥗", "Comer em casa", 5, "dias"], ["🚶", "Caminhar", 3, "vezes"], ["📵", "Dia sem redes sociais", 2, "dias"], ["🙏", "Devocional", 7, "dias"]];
+let semNova = false;
+function semanaChave() { return chaveDoDia(diasDaSemanaAtual()[0]); }
+function passoSemanal(m) { return ["páginas", "minutos"].includes(m.unidade) && m.alvo >= 20 ? 10 : 1; }
+function desenharSemanais() {
+  const caixa = document.getElementById("semanais"); if (!caixa) return;
+  const k = semanaChave();
+  const batidas = semanais.filter(m => (m.feitos[k] || 0) >= m.alvo).length;
+  document.getElementById("semInfo").textContent = semanais.length ? `${batidas} de ${semanais.length} batidas` : "";
+  caixa.innerHTML = semanais.map(m => {
+    const n = m.feitos[k] || 0, pct = Math.min(100, Math.round(n / m.alvo * 100));
+    return `<div class="sm-li ${n >= m.alvo ? "ok" : ""}"><div class="sm-top"><span>${seguro(m.icone)} ${seguro(m.nome)}</span><small>${n} de ${m.alvo} ${seguro(m.unidade)}${n >= m.alvo ? " 🏆" : ""}</small></div>
+      <div class="sm-bar"><i style="width:${pct}%"></i></div>
+      <div class="sm-bts"><button data-menos="${m.id}" title="Tirar">−</button><button class="mais" data-mais="${m.id}">+${passoSemanal(m)}</button><button class="apagar" data-x="${m.id}" title="Apagar">✕</button></div></div>`;
+  }).join("") + (semNova ? `<div class="sm-nova"><div class="rot2">Escolha uma ideia</div><div class="chips">${SEM_IDEIAS.map((x, i) => `<button type="button" data-ideia="${i}">${x[0]} ${x[1]} ${x[3] === "dias" && x[2] === 7 ? "todo dia" : x[2] + " " + x[3]}</button>`).join("")}</div>
+      <div class="rot2" style="margin-top:12px">Ou escreva a sua</div>
+      <form class="sm-form"><input id="smNome" placeholder="Ex.: Correr" required><input id="smAlvo" type="number" min="1" value="3" inputmode="numeric"><select id="smUni"><option>vezes</option><option>dias</option><option>páginas</option><option>minutos</option><option>km</option></select><button class="botao" type="submit">Criar</button></form></div>`
+    : `<button class="v-add sm-add" type="button" id="smAbrir">+ nova meta da semana</button>`);
+  const nova = (icone, nome, alvo, unidade) => { semanais.push({ id: Date.now(), icone, nome, alvo: Math.max(1, Number(alvo) || 1), unidade, feitos: {} }); semNova = false; mudou(); avisar("Meta da semana criada 🎯"); };
+  caixa.querySelectorAll("[data-mais]").forEach(b => b.onclick = () => { const m = semanais.find(x => x.id == b.dataset.mais); const antes = m.feitos[k] || 0; m.feitos[k] = antes + passoSemanal(m); if (antes < m.alvo && m.feitos[k] >= m.alvo) avisar("🏆 Meta da semana batida!"); mudou(); });
+  caixa.querySelectorAll("[data-menos]").forEach(b => b.onclick = () => { const m = semanais.find(x => x.id == b.dataset.menos); m.feitos[k] = Math.max(0, (m.feitos[k] || 0) - passoSemanal(m)); mudou(); });
+  caixa.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { semanais = semanais.filter(x => x.id != b.dataset.x); mudou(); });
+  caixa.querySelectorAll("[data-ideia]").forEach(b => b.onclick = () => { const x = SEM_IDEIAS[b.dataset.ideia]; nova(x[0], x[1], x[2], x[3]); });
+  const ab = document.getElementById("smAbrir"); if (ab) ab.onclick = () => { semNova = true; desenharSemanais(); };
+  const f = caixa.querySelector(".sm-form");
+  if (f) f.onsubmit = e => { e.preventDefault(); const nome = document.getElementById("smNome").value.trim(); if (nome) nova(palpiteEmoji(nome, "🎯")[0], nome, document.getElementById("smAlvo").value, document.getElementById("smUni").value); };
+}
+
+/* ---------- Resumo de estudos ---------- */
+const EST_CATS = ["Faculdade", "Livros", "Cursos", "Concurso", "Idiomas", "Outros"];
+const EST_COMO = [["😊", "entendi bem"], ["🤔", "mais ou menos"], ["😵", "preciso rever"]];
+let estF = { cat: "Faculdade", min: 30, como: "😊" }, estFiltro = "Todos";
+function desenharEstudos() {
+  const cats = document.getElementById("estCats"); if (!cats) return;
+  cats.innerHTML = EST_CATS.map(c => `<button type="button" class="${c === estF.cat ? "on" : ""}" data-c="${c}">${c}</button>`).join("");
+  document.getElementById("estMin").innerHTML = [15, 30, 45, 60, 90, 120].map(m => `<button type="button" class="${m === estF.min ? "on" : ""}" data-m="${m}">⏱️ ${m < 60 ? m + " min" : Math.floor(m / 60) + "h" + (m % 60 ? String(m % 60) : "")}</button>`).join("");
+  document.getElementById("estComo").innerHTML = EST_COMO.map(([e, t]) => `<button type="button" class="${e === estF.como ? "on" : ""}" data-e="${e}">${e} ${t}</button>`).join("");
+  cats.querySelectorAll("button").forEach(b => b.onclick = () => { estF.cat = b.dataset.c; desenharEstudos(); });
+  document.querySelectorAll("#estMin button").forEach(b => b.onclick = () => { estF.min = Number(b.dataset.m); desenharEstudos(); });
+  document.querySelectorAll("#estComo button").forEach(b => b.onclick = () => { estF.como = b.dataset.e; desenharEstudos(); });
+  const mes = HOJE.slice(0, 7), minMes = estudos.filter(e => e.data.startsWith(mes)).reduce((s, e) => s + (e.min || 0), 0);
+  document.getElementById("estSub").textContent = estudos.length ? `${estudos.length} resumo${estudos.length > 1 ? "s" : ""} · ${Math.floor(minMes / 60)}h${minMes % 60 ? String(minMes % 60).padStart(2, "0") : ""} estudadas este mês` : "O que você estudou hoje, em poucas linhas.";
+  const usadas = [...new Set(estudos.map(e => e.cat))];
+  document.getElementById("estFiltros").innerHTML = estudos.length ? ["Todos", ...usadas].map(c => `<button class="${c === estFiltro ? "on" : ""}" data-f="${c}">${c}</button>`).join("") : "";
+  document.querySelectorAll("#estFiltros button").forEach(b => b.onclick = () => { estFiltro = b.dataset.f; desenharEstudos(); });
+  const lista = [...estudos].filter(e => estFiltro === "Todos" || e.cat === estFiltro).sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
+  const caixa = document.getElementById("estLista");
+  caixa.innerHTML = lista.length ? lista.map(e => `<div class="cartao est-c"><div class="est-t"><b>📚 ${seguro(e.titulo)}</b><button class="apagar" data-x="${e.id}" title="Apagar">✕</button></div>
+      <div class="est-tags"><span>${seguro(e.cat)}</span><span>${e.data === HOJE ? "hoje" : deChave(e.data).toLocaleDateString("pt-BR", { day: "numeric", month: "short" })}</span>${e.min ? `<span>⏱️ ${e.min} min</span>` : ""}${e.como ? `<span>${e.como}</span>` : ""}</div>
+      ${e.resumo ? `<p class="est-r">${seguro(e.resumo)}</p>` : ""}
+      ${e.aprendi && e.aprendi.length ? `<div class="est-ap">${e.aprendi.map((a, i) => `<div>${i + 1}. ${seguro(a)}</div>`).join("")}</div>` : ""}</div>`).join("")
+    : `<div class="cartao vazio">${estudos.length ? "Nada nesta categoria." : "Seus resumos aparecem aqui. Escreva o primeiro ao lado: é o jeito mais rápido de fixar o que estudou."}</div>`;
+  caixa.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { if (confirm("Apagar este resumo?")) { estudos = estudos.filter(x => x.id != b.dataset.x); mudou(); } });
+}
+document.getElementById("estSalvar").onclick = () => {
+  const titulo = document.getElementById("estTitulo").value.trim();
+  if (!titulo) { document.getElementById("estTitulo").focus(); avisar("Escreva o que você estudou"); return; }
+  const aprendi = [...document.querySelectorAll(".estAp")].map(i => i.value.trim()).filter(Boolean);
+  estudos.push({ id: Date.now(), data: HOJE, titulo, cat: estF.cat, resumo: document.getElementById("estTexto").value.trim(), aprendi, min: estF.min, como: estF.como });
+  if (document.getElementById("estRevisar").checked) novaTarefa("Revisar: " + titulo, chaveDoDia(somarDias(hoje, 3)), periodoAgora(), "🔁");
+  document.getElementById("estTitulo").value = ""; document.getElementById("estTexto").value = ""; document.querySelectorAll(".estAp").forEach(i => i.value = "");
+  mudou(); avisar(document.getElementById("estRevisar").checked ? "Resumo salvo 📚 Revisão marcada pra daqui a 3 dias" : "Resumo salvo 📚");
+};
+
+/* ---------- Devocional ---------- */
+const VERSICULOS = [
+  ["O choro pode durar uma noite, mas a alegria vem pela manhã.", "Salmos 30:5"], ["Tudo posso naquele que me fortalece.", "Filipenses 4:13"],
+  ["O Senhor é o meu pastor; nada me faltará.", "Salmos 23:1"], ["Entrega o teu caminho ao Senhor, confia nele, e ele tudo fará.", "Salmos 37:5"],
+  ["Não andeis ansiosos por coisa alguma.", "Filipenses 4:6"], ["Sede fortes e corajosos; não temais.", "Josué 1:9"],
+  ["Lançando sobre ele toda a vossa ansiedade, porque ele tem cuidado de vós.", "1 Pedro 5:7"], ["Os que esperam no Senhor renovarão as suas forças.", "Isaías 40:31"],
+  ["Deleita-te também no Senhor, e ele te concederá os desejos do teu coração.", "Salmos 37:4"], ["Este é o dia que o Senhor fez; regozijemo-nos e alegremo-nos nele.", "Salmos 118:24"],
+  ["Todas as coisas cooperam para o bem daqueles que amam a Deus.", "Romanos 8:28"], ["Vinde a mim, todos os que estais cansados, e eu vos aliviarei.", "Mateus 11:28"],
+  ["A tua palavra é lâmpada para os meus pés e luz para o meu caminho.", "Salmos 119:105"], ["O amor é paciente, o amor é bondoso.", "1 Coríntios 13:4"],
+  ["Buscai primeiro o Reino de Deus, e todas essas coisas vos serão acrescentadas.", "Mateus 6:33"], ["Em paz me deito e logo pego no sono.", "Salmos 4:8"],
+  ["O Senhor é a minha luz e a minha salvação; a quem temerei?", "Salmos 27:1"], ["Confia no Senhor de todo o teu coração.", "Provérbios 3:5"],
+  ["As misericórdias do Senhor se renovam a cada manhã.", "Lamentações 3:22-23"], ["Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia.", "Salmos 46:1"],
+  ["Aquietai-vos e sabei que eu sou Deus.", "Salmos 46:10"], ["Alegrai-vos sempre no Senhor.", "Filipenses 4:4"],
+  ["Eu sei os planos que tenho para vós: planos de paz, e não de mal.", "Jeremias 29:11"], ["Seja forte e corajoso; o Senhor estará contigo por onde andares.", "Josué 1:9"],
+  ["Ainda que eu ande pelo vale da sombra da morte, não temerei mal algum.", "Salmos 23:4"], ["Em tudo dai graças.", "1 Tessalonicenses 5:18"],
+  ["O Senhor pelejará por vós, e vós vos calareis.", "Êxodo 14:14"], ["Tudo tem o seu tempo determinado.", "Eclesiastes 3:1"],
+  ["Mil cairão ao teu lado, e dez mil à tua direita, mas tu não serás atingido.", "Salmos 91:7"], ["Clama a mim, e responder-te-ei.", "Jeremias 33:3"],
+];
+function devHoje() { return devocional[HOJE] = devocional[HOJE] || { fala: "", oracao: "", gratidao: ["", "", ""], feito: false }; }
+function desenharDevocional() {
+  const vs = document.getElementById("devVerso"); if (!vs) return;
+  const [txt, ref] = VERSICULOS[numeroDoDia(HOJE + "v") % VERSICULOS.length];
+  vs.textContent = `“${txt}”`; document.getElementById("devRef").textContent = ref;
+  const dv = devocional[HOJE] || { fala: "", oracao: "", gratidao: ["", "", ""], feito: false };
+  const seq = diasSeguidos(c => (devocional[c] || {}).feito);
+  document.getElementById("devSub").textContent = hoje.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }) + (seq ? ` · 🔥 ${seq} dia${seq > 1 ? "s" : ""} seguido${seq > 1 ? "s" : ""}` : "");
+  document.getElementById("devGratRot").textContent = config.perfil === "ele" ? "Sou grato por" : config.perfil === "ela" ? "Sou grata por" : "Sou grata(o) por";
+  const pf = (id, v) => { const el = document.getElementById(id); if (document.activeElement !== el) el.value = v || ""; };
+  pf("devFala", dv.fala); pf("devOracao", dv.oracao);
+  document.querySelectorAll(".devGrat").forEach((el, i) => { if (document.activeElement !== el) el.value = (dv.gratidao || [])[i] || ""; });
+  const bt = document.getElementById("devFeito");
+  bt.textContent = dv.feito ? "✓ Devocional feito hoje" : "✓ Marcar devocional feito"; bt.classList.toggle("feito", !!dv.feito);
+  const dias = Object.keys(devocional).filter(k => k < HOJE && (devocional[k].feito || devocional[k].fala || devocional[k].oracao)).sort().reverse().slice(0, 14);
+  document.getElementById("devHist").innerHTML = dias.length ? dias.map(k => { const x = devocional[k];
+    return `<details class="dev-h"><summary>${x.feito ? "✓" : "·"} ${deChave(k).toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "short" })}</summary>
+      ${x.fala ? `<p><b>Deus falou:</b> ${seguro(x.fala)}</p>` : ""}${x.oracao ? `<p><b>Oração:</b> ${seguro(x.oracao)}</p>` : ""}${(x.gratidao || []).filter(Boolean).length ? `<p><b>Gratidão:</b> ${x.gratidao.filter(Boolean).map(seguro).join(" · ")}</p>` : ""}</details>`; }).join("")
+    : '<div class="vazio">Os seus devocionais dos dias anteriores ficam guardados aqui.</div>';
+}
+function salvarDev() { gravar("devocional", devocional); if (typeof agendarSubida === "function") agendarSubida(); }
+document.getElementById("devFala").addEventListener("input", e => { devHoje().fala = e.target.value; salvarDev(); });
+document.getElementById("devOracao").addEventListener("input", e => { devHoje().oracao = e.target.value; salvarDev(); });
+document.querySelectorAll(".devGrat").forEach((el, i) => el.addEventListener("input", () => { const d = devHoje(); d.gratidao = d.gratidao || ["", "", ""]; d.gratidao[i] = el.value; salvarDev(); }));
+document.getElementById("devFeito").onclick = () => { const d = devHoje(); d.feito = !d.feito; if (d.feito) avisar("Devocional feito 🙏"); mudou(); };
+
 function desenharTudo() {
   desenharHoje(); desenharPerfilHoje(); desenharSemana(); desenharCalendario(); desenharHabitos();
-  desenharMetas(); desenharVisao(); desenharFinancas(); desenharListas();
+  desenharMetas(); desenharEstudos(); desenharDevocional(); desenharVisao(); desenharFinancas(); desenharListas();
   desenharBemEstar(); desenharPersonalizar(); verificarMedalhasNovas();
   colocarIcones();
 }
