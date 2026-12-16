@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="carregando">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
   <title>Minha Rotina</title>
   <!-- Para instalar como aplicativo no celular -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -911,7 +911,9 @@
     body.perfil-ele .v-bts button { color:#0b1a44; }
     /* Perfil "ela": rosa */
     body.perfil-ela .v-bts .lila { background:linear-gradient(100deg,#ff9fcd,#ffc4df 60%,#ffe1ee); box-shadow:0 10px 30px #ff9fcd55; }
-      /* ===== Frase do dia + afirmação (topo do Hoje) ===== */
+      /* Sem zoom quando toca rápido duas vezes (celular) */
+    html, body, button, a, input, label { touch-action:manipulation; }
+    /* ===== Frase do dia + afirmação (topo do Hoje) ===== */
     .v-frases { margin:4px 0 14px; }
     .vf-trilho { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:0; scrollbar-width:none; border-radius:24px; }
     .vf-trilho::-webkit-scrollbar { display:none; }
@@ -1010,9 +1012,9 @@
 <div class="veu" id="veu"></div>
 <div class="rapidos" id="rapidos">
   <button data-rapido="hoje" title="Hoje"><i data-ico="house"></i></button>
-  <button data-rapido="agua" title="+1 copo de água"><i data-ico="droplet"></i></button>
+  <button data-rapido="financas" title="Finanças"><i data-ico="wallet"></i></button>
   <button data-rapido="mais" class="mais" title="Adicionar"><i data-ico="plus"></i></button>
-  <button data-rapido="rotina" title="Rotina de hoje"><i data-ico="circle-check-big"></i></button>
+  <button data-rapido="estudos" title="Estudos"><i data-ico="graduation-cap"></i></button>
   <button data-rapido="semana" title="Minha semana"><i data-ico="calendar-range"></i></button>
 </div>
 <div class="flut" id="barraInstalar" hidden>
@@ -1073,7 +1075,7 @@
           <div class="v-sem" id="faixaSemana"></div>
           <div class="proximo" id="proximo"></div>
           <div class="v-agora" id="agora" data-widget="agora"></div>
-          <form class="v-esc" id="escTarefa" autocomplete="off"><span class="e" id="escEmoji">✍️</span><input id="escTexto" placeholder="Escreva uma tarefa e aperte Enter" enterkeyhint="done" aria-label="Escrever uma tarefa"><button type="submit" aria-label="Adicionar tarefa">↵</button></form>
+          <form class="v-esc" id="escTarefa" autocomplete="off"><span class="e" id="escEmoji">✍️</span><input id="escTexto" placeholder="Escreva uma tarefa…" enterkeyhint="done" aria-label="Escrever uma tarefa"><button type="submit" aria-label="Adicionar tarefa">↵</button></form>
           <div class="v-det" id="escDet" hidden></div>
           <div id="rotinaHoje" class="v-linha"></div>
           <div class="v-rev"><button class="mini" onclick="irPara('semana')">↺ Revisar a minha semana</button><span id="contagemHoje" class="info"></span></div>
@@ -3336,6 +3338,7 @@ document.querySelectorAll("[data-rapido]").forEach(b => b.onclick = () => {
     avisar(`💧 +1 copo · ${d.agua} de ${config.metaAgua}`);
   }
   if (acao === "semana") irPara("semana");
+  if (acao === "financas" || acao === "estudos") irPara(acao);
   if (acao === "rotina") {
     irPara("hoje");
     setTimeout(() => document.querySelector('[data-widget="rotina"]').scrollIntoView({ behavior: "smooth", block: "start" }), 120);
