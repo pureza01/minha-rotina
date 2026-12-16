@@ -922,6 +922,7 @@
     .vf-bts button { border:0; border-radius:99px; padding:9px 13px; background:var(--cor-clara); color:var(--texto); font:inherit; font-size:.85rem; cursor:pointer; box-shadow:inset 0 0 0 1px var(--aro); }
     .vf-bts button.ok { background:var(--destaque); color:var(--sobre-destaque); font-weight:800; box-shadow:none; }
     .vf-bts button.ok.feito { opacity:.75; }
+    .vf-bts button.zap { background:#25d366; color:#06331a; font-weight:700; box-shadow:none; }
     .vf-bts .fogo { margin-left:auto; font-size:.82rem; color:var(--suave); }
     .v-frases .dot2 { display:flex; gap:5px; justify-content:center; margin-top:8px; }
     .v-frases .dot2 i { width:6px; height:6px; border-radius:9px; background:var(--borda); cursor:pointer; transition:width .25s, background .25s; }
@@ -3863,18 +3864,56 @@ const AF_SUGESTOES = {
   "Trabalho": ["Eu termino o que começo.", "Eu sou capaz de aprender qualquer coisa.", "Minhas ideias têm valor.", "Eu faço um passo de cada vez, com foco."],
   "Fé": ["Deus está no controle da minha vida.", "Eu sou guiada(o) e protegida(o) todos os dias.", "O que é meu ninguém tira.", "Hoje eu confio mais e me preocupo menos."],
 };
+// Frases do dia diferentes pra ela e pra ele (quem não escolheu perfil vê as PENSAMENTOS)
+const FRASES_ELA = [
+  "Você não precisa dar conta de tudo hoje. Só do próximo passo.", "Mulher que se cuida inspira sem dizer nada.", "Seu ritmo é válido, mesmo quando é devagar.",
+  "Organizar a vida é um ato de carinho com o seu futuro.", "Você é a prioridade da sua própria agenda.", "Delicadeza também é força.",
+  "Descansar não é preguiça, é manutenção.", "A versão de você que você sonha está sendo construída hoje.", "Você floresce no seu tempo.",
+  "Cuide de você como cuida de quem você ama.", "Pequenos hábitos, grandes transformações.", "Nada muda se você não mudar. E você já começou.",
+  "Seja gentil com a mulher que está aprendendo.", "Você pode recomeçar quantas vezes precisar.", "Sua paz vale mais que a opinião dos outros.",
+  "Feito é melhor que perfeito.", "O mundo precisa da sua luz inteira, não pela metade.", "Hoje é um bom dia para se orgulhar de você.",
+  "Quem planta cuidado colhe tranquilidade.", "Seu corpo agradece cada escolha boa que você faz.", "Você é capaz de coisas que ainda nem imagina.",
+  "Não compare o seu capítulo 1 com o capítulo 20 de ninguém.", "Sua constância é mais bonita que qualquer perfeição.", "Ame o processo, não só o resultado.",
+  "Você merece a vida leve que está construindo.", "Um dia de cada vez, com coragem e carinho.", "Brilhe sem pedir licença.",
+  "A disciplina de hoje é a liberdade de amanhã.", "Você já venceu dias que achou que não ia vencer.", "Respira. Você está indo bem.",
+];
+const FRASES_ELE = [
+  "Disciplina é fazer o que precisa ser feito, mesmo sem vontade.", "Homem que cumpre o que promete a si mesmo não para.", "Foco no processo. O resultado vem.",
+  "Ninguém vai fazer por você. Levanta e vai.", "Constância vence talento que não treina.", "Cada dia é um treino pra versão mais forte de você.",
+  "Quem domina a rotina domina a vida.", "Não espere motivação. Crie o hábito.", "O cansaço passa. O orgulho de ter feito fica.",
+  "Seja o homem que a sua família pode confiar.", "Você não precisa ser o melhor. Precisa ser melhor que ontem.", "Pequenas vitórias todo dia constroem um vencedor.",
+  "Força não é só física. É continuar quando ninguém está vendo.", "Planeje como estrategista, execute como soldado.", "Dinheiro, saúde e paz: cuide dos três.",
+  "Desculpas não constroem nada.", "Seu futuro está sendo decidido nas escolhas de hoje.", "Faça o simples bem feito, todos os dias.",
+  "Quem acorda com propósito não perde o dia.", "Respeite o seu descanso. Guerreiro cansado erra.", "Mente forte, corpo forte, vida organizada.",
+  "Comece. A clareza vem no caminho.", "Seja duro com os hábitos e gentil com você.", "Grandes homens também começaram do zero.",
+  "Você é responsável pela energia que leva pros lugares.", "Trabalhe em silêncio. Deixe o resultado falar.", "Um passo firme vale mais que dez apressados.",
+  "Cuide do corpo. É o único lugar onde você vai morar a vida toda.", "Liderar começa por liderar a si mesmo.", "Hoje é dia de fazer acontecer.",
+];
+function frasesDoPerfil() { return config.perfil === "ela" ? FRASES_ELA : config.perfil === "ele" ? FRASES_ELE : PENSAMENTOS; }
+const AF_SUGESTOES_ELE = {
+  "Autoconfiança": ["Eu sou suficiente e capaz.", "Eu confio nas minhas decisões.", "Eu sou o homem que eu decidi ser.", "Meu valor não depende da opinião de ninguém."],
+  "Dinheiro": ["O dinheiro chega até mim de formas boas e honestas.", "Meu trabalho é valorizado e bem pago.", "Eu cuido bem de cada real que entra.", "Eu construo uma vida financeira sólida."],
+  "Saúde": ["Meu corpo é forte e eu cuido dele.", "Cada treino me deixa mais forte.", "Eu escolho a disciplina em vez da preguiça.", "Eu durmo bem e acordo com energia."],
+  "Trabalho": ["Eu termino o que começo.", "Eu sou capaz de aprender qualquer coisa.", "Minhas ideias têm valor.", "Eu faço um passo de cada vez, com foco."],
+  "Fé": ["Deus está no controle da minha vida.", "Eu sou guiado e protegido todos os dias.", "O que é meu ninguém tira.", "Hoje eu confio mais e me preocupo menos."],
+};
+function afSugestoes() {
+  if (config.perfil === "ele") return AF_SUGESTOES_ELE;
+  if (config.perfil === "ela") return { ...AF_SUGESTOES, "Fé": AF_SUGESTOES["Fé"].map(t => t.replace("guiada(o) e protegida(o)", "guiada e protegida")) };
+  return AF_SUGESTOES;
+}
 let afTema = "Amor-próprio", frasesIdx = 0;
 function desenharFrases(d) {
   const box = document.getElementById("frasesDia"); if (!box) return;
   const trilhoAntes = box.querySelector(".vf-trilho"); if (trilhoAntes && trilhoAntes.clientWidth) frasesIdx = Math.round(trilhoAntes.scrollLeft / trilhoAntes.clientWidth);
-  const frase = PENSAMENTOS[numeroDoDia(HOJE) % PENSAMENTOS.length];
+  const lf = frasesDoPerfil(), frase = lf[numeroDoDia(HOJE) % lf.length];
   const afs = config.afirmacoes || [];
   const iA = afs.length ? (d.afIdx ?? numeroDoDia(HOJE + "a")) % afs.length : -1;
   const salva = (config.frasesSalvas || []).includes(frase);
   const seq = diasSeguidos(c => (diario[c] || {}).afirmou);
   box.innerHTML = `<div class="vf-trilho">
     <div class="vf-slide"><small>✨ Frase do dia</small><q class="serifa">${seguro(frase)}</q>
-      <div class="vf-bts"><button data-vf="salvar">${salva ? "💗 Salva" : "🤍 Salvar"}</button><button data-vf="mandar">↗ Mandar pra amiga</button></div></div>
+      <div class="vf-bts"><button data-vf="salvar">${salva ? (config.perfil === "ele" ? "💙 Salva" : "💗 Salva") : "🤍 Salvar"}</button><button data-vf="mandar" class="zap">💬 Compartilhar no WhatsApp</button></div></div>
     <div class="vf-slide af">${iA < 0
       ? `<small>Sua afirmação</small><q class="serifa">Escreva uma frase sua, no presente. Ela aparece aqui todo dia.</q><div class="vf-bts"><button class="ok" data-vf="editar">✏️ Escrever a minha</button></div>`
       : `<small>Sua afirmação de hoje</small><q class="serifa">${seguro(afs[iA])}</q><div class="vf-bts"><button class="ok ${d.afirmou ? "feito" : ""}" data-vf="afirmei">${d.afirmou ? "✓ Afirmado" : "✓ Afirmei"}</button><button data-vf="outra" title="Outra afirmação">↻</button><button data-vf="editar" title="Minhas afirmações">✏️</button>${seq ? `<span class="fogo">🔥 ${seq} dia${seq > 1 ? "s" : ""}</span>` : ""}</div>`}</div>
@@ -3888,10 +3927,10 @@ function desenharFrases(d) {
     const a = b.dataset.vf;
     if (a === "salvar") { const s = config.frasesSalvas = config.frasesSalvas || []; if (s.includes(frase)) s.splice(s.indexOf(frase), 1); else { s.push(frase); avisar("💗 Frase salva"); } mudou(); }
     if (a === "mandar") {
-      const txt = `“${frase}” ✨`;
-      try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); avisar("Frase copiada. É só colar no WhatsApp 💬"); } } catch (e) {}
+      const txt = `“${frase}” ✨\n\nFrase do dia do app Minha Rotina`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
     }
-    if (a === "afirmei") { d.afirmou = !d.afirmou; if (d.afirmou) avisar("Afirmado! 💗"); mudou(); }
+    if (a === "afirmei") { d.afirmou = !d.afirmou; if (d.afirmou) avisar(config.perfil === "ele" ? "Afirmado! 💪" : "Afirmado! 💗"); mudou(); }
     if (a === "outra") { d.afIdx = iA + 1; d.afirmou = false; mudou(); }
     if (a === "editar") { desenharAfirm(); abrirPainel("painelAfirm", true); }
   });
@@ -3901,8 +3940,9 @@ function desenharAfirm() {
   const d = dia(), iA = afs.length ? (d.afIdx ?? numeroDoDia(HOJE + "a")) % afs.length : -1;
   document.getElementById("afLista").innerHTML = afs.length ? afs.map((t, i) => `<div class="af-li ${i === iA ? "hj" : ""}"><span class="serifa">${seguro(t)}</span>${i === iA ? "<small>hoje</small>" : ""}<button class="apagar" data-i="${i}" title="Apagar">✕</button></div>`).join("")
     : '<div class="vazio" style="padding:8px 0">Nenhuma ainda. Escreva abaixo ou toque numa sugestão.</div>';
-  document.getElementById("afTemas").innerHTML = Object.keys(AF_SUGESTOES).map(t => `<button type="button" class="${t === afTema ? "on" : ""}" data-t="${t}">${t}</button>`).join("");
-  document.getElementById("afSug").innerHTML = AF_SUGESTOES[afTema].filter(s => !afs.includes(s)).map(s => `<button type="button" class="af-sg">${seguro(s)}<i>+</i></button>`).join("") || '<div class="info">Você já usou todas deste tema. 💗</div>';
+  const SUG = afSugestoes(); if (!SUG[afTema]) afTema = Object.keys(SUG)[0];
+  document.getElementById("afTemas").innerHTML = Object.keys(SUG).map(t => `<button type="button" class="${t === afTema ? "on" : ""}" data-t="${t}">${t}</button>`).join("");
+  document.getElementById("afSug").innerHTML = SUG[afTema].filter(s => !afs.includes(s)).map(s => `<button type="button" class="af-sg">${seguro(s)}<i>+</i></button>`).join("") || '<div class="info">Você já usou todas deste tema. 💗</div>';
   document.querySelectorAll("#afLista [data-i]").forEach(b => b.onclick = () => { afs.splice(Number(b.dataset.i), 1); mudou(); desenharAfirm(); });
   document.querySelectorAll("#afTemas button").forEach(b => b.onclick = () => { afTema = b.dataset.t; desenharAfirm(); });
   document.querySelectorAll("#afSug .af-sg").forEach(b => b.onclick = () => { afs.push(b.firstChild.textContent); mudou(); desenharAfirm(); });
