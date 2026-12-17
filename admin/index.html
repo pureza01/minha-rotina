@@ -61,9 +61,10 @@ h2 span{font-weight:500;color:#8a7c98;font-size:12px}
 <!-- Tela de entrar: só o e-mail do dono consegue ver os números -->
 <div class="entrar" id="telaEntrar" hidden>
   <h1>Painel Minha Rotina</h1>
-  <div id="passoEmail"><p>Digite o seu e-mail para receber o código.</p>
+  <div id="passoEmail"><p>Entre com o seu e-mail e a sua senha do app.</p>
     <input id="email" type="email" autocomplete="email" placeholder="seu e-mail">
-    <button id="btEnviar">Receber código</button></div>
+    <input id="senha" type="password" autocomplete="current-password" placeholder="sua senha" style="margin-top:10px">
+    <button id="btEnviar">Entrar</button></div>
   <div id="passoCodigo" hidden><p>Mandamos um código de 6 números para <b id="emailTxt"></b>.</p>
     <input id="codigo" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
     <button id="btEntrar">Entrar</button><button class="link" id="btVoltar">Trocar e-mail</button></div>
@@ -129,12 +130,13 @@ function telaEntrar(passo, erro) {
   $("erroEntrar").textContent = erro || "";
 }
 $("btEnviar").onclick = async () => {
-  const email = $("email").value.trim().toLowerCase(); if (!email) return;
+  const email = $("email").value.trim().toLowerCase(), senha = $("senha").value; if (!email || !senha) return;
   $("btEnviar").disabled = true; $("erroEntrar").textContent = "";
-  try { await nuvem("/auth/v1/otp", { method: "POST", body: { email, create_user: false }, semToken: true }); $("emailTxt").textContent = email; telaEntrar("codigo"); $("codigo").focus(); }
-  catch (e) { $("erroEntrar").textContent = e.status === 429 ? "Muitos pedidos seguidos. Espere 1 minuto." : "Não deu para enviar o código."; }
+  try { guardar(await nuvem("/auth/v1/token?grant_type=password", { method: "POST", body: { email, password: senha }, semToken: true })); $("senha").value = ""; await carregar(); }
+  catch (e) { $("erroEntrar").textContent = e.status === 429 ? "Muitas tentativas seguidas. Espere 1 minuto." : (e.status === 400 ? "E-mail ou senha errados. Crie a sua senha no app, em Primeiro acesso." : "Sem conexão agora. Tente de novo."); }
   $("btEnviar").disabled = false;
 };
+$("senha").onkeydown = e => { if (e.key === "Enter") $("btEnviar").click(); };
 $("btEntrar").onclick = async () => {
   $("btEntrar").disabled = true;
   try { guardar(await nuvem("/auth/v1/verify", { method: "POST", body: { type: "email", email: $("email").value.trim().toLowerCase(), token: $("codigo").value.trim() }, semToken: true })); await carregar(); }

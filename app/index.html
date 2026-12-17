@@ -814,6 +814,14 @@
     .ac-bt2 { border:1.5px solid rgba(255,255,255,.2); background:none; color:#fff; border-radius:99px; padding:15px; font:inherit; font-weight:700; margin-top:10px; cursor:pointer; }
     .ac-mini { text-align:center; font-size:.88rem; opacity:.7; margin-top:14px; }
     .ac-mini button, .ac-mini a { background:none; border:0; color:#f6c1d4; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; }
+    .ac-seg { display:grid; grid-template-columns:1fr 1fr; background:rgba(0,0,0,.25); border-radius:99px; padding:4px; margin:0 0 22px; }
+    .ac-seg button { border:0; background:none; color:#fff; font:inherit; font-weight:700; padding:11px; border-radius:99px; opacity:.7; cursor:pointer; }
+    .ac-seg button.on { background:rgba(255,255,255,.14); opacity:1; }
+    .ac-senha { position:relative; } .ac-senha input { padding-right:76px !important; }
+    .ac-senha button { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:0; font:inherit; font-size:.85rem; font-weight:700; color:#f6c1d4; cursor:pointer; padding:6px; }
+    .ac-dica { font-size:.82rem; opacity:.6; margin-top:6px; }
+    .ac-esq { display:block; text-align:right; font-size:.85rem; font-weight:700; color:#f6c1d4; margin-top:10px; text-decoration:none; }
+    .ac-esq[hidden] { display:none; }
     .ac-erro { color:#ffb0b0; font-size:.9rem; margin-top:10px; min-height:1.2em; }
     .ac-cod { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
     .ac-cod input { text-align:center; font-size:1.6rem !important; font-weight:800; padding:14px 0 !important; min-height:60px; }
@@ -1503,10 +1511,15 @@
 <div class="acesso" id="acesso" hidden><div class="ac-in">
   <div data-tela="email">
     <div class="ac-lg">✓</div>
-    <h2>Bem-vinda(o) à<br>Minha Rotina</h2>
-    <p>Entre com o e-mail que você usou na compra. Sem senha: a gente manda um código.</p>
-    <form id="acFormEmail"><label for="acEmail">Seu e-mail</label><input id="acEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required>
-    <button class="ac-bt" id="acEnviar" type="submit" style="width:100%">Receber código</button></form>
+    <h2 id="acTit">Que bom te ver<br>de novo</h2>
+    <p id="acTxt">Entre com o e-mail da compra e a sua senha.</p>
+    <div class="ac-seg"><button type="button" data-modo="entrar" class="on">Entrar</button><button type="button" data-modo="primeiro">Primeiro acesso</button></div>
+    <form id="acFormEmail"><label for="acEmail">E-mail da compra</label><input id="acEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required>
+    <label for="acSenha" id="acSenhaRot" style="margin-top:16px">Senha</label>
+    <div class="ac-senha"><input id="acSenha" type="password" autocomplete="current-password" placeholder="sua senha" minlength="6" required><button type="button" id="acMostrar">mostrar</button></div>
+    <div class="ac-dica" id="acDica" hidden>Pelo menos 6 letras ou números.</div>
+    <a class="ac-esq" id="acEsqueci" href="mailto:contato@minharotinaapp.com.br?subject=Esqueci%20minha%20senha%20do%20Minha%20Rotina">Esqueci a senha</a>
+    <button class="ac-bt" id="acEnviar" type="submit" style="width:100%">Entrar</button></form>
     <div class="ac-erro" id="acErro1"></div>
     <div style="margin-top:auto"></div>
     <div class="ac-mini">Ainda não tem acesso? <a id="acVerPlanos" href="#" target="_blank" rel="noopener">Ver planos</a></div>
@@ -3819,7 +3832,7 @@ function ligarPerfil(c) {
 const NUVEM = { url: "https://ikchdltrocuqfqbvgjob.supabase.co", chave: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlrY2hkbHRyb2N1cWZxYnZnam9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDgwOTYsImV4cCI6MjExMjkyNDA5Nn0.lvprWBaCQxkAQ69IJ5YbqdBFIku-tgkXl9OyRPf5I4E" };  // projeto minha-rotina no Supabase (chave pública "anon")
 const LINKS_PAGAR = { anual: "https://pay.kiwify.com.br/YPilExb", mensal: "https://pay.kiwify.com.br/bkjUoPE", planos: "https://minharotinaapp.com.br/#preco", gerenciar: "" };  // links da Kiwify
 const CHAVES_DADOS = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "financas", "listas", "visao", "contadores", "desafios", "blocos", "config", "notas", "semanais", "estudos", "devocional", "pessoas"];
-const LOGIN_ATIVO = false;   // false = app aberto pra todos (sem login). Mudar pra true quando o e-mail do código e a Kiwify estiverem prontos.
+const LOGIN_ATIVO = false;   // false = app aberto pra todos (sem login). true = só entra quem assinou (e-mail e senha).
 const loginLigado = () => LOGIN_ATIVO && !!(NUVEM.url && NUVEM.chave);
 let sessao = ler("sessao", null), assinatura = ler("assinatura", null);
 
@@ -3862,14 +3875,49 @@ function telaAcesso(nome) {
 let planoEscolhido = "anual", esperaReenvio = null;
 function prepararTelasAcesso() {
   document.getElementById("acVerPlanos").href = LINKS_PAGAR.planos || LINKS_PAGAR.anual || "#";
+  let modoAcesso = "entrar";
+  const mudarModo = m => {
+    modoAcesso = m; const primeiro = m === "primeiro";
+    document.querySelectorAll(".ac-seg button").forEach(b => b.classList.toggle("on", b.dataset.modo === m));
+    document.getElementById("acTit").innerHTML = primeiro ? "Seu primeiro<br>acesso" : "Que bom te ver<br>de novo";
+    document.getElementById("acTxt").textContent = primeiro ? "Use o mesmo e-mail que você usou na compra e crie uma senha." : "Entre com o e-mail da compra e a sua senha.";
+    document.getElementById("acSenhaRot").textContent = primeiro ? "Crie uma senha" : "Senha";
+    document.getElementById("acSenha").autocomplete = primeiro ? "new-password" : "current-password";
+    document.getElementById("acDica").hidden = !primeiro; document.getElementById("acEsqueci").hidden = primeiro;
+    document.getElementById("acEnviar").textContent = primeiro ? "Criar acesso e entrar" : "Entrar";
+    document.getElementById("acErro1").textContent = "";
+  };
+  document.querySelectorAll(".ac-seg button").forEach(b => b.onclick = () => mudarModo(b.dataset.modo));
+  document.getElementById("acMostrar").onclick = () => { const s = document.getElementById("acSenha"), ver = s.type === "password"; s.type = ver ? "text" : "password"; document.getElementById("acMostrar").textContent = ver ? "esconder" : "mostrar"; };
   document.getElementById("acFormEmail").onsubmit = async ev => {
     ev.preventDefault();
-    const bt = document.getElementById("acEnviar"), erro = document.getElementById("acErro1"), email = document.getElementById("acEmail").value.trim().toLowerCase();
-    if (!email) return;
-    bt.disabled = true; bt.textContent = "Enviando…"; erro.textContent = "";
-    try { await nuvem("/auth/v1/otp", { method: "POST", body: { email, create_user: true }, semToken: true }); sessao = null; document.getElementById("acEmail").value = email; telaAcesso("codigo"); contarReenvio(); }
-    catch (e) { erro.textContent = e.status === 429 ? "Muitos pedidos seguidos. Espere 1 minuto e tente de novo." : "Não deu para enviar o código. Confira o e-mail e a internet."; }
-    bt.disabled = false; bt.textContent = "Receber código";
+    const bt = document.getElementById("acEnviar"), erro = document.getElementById("acErro1");
+    const email = document.getElementById("acEmail").value.trim().toLowerCase(), senha = document.getElementById("acSenha").value;
+    if (!email || !senha) return;
+    if (senha.length < 6) { erro.textContent = "A senha precisa ter pelo menos 6 letras ou números."; return; }
+    const texto = bt.textContent; bt.disabled = true; bt.textContent = modoAcesso === "primeiro" ? "Criando…" : "Entrando…"; erro.textContent = "";
+    try {
+      let j;
+      if (modoAcesso === "primeiro") {
+        j = await nuvem("/auth/v1/signup", { method: "POST", body: { email, password: senha }, semToken: true });
+        if (!j || !j.access_token) { erro.textContent = "Não deu para criar o acesso agora. Fale com a gente: contato@minharotinaapp.com.br"; throw null; }
+      } else {
+        j = await nuvem("/auth/v1/token?grant_type=password", { method: "POST", body: { email, password: senha }, semToken: true });
+      }
+      guardarSessao(j); sessao.email = sessao.email || email; gravar("sessao", sessao);
+      document.getElementById("acSenha").value = "";
+      await depoisDeEntrar();
+    } catch (e) {
+      if (e) {
+        const m = String(e.message || "").toLowerCase();
+        if (modoAcesso === "primeiro" && (e.status === 422 || m.includes("already"))) erro.textContent = "Esse e-mail já tem senha. Toque em Entrar. Se esqueceu, use Esqueci a senha.";
+        else if (modoAcesso === "primeiro" && m.includes("password")) erro.textContent = "Senha fraca. Use pelo menos 6 letras ou números.";
+        else if (e.status === 400 || m.includes("invalid")) erro.textContent = "E-mail ou senha errados. Se é a sua primeira vez, toque em Primeiro acesso.";
+        else if (e.status === 429) erro.textContent = "Muitas tentativas seguidas. Espere 1 minuto e tente de novo.";
+        else erro.textContent = "Sem conexão agora. Tente de novo em instantes.";
+      }
+    }
+    bt.disabled = false; bt.textContent = texto;
   };
   const caixas = [...document.querySelectorAll("#acCod input")];
   const codigo = () => caixas.map(c => c.value).join("");
@@ -3895,7 +3943,6 @@ function prepararTelasAcesso() {
     delete bt.dataset.ocupado; bt.textContent = "Entrar"; bt.disabled = codigo().length !== 6;
   };
   document.getElementById("acTrocar").onclick = () => telaAcesso("email");
-  document.getElementById("acReenviar").onclick = () => document.getElementById("acFormEmail").requestSubmit();
   document.querySelectorAll(".ac-plano").forEach(b => b.onclick = () => { planoEscolhido = b.dataset.plano; document.querySelectorAll(".ac-plano").forEach(x => x.classList.toggle("on", x === b)); ajustarAssinar(); });
   ajustarAssinar();
   document.getElementById("acConferir").onclick = async () => {
@@ -3927,7 +3974,7 @@ async function depoisDeEntrar() {
 function sairDaConta() {
   if (sessao) nuvem("/auth/v1/logout", { method: "POST" }).catch(() => {});
   sessao = null; assinatura = null; localStorage.removeItem("sessao"); localStorage.removeItem("assinatura");
-  document.getElementById("acEmail").value = "";
+  document.getElementById("acEmail").value = ""; const sn = document.getElementById("acSenha"); if (sn) sn.value = "";
   telaAcesso("email");
 }
 
