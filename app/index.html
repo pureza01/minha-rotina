@@ -3819,7 +3819,7 @@ function ligarPerfil(c) {
 const NUVEM = { url: "https://ikchdltrocuqfqbvgjob.supabase.co", chave: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlrY2hkbHRyb2N1cWZxYnZnam9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDgwOTYsImV4cCI6MjExMjkyNDA5Nn0.lvprWBaCQxkAQ69IJ5YbqdBFIku-tgkXl9OyRPf5I4E" };  // projeto minha-rotina no Supabase (chave pública "anon")
 const LINKS_PAGAR = { anual: "https://pay.kiwify.com.br/YPilExb", mensal: "https://pay.kiwify.com.br/bkjUoPE", planos: "https://minharotinaapp.com.br/#preco", gerenciar: "" };  // links da Kiwify
 const CHAVES_DADOS = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "financas", "listas", "visao", "contadores", "desafios", "blocos", "config", "notas", "semanais", "estudos", "devocional", "pessoas"];
-const LOGIN_ATIVO = false;   // false = app aberto pra todos (sem login). Mudar pra true quando o e-mail do código e a Kiwify estiverem prontos.
+const LOGIN_ATIVO = true;    // false = app aberto pra todos (sem login). Mudar pra true quando o e-mail do código e a Kiwify estiverem prontos.
 const loginLigado = () => LOGIN_ATIVO && !!(NUVEM.url && NUVEM.chave);
 let sessao = ler("sessao", null), assinatura = ler("assinatura", null);
 
@@ -3838,7 +3838,10 @@ async function renovarSessao() {
   const j = await nuvem("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: sessao.refresh_token }, semToken: true });
   guardarSessao(j); return true;
 }
+// Acesso grátis (dono e família): entram sem assinatura na Kiwify
+const ACESSO_LIVRE = ["eusouigorcontato@outlook.com"];
 async function conferirAssinatura() {
+  if (sessao && ACESSO_LIVRE.includes(String(sessao.email || "").toLowerCase())) { assinatura = { status: "ativa", plano: "Livre", conferido: Date.now() }; gravar("assinatura", assinatura); return true; }
   const l = await nuvem("/rest/v1/assinaturas?select=status,plano,renova_em&limit=1");
   assinatura = l && l[0] ? { ...l[0], conferido: Date.now() } : { status: "nenhuma", conferido: Date.now() };
   gravar("assinatura", assinatura);
