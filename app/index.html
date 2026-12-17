@@ -3832,7 +3832,7 @@ function ligarPerfil(c) {
 const NUVEM = { url: "https://ikchdltrocuqfqbvgjob.supabase.co", chave: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlrY2hkbHRyb2N1cWZxYnZnam9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDgwOTYsImV4cCI6MjExMjkyNDA5Nn0.lvprWBaCQxkAQ69IJ5YbqdBFIku-tgkXl9OyRPf5I4E" };  // projeto minha-rotina no Supabase (chave pública "anon")
 const LINKS_PAGAR = { anual: "https://pay.kiwify.com.br/YPilExb", mensal: "https://pay.kiwify.com.br/bkjUoPE", planos: "https://minharotinaapp.com.br/#preco", gerenciar: "" };  // links da Kiwify
 const CHAVES_DADOS = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "financas", "listas", "visao", "contadores", "desafios", "blocos", "config", "notas", "semanais", "estudos", "devocional", "pessoas"];
-const LOGIN_ATIVO = false;   // false = app aberto pra todos (sem login). true = só entra quem assinou (e-mail e senha).
+const LOGIN_ATIVO = true;    // false = app aberto pra todos (sem login). true = só entra quem assinou (e-mail e senha).
 const loginLigado = () => LOGIN_ATIVO && !!(NUVEM.url && NUVEM.chave);
 let sessao = ler("sessao", null), assinatura = ler("assinatura", null);
 
