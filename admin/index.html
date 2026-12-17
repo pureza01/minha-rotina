@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Painel Minha Rotina</title>
+<link rel="icon" href="../app/icones/favicon.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f6f3f9;color:#1d1426;padding:18px 16px 40px}
+.topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.topo h1{font-size:20px;font-weight:700}
+.topo small{display:block;color:#7a6c88;font-size:12px;font-weight:500;margin-top:2px}
+.selo{font-size:11px;background:#eadff7;color:#5b3a8a;padding:5px 9px;border-radius:99px;display:flex;gap:5px;align-items:center}
+.grade{display:grid;gap:12px}
+.cart{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 0 #e7e0ee}
+.grande{background:#170d21;color:#fff}
+.grande .num{font-size:54px;font-weight:700;letter-spacing:-1px;line-height:1}
+.grande p{color:#cbb8e6;font-size:14px;margin-top:6px}
+.grande .sub{display:flex;gap:18px;margin-top:14px;font-size:13px;color:#e8dcf8}
+.grande .sub b{font-size:17px;display:block;color:#fff}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini .cart .v{font-size:24px;font-weight:700;margin-top:4px}
+.mini .cart .l{font-size:13px;color:#7a6c88}
+.mini .cart .d{font-size:12px;margin-top:4px;color:#2f8a57}
+.mini .cart .d.ruim{color:#c0435a}
+h2{font-size:15px;font-weight:650;margin-bottom:10px;display:flex;justify-content:space-between}
+h2 span{font-weight:500;color:#8a7c98;font-size:12px}
+.barras{display:flex;align-items:flex-end;gap:3px;height:80px}
+.barras i{flex:1;background:#b78bf0;border-radius:3px 3px 0 0}
+.barras i.c{background:#f3a4bf}
+.leg{display:flex;gap:14px;font-size:12px;color:#7a6c88;margin-top:8px}
+.leg b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.lin{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f0eaf5;font-size:14px}
+.lin:first-of-type{border-top:0}
+.av{width:30px;height:30px;border-radius:50%;background:#eadff7;color:#5b3a8a;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.lin .q{flex:1;min-width:0}.lin .q small{display:block;color:#8a7c98;font-size:12px}
+.tag{font-size:11px;padding:3px 7px;border-radius:6px;background:#f1ecf6;color:#5b3a8a}
+.tag.an{background:#e3f4ea;color:#2f7a4c}
+.quando{font-size:12px;color:#8a7c98;width:62px;text-align:right}
+.alerta .lin .av{background:#fde4ea;color:#b23a55}
+.plano{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:6px 0 8px}
+.plano i:first-child{background:#170d21;width:62%}.plano i:last-child{background:#b78bf0;width:38%}
+.kiwi{display:block;text-align:center;padding:13px;border-radius:12px;border:1.5px solid #d9cce8;color:#3d2a55;font-weight:600;font-size:14px;text-decoration:none;background:#fff}
+.nota{font-size:11px;color:#9a8ca8;text-align:center;margin-top:12px}
+@media(min-width:900px){
+ body{padding:28px 40px}
+ .grade{grid-template-columns:1fr 1fr 1fr;grid-template-areas:"g m m" "b b c" "l l c"}
+ .grande{grid-area:g}.mini{grid-area:m}.graf{grid-area:b}.lista{grid-area:l}.alerta{grid-area:c}
+ .kiwi{display:none}.kiwi-topo{display:inline-block!important}
+ .barras{height:120px}
+}
+
+.entrar{max-width:360px;margin:12vh auto 0;text-align:center}
+.entrar h1{font-size:22px;margin-bottom:6px}.entrar p{color:#7a6c88;font-size:14px;margin-bottom:18px}
+.entrar input{width:100%;font-size:17px;padding:13px 14px;border-radius:12px;border:1.5px solid #d9cce8;margin-bottom:10px;background:#fff;text-align:center}
+.entrar button,.sair{width:100%;font-size:15px;font-weight:600;padding:13px;border-radius:12px;border:0;background:#170d21;color:#fff;cursor:pointer}
+.entrar button:disabled{opacity:.5}
+.erro{color:#c0435a;font-size:13px;min-height:18px;margin-top:8px}
+.link{background:none!important;color:#5b3a8a!important;font-weight:500!important;margin-top:6px}
+.vazio{color:#9a8ca8;font-size:13px;padding:8px 0}
+.sair{background:none;color:#7a6c88;font-weight:500;font-size:13px;margin-top:10px}
+</style></head><body>
+
+<!-- Tela de entrar: só o e-mail do dono consegue ver os números -->
+<div class="entrar" id="telaEntrar" hidden>
+  <h1>Painel Minha Rotina</h1>
+  <div id="passoEmail"><p>Digite o seu e-mail para receber o código.</p>
+    <input id="email" type="email" autocomplete="email" placeholder="seu e-mail">
+    <button id="btEnviar">Receber código</button></div>
+  <div id="passoCodigo" hidden><p>Mandamos um código de 6 números para <b id="emailTxt"></b>.</p>
+    <input id="codigo" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+    <button id="btEntrar">Entrar</button><button class="link" id="btVoltar">Trocar e-mail</button></div>
+  <div class="erro" id="erroEntrar"></div>
+</div>
+
+<div id="painel" hidden>
+<div class="topo"><div><h1>Painel Minha Rotina</h1><small id="dataHoje"></small></div>
+ <div style="display:flex;gap:10px;align-items:center"><a class="kiwi-topo" href="https://dashboard.kiwify.com.br/" target="_blank" rel="noopener" style="display:none;font-size:13px;color:#3d2a55;font-weight:600;text-decoration:none;border:1.5px solid #d9cce8;padding:6px 12px;border-radius:99px;background:#fff">Abrir a Kiwify</a><div class="selo">🔒 Só você vê</div></div></div>
+<div class="grade">
+ <div class="cart grande">
+  <p style="margin:0 0 8px;color:#cbb8e6">Assinantes ativos agora</p>
+  <div class="num" id="nAtivos">–</div>
+  <p id="nNovos"></p>
+  <div class="sub"><div><b id="nAnual">–</b>no anual</div><div><b id="nMensal">–</b>no mensal</div><div><b id="nVencer">–</b>cancelaram e usam até vencer</div></div>
+ </div>
+ <div class="mini">
+  <div class="cart"><div class="l" id="rotReceita">Receita do mês</div><div class="v" id="nReceita">–</div><div class="d">estimada, já sem a taxa da Kiwify</div></div>
+  <div class="cart"><div class="l">Entraram no app hoje</div><div class="v" id="nHoje">–</div><div class="d" id="nHojeDe"></div></div>
+  <div class="cart"><div class="l">Cancelamentos no mês</div><div class="v" id="nCanc">–</div><div class="d ruim" id="nReemb"></div></div>
+  <div class="cart"><div class="l">Sumidos há 7+ dias</div><div class="v" id="nSumidos">–</div><div class="d ruim">podem cancelar</div></div>
+ </div>
+ <div class="cart graf">
+  <h2>Vendas por dia <span>últimos 30 dias</span></h2>
+  <div class="barras" id="barras"></div>
+  <div class="leg"><span><b style="background:#b78bf0"></b>vendas</span><span><b style="background:#f3a4bf"></b>cancelamentos</span></div>
+ </div>
+ <div class="cart lista">
+  <h2>Últimos acessos <span>quem abriu o app</span></h2>
+  <div id="listaAcessos"></div>
+ </div>
+ <div class="cart alerta">
+  <h2>Cancelaram <span id="mesNome"></span></h2>
+  <div id="listaCanc"></div>
+ </div>
+ <a class="kiwi" href="https://dashboard.kiwify.com.br/" target="_blank" rel="noopener">Abrir as vendas na Kiwify</a>
+</div>
+<button class="sair" id="btSair">Sair do painel</button>
+</div>
+
+<script>
+const NUVEM = { url: "https://ikchdltrocuqfqbvgjob.supabase.co", chave: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlrY2hkbHRyb2N1cWZxYnZnam9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDgwOTYsImV4cCI6MjExMjkyNDA5Nn0.lvprWBaCQxkAQ69IJ5YbqdBFIku-tgkXl9OyRPf5I4E" };
+const LIQUIDO = { anual: 199 * (1 - 0.0899) - 2.49, mensal: 24.90 * (1 - 0.0899) - 2.49 };  // preço menos a taxa da Kiwify (8,99% + R$ 2,49)
+const $ = id => document.getElementById(id);
+let sessao = JSON.parse(localStorage.getItem("adminSessao") || "null");
+
+async function nuvem(caminho, opcoes = {}) {
+  const h = { apikey: NUVEM.chave, "Content-Type": "application/json" };
+  if (sessao && !opcoes.semToken) h.Authorization = "Bearer " + sessao.access_token;
+  const resp = await fetch(NUVEM.url + caminho, { method: opcoes.method || "GET", headers: h, body: opcoes.body ? JSON.stringify(opcoes.body) : undefined });
+  const txt = await resp.text(); let json = null; try { json = txt ? JSON.parse(txt) : null; } catch {}
+  if (!resp.ok) { const e = new Error((json && (json.msg || json.message)) || "Erro " + resp.status); e.status = resp.status; e.code = json && json.code; throw e; }
+  return json;
+}
+function guardar(j) { sessao = { access_token: j.access_token, refresh_token: j.refresh_token, expira: Date.now() + (j.expires_in || 3600) * 1000 }; localStorage.setItem("adminSessao", JSON.stringify(sessao)); }
+async function renovar() {
+  if (Date.now() < sessao.expira - 60000) return;
+  guardar(await nuvem("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: sessao.refresh_token }, semToken: true }));
+}
+function telaEntrar(passo, erro) {
+  $("painel").hidden = true; $("telaEntrar").hidden = false;
+  $("passoEmail").hidden = passo !== "email"; $("passoCodigo").hidden = passo !== "codigo";
+  $("erroEntrar").textContent = erro || "";
+}
+$("btEnviar").onclick = async () => {
+  const email = $("email").value.trim().toLowerCase(); if (!email) return;
+  $("btEnviar").disabled = true; $("erroEntrar").textContent = "";
+  try { await nuvem("/auth/v1/otp", { method: "POST", body: { email, create_user: false }, semToken: true }); $("emailTxt").textContent = email; telaEntrar("codigo"); $("codigo").focus(); }
+  catch (e) { $("erroEntrar").textContent = e.status === 429 ? "Muitos pedidos seguidos. Espere 1 minuto." : "Não deu para enviar o código."; }
+  $("btEnviar").disabled = false;
+};
+$("btEntrar").onclick = async () => {
+  $("btEntrar").disabled = true;
+  try { guardar(await nuvem("/auth/v1/verify", { method: "POST", body: { type: "email", email: $("email").value.trim().toLowerCase(), token: $("codigo").value.trim() }, semToken: true })); await carregar(); }
+  catch { $("erroEntrar").textContent = "Código errado ou vencido."; }
+  $("btEntrar").disabled = false;
+};
+$("codigo").oninput = () => { if ($("codigo").value.replace(/\D/g, "").length === 6) $("btEntrar").click(); };
+$("btVoltar").onclick = () => telaEntrar("email");
+$("btSair").onclick = () => { nuvem("/auth/v1/logout", { method: "POST" }).catch(() => {}); sessao = null; localStorage.removeItem("adminSessao"); telaEntrar("email"); };
+
+const seguro = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ehAnual = p => /anual/i.test(p || "");
+const iniciais = e => (e.split("@")[0].split(/[._-]/).filter(Boolean).slice(0, 2).map(x => x[0]).join("") || "?").toUpperCase();
+const dataCurta = d => d ? new Date(String(d).length === 10 ? d + "T12:00" : d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "";
+function haQuanto(d) {
+  const m = (Date.now() - new Date(d)) / 60000;
+  if (m < 1) return "agora"; if (m < 60) return "há " + Math.round(m) + " min"; if (m < 24 * 60) return "há " + Math.round(m / 60) + " h";
+  const dias = Math.round(m / 1440); return dias === 1 ? "ontem" : "há " + dias + " dias";
+}
+const tagPlano = p => `<span class="tag${ehAnual(p) ? " an" : ""}">${ehAnual(p) ? "Anual" : "Mensal"}</span>`;
+
+async function carregar() {
+  if (!sessao) return telaEntrar("email");
+  let d;
+  try { await renovar(); d = await nuvem("/rest/v1/rpc/painel_admin", { method: "POST", body: {} }); }
+  catch (e) {
+    if (e.code === "42501") { sessao = null; localStorage.removeItem("adminSessao"); return telaEntrar("email", "Esse e-mail não tem acesso ao painel."); }
+    if (e.status === 400 || e.status === 401) { sessao = null; localStorage.removeItem("adminSessao"); return telaEntrar("email"); }
+    return telaEntrar("email", "Sem conexão agora. Tente de novo.");
+  }
+  $("telaEntrar").hidden = true; $("painel").hidden = false;
+  const agora = new Date();
+  $("dataHoje").textContent = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase());
+  const mes = agora.toLocaleDateString("pt-BR", { month: "long" });
+  $("mesNome").textContent = mes; $("rotReceita").textContent = "Receita de " + mes;
+  $("nAtivos").textContent = d.ativos; $("nAnual").textContent = d.ativos_anual; $("nMensal").textContent = d.ativos_mensal; $("nVencer").textContent = d.usando_ate_vencer;
+  $("nNovos").textContent = d.novos_semana === 1 ? "1 novo nesta semana" : d.novos_semana + " novos nesta semana";
+  const receita = d.pagamentos_mes.reduce((s, p) => s + (ehAnual(p.plano) ? LIQUIDO.anual : LIQUIDO.mensal), 0);
+  $("nReceita").textContent = receita.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  $("nHoje").textContent = d.entraram_hoje; $("nHojeDe").textContent = "de " + d.ativos + " assinantes";
+  $("nCanc").textContent = d.cancelamentos_mes; $("nReemb").textContent = d.reembolsos_mes ? d.reembolsos_mes + (d.reembolsos_mes === 1 ? " reembolso" : " reembolsos") : "nenhum reembolso";
+  $("nSumidos").textContent = d.sumidos;
+  // barras dos últimos 30 dias
+  const porDia = Object.fromEntries(d.por_dia.map(x => [x.dia, x])); const dias = [];
+  for (let k = 29; k >= 0; k--) { const t = new Date(agora - k * 864e5); dias.push(porDia[t.toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" })] || { vendas: 0, cancelamentos: 0 }); }
+  const maior = Math.max(1, ...dias.map(x => x.vendas + x.cancelamentos));
+  $("barras").innerHTML = dias.map(x => x.cancelamentos && !x.vendas ? `<i class="c" style="height:${x.cancelamentos / maior * 100}%"></i>` : `<i style="height:${(x.vendas + x.cancelamentos) / maior * 100}%;${x.cancelamentos ? `background:linear-gradient(#f3a4bf ${x.cancelamentos / (x.vendas + x.cancelamentos) * 100}%,#b78bf0 0)` : ""}"></i>`).join("");
+  $("listaAcessos").innerHTML = d.acessos.length ? d.acessos.map(a => `<div class="lin"><div class="av">${seguro(iniciais(a.email))}</div><div class="q">${seguro(a.email)}<small>${a.perfil === "ela" ? "Perfil ela · " : a.perfil === "ele" ? "Perfil ele · " : ""}desde ${dataCurta(a.criado)}</small></div>${tagPlano(a.plano)}<span class="quando">${haQuanto(a.ultimo)}</span></div>`).join("") : `<div class="vazio">Ninguém entrou ainda.</div>`;
+  $("listaCanc").innerHTML = d.cancelados.length ? d.cancelados.map(c => `<div class="lin"><div class="av">${seguro(iniciais(c.email))}</div><div class="q">${seguro(c.email)}<small>${c.status === "inativa" ? "Reembolso em " + dataCurta(c.atualizado) : c.renova_em ? "Usa até " + dataCurta(c.renova_em) : "Cancelou em " + dataCurta(c.atualizado)}</small></div>${tagPlano(c.plano)}</div>`).join("") : `<div class="vazio">Ninguém cancelou este mês.</div>`;
+}
+carregar();
+setInterval(() => { if (!$("painel").hidden && !document.hidden) carregar(); }, 5 * 60000);  // atualiza sozinho a cada 5 min
+</script>
+</body></html>
