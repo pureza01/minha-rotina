@@ -946,6 +946,34 @@
     .v-esc { display:flex; flex-direction:row; align-items:center; gap:9px; padding:7px 7px 7px 10px; border-radius:18px; background:rgba(0,0,0,.18); box-shadow:inset 0 0 0 1.5px var(--borda); margin:6px 0 8px; transition:box-shadow .2s; }
     body:not(.escuro) .v-esc { background:rgba(255,255,255,.6); }
     .v-esc:focus-within, .v-esc.on { box-shadow:inset 0 0 0 2px var(--cor); }
+    .atraso { margin:4px 0 10px; padding:12px 14px; border-radius:18px; background:linear-gradient(90deg, color-mix(in srgb, var(--cor) 30%, transparent), color-mix(in srgb, var(--cor) 10%, transparent)); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--cor) 55%, transparent); animation:entrar .35s ease; }
+    .atraso b { display:block; font-size:.98rem; }
+    .atraso .info { margin:2px 0 10px; }
+    .atraso .bts { display:flex; flex-wrap:wrap; gap:6px; }
+    .atraso button[data-a="fora"] { padding:8px 11px; margin-left:auto; }
+    .atraso button { border:0; border-radius:99px; padding:8px 12px; font:inherit; font-weight:700; font-size:.82rem; cursor:pointer; background:transparent; color:var(--texto); box-shadow:inset 0 0 0 1.5px var(--borda); }
+    .atraso button.pri { background:var(--destaque); color:var(--sobre-destaque); box-shadow:none; }
+    @keyframes entrar { from { opacity:0; transform:translateY(-4px); } }
+    .ck-chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 10px; }
+    .ck-chips button { border:0; border-radius:99px; padding:6px 11px; font:inherit; font-size:.8rem; cursor:pointer; color:var(--texto); background:color-mix(in srgb, var(--cor) 16%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--cor) 45%, transparent); }
+    .ck-desfazer { margin-left:6px; border:0; background:none; color:var(--cor); font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; padding:0; }
+    .amo-p { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--borda); }
+    .amo-p:last-child { border-bottom:0; }
+    .amo-p .av { width:38px; height:38px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.15rem; background:color-mix(in srgb, var(--cor) 16%, transparent); }
+    .amo-p .t { flex:1; min-width:0; font-size:.92rem; }
+    .amo-p .t small { display:block; color:var(--suave); font-size:.76rem; }
+    .amo-p.vence .t small { color:var(--alerta); }
+    .amo-p .wa { border:0; border-radius:99px; padding:6px 10px; font:inherit; font-weight:800; font-size:.74rem; background:#25d366; color:#05301a; cursor:pointer; }
+    .amo-p .x { border:0; background:none; color:var(--suave); font-size:.85rem; cursor:pointer; padding:4px; }
+    .amo-aniv { margin-top:8px; padding-top:8px; border-top:1px dashed var(--borda); font-size:.88rem; }
+    .amo-aniv div { padding:3px 0; }
+    .amo-novo { margin-top:8px; }
+    .amo-novo summary { cursor:pointer; color:var(--cor); font-weight:700; font-size:.9rem; list-style:none; padding:6px 0; }
+    .amo-novo summary::-webkit-details-marker { display:none; }
+    .amo-novo form { display:grid; gap:8px; margin-top:6px; }
+    .amo-linha { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .amo-linha #amoEmoji { width:52px; text-align:center; flex:none; }
+    .amo-linha #amoNome { flex:1; min-width:0; }
     .v-esc .e { width:32px; height:32px; border-radius:10px; background:var(--cor-clara); display:grid; place-items:center; font-size:1rem; flex-shrink:0; }
     .v-esc input { flex:1; min-width:0; border:0 !important; background:none !important; box-shadow:none !important; padding:6px 0 !important; font-size:16px; color:var(--texto); outline:none; }
     .v-esc button { width:36px; height:36px; border-radius:12px; border:0; background:var(--destaque); color:var(--sobre-destaque); font-weight:800; font-size:1rem; flex-shrink:0; opacity:0; transform:scale(.8); transition:opacity .2s, transform .2s; pointer-events:none; }
@@ -1077,6 +1105,7 @@
           <div class="v-agora" id="agora" data-widget="agora"></div>
           <form class="v-esc" id="escTarefa" autocomplete="off"><span class="e" id="escEmoji">✍️</span><input id="escTexto" placeholder="Escreva uma tarefa…" enterkeyhint="done" aria-label="Escrever uma tarefa"><button type="submit" aria-label="Adicionar tarefa">↵</button></form>
           <div class="v-det" id="escDet" hidden></div>
+          <div id="atrasoAviso"></div>
           <div id="rotinaHoje" class="v-linha"></div>
           <div class="v-rev"><button class="mini" onclick="irPara('semana')">↺ Revisar a minha semana</button><span id="contagemHoje" class="info"></span></div>
         </div>
@@ -1085,9 +1114,10 @@
             <h3 data-ico="notebook-pen"><span>Conte o seu dia</span></h3>
             <div class="info" style="margin-bottom:10px">Escreva o que fez e o app marca tudo sozinho.</div>
             <textarea id="checkinTexto" rows="3" placeholder="ex.: bebi 2 copos de água, fui na academia e dormi 7 horas"></textarea>
+            <div class="ck-chips" id="checkinChips"></div>
             <button class="botao v-anotar" id="checkinBotao">Anotar o meu dia ✓</button>
             <div class="resposta" id="checkinResposta"></div>
-            <div class="sugestoes" id="sugestoes"></div>
+            <div class="sugestoes" id="sugestoes" hidden></div>
           </div>
           <div class="cartao" data-widget="tarefas">
             <h3 data-ico="bell"><span>Lembretes</span><span id="contagemLembretes" class="info"></span></h3>
@@ -1096,6 +1126,21 @@
               <input id="novoLembrete" placeholder="Novo lembrete">
               <button class="botao" type="submit">+</button>
             </form>
+          </div>
+          <div class="cartao" data-widget="amo">
+            <h3 data-ico="heart-handshake"><span>Quem eu amo</span><span id="amoConta" class="info"></span></h3>
+            <div id="amoLista"></div>
+            <details class="amo-novo" id="amoNovo"><summary>+ adicionar pessoa</summary>
+              <form id="formAmo" autocomplete="off">
+                <div class="amo-linha"><input id="amoEmoji" value="💛" maxlength="4" aria-label="Emoji"><input id="amoNome" placeholder="Nome (ex.: Mãe, Amor, Vô)" required></div>
+                <input id="amoAcao" placeholder="O que fazer (ex.: mandar mensagem, ligar)">
+                <div class="amo-linha">
+                  <label class="info">Lembrar a cada <select id="amoFreq"><option value="1">dia</option><option value="3">3 dias</option><option value="7" selected>semana</option><option value="15">15 dias</option><option value="30">mês</option></select></label>
+                  <label class="info">Aniversário <input id="amoAniv" type="date"></label>
+                </div>
+                <button class="botao" type="submit">Salvar pessoa</button>
+              </form>
+            </details>
           </div>
           <div class="cartao" data-widget="aneis"><h3 data-ico="activity"><span>Anéis do dia</span></h3><div id="aneis"></div></div>
         </div>
@@ -1578,6 +1623,7 @@ let desafios = ler("desafios", []);      // { id, nome, dias, icone, inicio, fei
 let blocos = ler("blocos", []);
 let semanais = ler("semanais", []);       // metas da semana: { id, icone, nome, alvo, unidade, feitos: { "inicioDaSemana": n } }
 let estudos = ler("estudos", []);         // resumos: { id, data, titulo, cat, resumo, aprendi:[], min, como }
+let pessoas = ler("pessoas", []);         // quem eu amo: { id, nome, emoji, acao, freq, aniv:"MM-DD", ultimo, antes }
 let devocional = ler("devocional", {});   // { "AAAA-MM-DD": { fala, oracao, gratidao:[3], feito } }          // blocos de horário: { id, data, inicio, dur, titulo, cat }
 // Configurações: tema, cartões escondidos, metas pessoais…
 let config = Object.assign({ tema: ler("escuro", false) ? "lavanda" : "safira", ocultos: ["ciclo"], metaAgua: 8, metaSono: 8,
@@ -1588,7 +1634,7 @@ function salvarTudo() {
   gravar("habitos", habitos); gravar("metas", metas); gravar("diario", diario); gravar("tarefas", tarefas);
   gravar("lembretes", lembretes); gravar("eventos", eventos); gravar("financas", financas); gravar("listas", listas); gravar("visao", visao);
   gravar("contadores", contadores); gravar("desafios", desafios); gravar("blocos", blocos); gravar("config", config);
-  gravar("semanais", semanais); gravar("estudos", estudos); gravar("devocional", devocional);
+  gravar("semanais", semanais); gravar("estudos", estudos); gravar("devocional", devocional); gravar("pessoas", pessoas);
 }
 function mudou() { salvarTudo(); desenharTudo(); if (typeof agendarSubida === "function") agendarSubida(); }
 
@@ -1870,6 +1916,7 @@ function lerNumero(t) { return isNaN(t) ? NUMEROS[t] : Number(t.replace(",", "."
 function fazerCheckin(textoOriginal) {
   const texto = semAcento(textoOriginal.trim());
   if (!texto) return;
+  const antes = { dia: JSON.stringify(dia()), habitos: JSON.stringify(habitos), tarefas: JSON.stringify(tarefas), desafios: JSON.stringify(desafios) };
   const d = dia();
   const feito = [];
 
@@ -1916,12 +1963,109 @@ function fazerCheckin(textoOriginal) {
     novaTarefa(textoOriginal.trim()); feito.push("📝 virou tarefa");
   }
 
-  document.getElementById("checkinResposta").textContent = feito.length
-    ? "Anotado: " + feito.join(" · ")
-    : "Não reconheci nada aqui. Tente algo como \"bebi 2 copos de água\" ou o nome de um hábito.";
+  ultimoCheckin = feito.length ? antes : null;
   document.getElementById("checkinTexto").value = "";
   mudou();
+  const resp = document.getElementById("checkinResposta");
+  resp.textContent = feito.length
+    ? "Entendi e já marquei: " + feito.join(" · ")
+    : "Não reconheci nada aqui. Tente algo como \"bebi 2 copos de água\" ou o nome de um hábito.";
+  if (feito.length) {
+    const b = document.createElement("button"); b.className = "ck-desfazer"; b.textContent = "Desfazer";
+    b.onclick = () => {
+      if (!ultimoCheckin) return;
+      diario[HOJE] = JSON.parse(ultimoCheckin.dia); habitos = JSON.parse(ultimoCheckin.habitos);
+      tarefas = JSON.parse(ultimoCheckin.tarefas); desafios = JSON.parse(ultimoCheckin.desafios);
+      ultimoCheckin = null; resp.textContent = "Pronto, desfeito."; mudou();
+    };
+    resp.appendChild(b);
+  }
 }
+let ultimoCheckin = null;
+// Atalhos prontos: um toque e já anota
+function desenharChipsCheckin() {
+  const el = document.getElementById("checkinChips"); if (!el) return;
+  const d = dia(), op = [];
+  if ((d.agua || 0) < config.metaAgua) op.push("bebi 2 copos de água");
+  config.suplementos.filter(sp => !(d.supl || []).includes(sp)).slice(0, 2).forEach(sp => op.push("tomei " + sp));
+  doDia(hoje).filter(h => !h.feitos.includes(HOJE)).slice(0, 3).forEach(h => op.push("fiz " + h.nome.toLowerCase()));
+  if (!d.sono) op.push("dormi 7 horas");
+  if (!d.energia) op.push("tô animado hoje");
+  el.innerHTML = op.slice(0, 5).map(t => `<button type="button" data-t="${seguro(t)}">${seguro(t)}</button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => fazerCheckin(b.dataset.t));
+}
+
+/* ---------- Tarefa que ficou pra trás: oferece um novo horário ---------- */
+function desenharAtraso() {
+  const el = document.getElementById("atrasoAviso"); if (!el) return;
+  const ordem = { manha: 0, tarde: 1, noite: 2 }, agoraP = periodoAgora();
+  const nomeP = { manha: "manhã", tarde: "tarde", noite: "noite" };
+  const atrasadas = tarefasDeHoje().filter(t => !t.feitaEm && t.dispensadaEm !== HOJE &&
+    (t.data < HOJE || ordem[t.periodo || agoraP] < ordem[agoraP]));
+  if (!atrasadas.length) { el.innerHTML = ""; return; }
+  const t = atrasadas[0];
+  const amanha = chaveDoDia(somarDias(hoje, 1));
+  const mais = atrasadas.length > 1 ? ` · mais ${atrasadas.length - 1} esperando` : "";
+  el.innerHTML = `<div class="atraso"><b>⏰ "${seguro(t.texto)}" ficou pra trás</b>
+    <div class="info">Sem culpa. Quer passar pra mais tarde?${mais}</div>
+    <div class="bts"><button class="pri" data-a="agora">Mover pra ${agoraP === "noite" ? "hoje à noite" : "esta " + nomeP[agoraP]}</button>
+    <button data-a="amanha">Amanhã</button><button data-a="fora" aria-label="Deixar como está">✕</button></div></div>`;
+  el.querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (b.dataset.a === "agora") { t.data = HOJE; t.periodo = agoraP; avisar("Movida pra " + nomeP[agoraP] + " ✓"); }
+    else if (b.dataset.a === "amanha") { t.data = amanha; avisar("Movida pra amanhã ✓"); }
+    else t.dispensadaEm = HOJE;
+    mudou();
+  });
+}
+
+/* ---------- Quem eu amo ---------- */
+function diasDesde(chave) { return chave ? Math.round((deChave(HOJE) - deChave(chave)) / 864e5) : null; }
+function desenharAmo() {
+  const lista = document.getElementById("amoLista"); if (!lista) return;
+  const venceu = p => p.ultimo !== HOJE && (diasDesde(p.ultimo) === null || diasDesde(p.ultimo) >= Number(p.freq || 7));
+  const ordenadas = [...pessoas].sort((a, b) => venceu(b) - venceu(a) || (diasDesde(b.ultimo) ?? 999) - (diasDesde(a.ultimo) ?? 999));
+  const emDia = pessoas.filter(p => !venceu(p)).length;
+  document.getElementById("amoConta").textContent = pessoas.length ? `${emDia} de ${pessoas.length} em dia` : "";
+  if (!pessoas.length) {
+    lista.innerHTML = '<div class="vazio">Coloque aqui as pessoas importantes (mãe, amor, amigos). O app lembra você de falar com elas e avisa os aniversários.</div>';
+    document.getElementById("amoNovo").open = false;
+  } else {
+    lista.innerHTML = ordenadas.map(p => {
+      const ds = diasDesde(p.ultimo);
+      const quando = p.ultimo === HOJE ? "feito hoje 💛" : ds === null ? "ainda não marcado" : ds === 1 ? "falou ontem" : `falou há ${ds} dias`;
+      return `<div class="amo-p ${venceu(p) ? "vence" : ""}" data-id="${p.id}"><span class="av">${seguro(p.emoji || "💛")}</span>
+        <div class="t">${seguro(p.acao ? p.acao.charAt(0).toUpperCase() + p.acao.slice(1) + " · " + p.nome : p.nome)}<small>${quando}</small></div>
+        <button class="wa" data-a="wa">WhatsApp</button><button class="x" data-a="x" title="Tirar da lista">✕</button>
+        <button class="check" data-a="ok" title="Feito">${p.ultimo === HOJE ? "✓" : ""}</button></div>`;
+    }).join("");
+    lista.querySelectorAll(".amo-p").forEach(div => {
+      const p = pessoas.find(x => String(x.id) === div.dataset.id);
+      div.querySelector('[data-a="ok"]').onclick = () => {
+        if (p.ultimo === HOJE) { p.ultimo = p.antes || null; } else { p.antes = p.ultimo || null; p.ultimo = HOJE; }
+        mudou();
+      };
+      div.querySelector('[data-a="wa"]').onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(`Oi, ${p.nome}! 💛 Lembrei de você.`), "_blank", "noopener");
+      div.querySelector('[data-a="x"]').onclick = () => { pessoas = pessoas.filter(x => x !== p); mudou(); avisar(p.nome + " saiu da lista"); };
+    });
+  }
+  // Aniversários dos próximos 30 dias
+  const prox = pessoas.filter(p => p.aniv).map(p => {
+    let dt = deChave(hoje.getFullYear() + "-" + p.aniv);
+    if (chaveDoDia(dt) < HOJE) dt = deChave((hoje.getFullYear() + 1) + "-" + p.aniv);
+    return [p, diasDesde(chaveDoDia(dt)) * -1];
+  }).filter(([, n]) => n <= 30).sort((a, b) => a[1] - b[1]);
+  if (prox.length) lista.insertAdjacentHTML("beforeend", `<div class="amo-aniv"><b>🎂 Aniversários</b>${prox.map(([p, n]) =>
+    `<div>${seguro(p.emoji || "💛")} ${seguro(p.nome)} · <span class="info">${n === 0 ? "é HOJE! 🎉" : n === 1 ? "amanhã" : "em " + n + " dias"} · ${p.aniv.slice(3)}/${p.aniv.slice(0, 2)}</span></div>`).join("")}</div>`);
+}
+document.getElementById("formAmo").onsubmit = e => {
+  e.preventDefault();
+  const nome = document.getElementById("amoNome").value.trim(); if (!nome) return;
+  const aniv = document.getElementById("amoAniv").value;
+  pessoas.push({ id: Date.now(), nome, emoji: document.getElementById("amoEmoji").value.trim() || "💛",
+    acao: document.getElementById("amoAcao").value.trim(), freq: Number(document.getElementById("amoFreq").value), aniv: aniv ? aniv.slice(5) : "", ultimo: null });
+  ["amoNome", "amoAcao", "amoAniv"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("amoNovo").open = false; mudou(); avisar(nome + " entrou na lista 💛");
+};
 document.getElementById("checkinBotao").onclick = () => fazerCheckin(document.getElementById("checkinTexto").value);
 document.getElementById("checkinTexto").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); fazerCheckin(e.target.value); } };
 document.getElementById("botaoAmanha").onclick = () => { diaSelecionado = chaveDoDia(somarDias(hoje, 1)); mesVisto = new Date(somarDias(hoje, 1).getFullYear(), somarDias(hoje, 1).getMonth(), 1); irPara("calendario"); desenharCalendario(); colocarIcones(); setTimeout(() => document.getElementById("eTitulo").focus(), 300); };
@@ -2533,7 +2677,7 @@ notas.oninput = () => gravar("notas", notas.value);
    NOVIDADES v5: mais cartões no Hoje, Bem-estar, Personalizar…
    ================================================================ */
 // Cartões da tela Hoje (você pode esconder em "Personalizar")
-const WIDGETS = [["checkin", "✍️ Conte o seu dia"], ["tarefas", "🔔 Lembretes"], ["aneis", "⭕ Anéis do dia"], ["agora", "⚡ Fazer agora"],
+const WIDGETS = [["checkin", "✍️ Conte o seu dia"], ["tarefas", "🔔 Lembretes"], ["amo", "💛 Quem eu amo"], ["aneis", "⭕ Anéis do dia"], ["agora", "⚡ Fazer agora"],
   ["sono", "😴 Sono"], ["agua", "💧 Água"], ["semHoje", "⏱️ Dias sem…"], ["missao", "🎯 Meta de hoje"], ["mente", "🌤️ Minha mente hoje"],
   ["pensamento", "✨ Frase e afirmação do dia"], ["ciclo", "🌸 Ciclo menstrual (em Bem-estar)"], ["perfil", "⭐ Cartão do meu perfil (ciclo ou treino)"]];
 
@@ -2648,6 +2792,7 @@ function avisar(texto) {
   document.body.appendChild(a); setTimeout(() => a.remove(), 3500);
 }
 function mesAtual() { return HOJE.slice(0, 7); }
+function mesPassado() { const d = new Date(Number(HOJE.slice(0, 4)), Number(HOJE.slice(5, 7)) - 2, 15); return chaveDoDia(d).slice(0, 7); }
 function notasAtuais() {
   if (visao.notas[mesAtual()]) return visao.notas[mesAtual()];
   const meses = Object.keys(visao.notas).sort();
@@ -3011,7 +3156,9 @@ function desenharRodaVida(soDesenho) {
   document.getElementById("rodaVida").innerHTML = svg;
   document.getElementById("statusVida").innerHTML = dadas.length ? AREAS_VIDA.filter(([n]) => notas[n] !== undefined).map(([n, ic]) => {
     const v = notas[n], s = v >= 7 ? ["no caminho", "var(--cor)"] : v >= 5 ? ["ok", "var(--suave)"] : ["atenção", "var(--alerta)"];
-    return `<span class="tag" style="display:inline-block;margin:3px;color:${s[1]}">${ic} ${n}: ${s[0]}</span>`;
+    const ant = (visao.notas[mesPassado()] || {})[n], dif = notas === visao.notas[mesAtual()] && ant !== undefined ? v - ant : 0;
+    const seta = dif > 0 ? ` <b style="color:#8fe0b0">↑${dif}</b>` : dif < 0 ? ` <b style="color:var(--alerta)">↓${-dif}</b>` : "";
+    return `<span class="tag" style="display:inline-block;margin:3px;color:${s[1]}">${ic} ${n} ${v}: ${s[0]}${seta}</span>`;
   }).join("") : '<span class="info">Arraste as barrinhas para dar nota de 1 a 10 a cada área.</span>';
 }
 
@@ -3118,7 +3265,7 @@ function desenharPersonalizar() {
 }
 document.getElementById("cfgAgua").onchange = e => { config.metaAgua = Math.max(1, Math.min(30, Math.round(Number(e.target.value) || 8))); mudou(); };
 document.getElementById("cfgSono").onchange = e => { config.metaSono = Math.max(4, Math.min(12, Number(e.target.value) || 8)); mudou(); };
-const CHAVES_BACKUP = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "blocos", "financas", "listas", "visao", "contadores", "desafios", "config", "notas", "semanais", "estudos", "devocional"];
+const CHAVES_BACKUP = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "blocos", "financas", "listas", "visao", "contadores", "desafios", "config", "notas", "semanais", "estudos", "devocional", "pessoas"];
 document.getElementById("exportar").onclick = () => {
   const dados = {}; CHAVES_BACKUP.forEach(k => dados[k] = ler(k, null));
   const a = document.createElement("a");
@@ -3671,7 +3818,7 @@ function ligarPerfil(c) {
    ================================================================ */
 const NUVEM = { url: "https://ikchdltrocuqfqbvgjob.supabase.co", chave: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlrY2hkbHRyb2N1cWZxYnZnam9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDgwOTYsImV4cCI6MjExMjkyNDA5Nn0.lvprWBaCQxkAQ69IJ5YbqdBFIku-tgkXl9OyRPf5I4E" };  // projeto minha-rotina no Supabase (chave pública "anon")
 const LINKS_PAGAR = { anual: "", mensal: "", planos: "", gerenciar: "" };  // links da Kiwify
-const CHAVES_DADOS = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "financas", "listas", "visao", "contadores", "desafios", "blocos", "config", "notas", "semanais", "estudos", "devocional"];
+const CHAVES_DADOS = ["habitos", "metas", "diario", "tarefas", "lembretes", "eventos", "financas", "listas", "visao", "contadores", "desafios", "blocos", "config", "notas", "semanais", "estudos", "devocional", "pessoas"];
 const LOGIN_ATIVO = false;   // false = app aberto pra todos (sem login). Mudar pra true quando o e-mail do código e a Kiwify estiverem prontos.
 const loginLigado = () => LOGIN_ATIVO && !!(NUVEM.url && NUVEM.chave);
 let sessao = ler("sessao", null), assinatura = ler("assinatura", null);
@@ -4140,7 +4287,7 @@ document.querySelectorAll(".devGrat").forEach((el, i) => el.addEventListener("in
 document.getElementById("devFeito").onclick = () => { const d = devHoje(); d.feito = !d.feito; if (d.feito) avisar("Devocional feito 🙏"); mudou(); };
 
 function desenharTudo() {
-  desenharHoje(); desenharPerfilHoje(); desenharSemana(); desenharCalendario(); desenharHabitos();
+  desenharHoje(); desenharChipsCheckin(); desenharAtraso(); desenharAmo(); desenharPerfilHoje(); desenharSemana(); desenharCalendario(); desenharHabitos();
   desenharMetas(); desenharEstudos(); desenharDevocional(); desenharVisao(); desenharFinancas(); desenharListas();
   desenharBemEstar(); desenharPersonalizar(); verificarMedalhasNovas();
   colocarIcones();
