@@ -1031,6 +1031,130 @@
     .dev-vs .dev-ref { color:var(--suave) !important; font-weight:500 !important; }
     #devFeito.feito { opacity:.8; }
     .dev-h { padding:9px 0; border-bottom:1px solid var(--borda); } .dev-h summary { cursor:pointer; font-weight:600; } .dev-h p { color:var(--suave); margin-top:6px; line-height:1.4; }
+    /* ===== v8: gráfico redondo do dia + semana com anéis (todos os temas) ===== */
+    .v-dia { gap:0; }
+    .v-cab { margin-bottom:14px; }
+    .v-agenda { margin:6px 0 14px; }
+    .v-agenda-t { margin:0 0 10px; font-size:1.15rem; display:flex; justify-content:space-between; align-items:center; }
+    .v-agenda-t span { font-size:.85rem; color:var(--suave); font-weight:600; }
+    .v-pct { display:none; }
+    .v-rosca { display:flex; align-items:center; gap:18px; margin-top:16px; }
+    .rs-graf { position:relative; width:150px; height:150px; flex:none; }
+    .rs-graf svg { width:100%; height:100%; transform:rotate(-90deg); display:block; }
+    .rs-meio { position:absolute; inset:0; display:grid; place-content:center; text-align:center; }
+    .rs-meio b { font-size:2.1rem; font-weight:800; letter-spacing:-.03em; line-height:1; }
+    .rs-meio small { font-size:.75rem; color:var(--suave); font-weight:600; margin-top:3px; }
+    .rs-leg { flex:1; min-width:0; display:grid; gap:9px; font-size:.95rem; }
+    .rs-leg div { display:flex; align-items:center; gap:9px; }
+    .rs-leg i { width:10px; height:10px; border-radius:50%; flex:none; }
+    .rs-leg b { margin-left:auto; font-weight:700; }
+    .v-sem .d .an { display:grid; place-items:center; width:34px; height:34px; margin:5px auto 0; border-radius:50%;
+      background:conic-gradient(#8fb87c var(--p,0%), color-mix(in srgb, var(--texto) 10%, transparent) 0); }
+    .v-sem .d .an b { width:27px; height:27px; border-radius:50%; display:grid; place-items:center; font-size:.85rem; background:var(--fundo); margin:0; }
+    .v-sem .d .pt { display:none; }
+    @media (max-width:380px) { .rs-graf { width:124px; height:124px; } .rs-meio b { font-size:1.7rem; } .rs-leg { font-size:.88rem; } }
+
+    /* ===== v8: tema PAPEL (claro, simples, sem brilho nem vidro) ===== */
+    body.papel { background-image:none; }
+    body.papel .aura { display:none; }
+    body.papel .cartao, body.papel nav, body.papel .dia, body.papel .ls-card { background:#fff; border:1px solid var(--borda); box-shadow:none; backdrop-filter:none; }
+    body.papel .cartao:hover { transform:none; }
+    body.papel .cartao h3 { text-transform:none; letter-spacing:0; font-size:1.05rem; color:var(--texto); font-weight:700; }
+    body.papel .chip-ic { background:var(--cor-clara); box-shadow:none; }
+    body.papel .botao, body.papel .indicador, body.papel nav#menu button.ativo i, body.papel .rapidos .mais { background:var(--destaque); box-shadow:none; filter:none; }
+    body.papel .rapidos .mais { box-shadow:0 0 0 5px var(--fundo); }
+    body.papel .dia.hoje { background:var(--destaque); box-shadow:none; }
+    body.papel .v-pct { background:none; color:var(--texto); }
+    body.papel .v-sem { background:none; padding:0; gap:5px; margin:0 0 14px; }
+    body.papel .v-sem .d { background:#fff; border:1px solid var(--borda); border-radius:14px; padding:7px 0 8px; }
+    body.papel .v-sem .d.hoje { background:var(--destaque); border-color:var(--destaque); color:#fff; box-shadow:none; }
+    body.papel .v-sem .d.hoje .an { background:conic-gradient(#fff var(--p,0%), #4a4641 0); }
+    body.papel .v-sem .d.hoje .an b { background:var(--destaque); color:#fff; }
+    body.papel .v-sem .d .an b { background:#fff; }
+    body.papel .proximo { background:#fff; border:1px solid var(--borda); }
+    body.papel .v-agora .ag { background:var(--cor-clara); box-shadow:none; }
+    body.papel .v-agora .deslizar, body.papel.perfil-ele .v-agora .deslizar { background:var(--cor-clara); box-shadow:inset 0 0 0 1px var(--borda); }
+    body.papel .v-agora .deslizar span { color:var(--texto); }
+    body.papel .v-agora .deslizar input[type=range]::-webkit-slider-thumb { background:var(--destaque); box-shadow:none; }
+    body.papel .v-esc { background:var(--fundo); box-shadow:inset 0 0 0 1.5px var(--borda); }
+    body.papel .v-esc:focus-within, body.papel .v-esc.on { box-shadow:inset 0 0 0 2px var(--destaque); }
+    body.papel .v-linha { padding-left:0; }
+    body.papel .v-linha:before, body.papel .v-linha ul li:before { display:none; }
+    body.papel .v-linha ul li { background:none; border-radius:0; margin:0; padding:11px 2px; border-bottom:1px solid var(--borda) !important; }
+    body.papel .v-linha ul li:last-child { border-bottom:0 !important; }
+    body.papel .v-linha ul li.agora { background:none; box-shadow:none; }
+    body.papel .v-tag { background:#fdeee3; color:#c4672a; letter-spacing:0; }
+    body.papel .v-add-esc { border:1.5px dashed var(--borda); border-radius:14px; margin:4px 0 6px; }
+    body.papel .check { border:2px solid #d6d0c6; }
+    body.papel .feito > .check, body.papel .check.marcado { background:#8fb87c; border-color:#8fb87c; color:#fff; }
+    body.papel .v-linha .periodo { font-weight:700; }
+    body.papel .vf-slide { background:var(--cor-clara); box-shadow:none; }
+    body.papel .vf-slide small { color:var(--cor); }
+    body.papel .vf-bts button { background:#fff; box-shadow:inset 0 0 0 1px var(--borda); }
+    body.papel .vf-bts button.zap { background:#25d366; color:#fff; box-shadow:none; }
+    body.papel .v-bts button, body.papel.perfil-ele .v-bts button, body.papel.perfil-ela .v-bts button { background:#fff; border:1px solid var(--borda); box-shadow:none; color:var(--texto); }
+    body.papel .v-bts button.ligado { background:var(--cor-clara); border-color:var(--cor); }
+    body.papel .v-bts i { background:var(--cor-clara); }
+    body.papel .v-seg i.sim, body.papel .v-dots button.sim { box-shadow:none; }
+    body.papel .v-luz i { box-shadow:none; background:var(--cor); }
+    body.papel .q7 button.sim { box-shadow:none; }
+    body.papel .chips button, body.papel .v-btn3 button, body.papel .ls-sug button, body.papel .v-det button, body.papel .sm-li, body.papel .sm-bts button, body.papel .af-li, body.papel .prox-p { box-shadow:inset 0 0 0 1px var(--borda); }
+    body.papel .chips button.on, body.papel .sm-bts .mais { box-shadow:none; }
+    body.papel .icone-btn { background:#fff; box-shadow:inset 0 0 0 1px var(--borda); }
+    body.papel .fn-acoes button { background:#fff; border:1px solid var(--borda); }
+    body.papel .fn-acoes i { box-shadow:none; }
+    body.papel .grafico .pilar { background:var(--cor); }
+    @media (max-width:760px) {
+      body.papel .topo-movel { background:var(--fundo); box-shadow:none; backdrop-filter:none; border-radius:0; margin:0; padding:10px 12px; }
+      body.papel .rapidos { background:#fff; box-shadow:0 8px 24px rgba(40,30,20,.08), inset 0 0 0 1px var(--borda); backdrop-filter:none; }
+      body.papel .rapidos button.ativo { background:none; color:var(--texto); }
+      body.papel nav#menu, body.papel .folha { background:var(--fundo); box-shadow:0 -10px 40px rgba(0,0,0,.15); }
+      body.papel nav#menu button i { background:#fff; box-shadow:inset 0 0 0 1px var(--borda); }
+      body.papel .veu { background:rgba(30,25,20,.35); }
+    }
+    .v-dia { min-width:0; }
+    body.papel .flut { background:#fff; color:var(--texto); box-shadow:0 10px 30px rgba(40,30,20,.12), inset 0 0 0 1px var(--borda); }
+    body.papel .flut .bt { background:var(--destaque); }
+    body.papel .flut .x { color:var(--texto); }
+    body.papel .v-agora .ag small { letter-spacing:0; font-size:.75rem; }
+    body.papel .rot, body.papel .grupo, body.papel .fn-dia-t, body.papel .ls-sec { text-transform:none; letter-spacing:0; font-size:.85rem; }
+    /* ===== v8: login e primeiro acesso claros (papel) ===== */
+    .acesso { background:#f4f1ec; color:#1d1b19; }
+    .ac-lg { background:#1d1b19; color:#fff; }
+    .ac-in input { background:#fff !important; color:#1d1b19 !important; border-color:#ddd6cc !important; }
+    .ac-in input::placeholder { color:#a39d94 !important; }
+    .ac-bt { background:#1d1b19; color:#fff; }
+    .ac-bt2 { border-color:#ddd6cc; color:#1d1b19; background:#fff; }
+    .ac-mini button, .ac-mini a, .ac-senha button, .ac-esq { color:#d0507a; }
+    .ac-seg { background:#e9e3da; }
+    .ac-seg button { color:#1d1b19; }
+    .ac-seg button.on { background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+    .ac-erro { color:#c43d3d; }
+    .ac-mail { background:#fff; border:1px solid #e9e3da; }
+    .ac-plano { border-color:#e9e3da; background:#fff; color:#1d1b19; }
+    .ac-plano.on { border-color:#1d1b19; background:#fff; }
+    .ac-tag { background:#fbe9ef; color:#a8325c; }
+    .onb { background:rgba(30,25,20,.45); }
+    .onb-c, .onb-c.ela, .onb-c.ele { background:#f4f1ec; color:#1d1b19; }
+    .onb-c.ela { --onb:#e0668c; } .onb-c.ele { --onb:#3b7ddd; } .onb-c { --onb:#1d1b19; }
+    .onb-c .lg { background:#1d1b19; color:#fff; }
+    .onb-c input { background:#fff !important; color:#1d1b19 !important; border-color:#ddd6cc !important; }
+    .onb-op, .onb-chip, .onb-it, .onb-cada, .onb-pv { background:#fff; border-color:#e9e3da; color:#1d1b19; }
+    .onb-op .em { background:#f4f1ec; }
+    .onb-op .ck { border-color:#d6d0c6; }
+    .onb-op.on { border-color:var(--onb); background:#fff; } .onb-op.on .ck { border-color:var(--onb); }
+    .onb-chip.on, .onb-dd button.on, .onb-seg button.on, .onb-it.on:after { background:var(--onb); color:#fff; }
+    .onb-it.on { background:#fff; }
+    .onb-volta, .onb-dd button { background:#fff; color:#1d1b19; box-shadow:inset 0 0 0 1px #e9e3da; }
+    .onb-pts i { background:#e2dcd2; }
+    .onb-hr label { background:#fff; border-color:#e9e3da; color:#7d776f; }
+    .onb-c .onb-hr input { color:#1d1b19 !important; color-scheme:light; }
+    .onb-tag { color:#1d1b19; }
+    .onb-seg { background:#e9e3da; } .onb-seg button { color:#55514b; }
+    .onb-pv div { border-color:#ece7df; }
+    .onb-escrever button { color:#fff; }
+    .onb-bt, .onb-c .onb-bt { background:#1d1b19; color:#fff; }
+    .onb-pular { color:#1d1b19; }
   </style>
 </head>
 <body>
@@ -1101,21 +1225,27 @@
     <!-- ===== PÁGINA HOJE ===== -->
     <section class="pagina ativa" id="hoje">
       <div class="v-topo">
-        <div class="cartao v-dia">
+        <div class="v-dia">
+          <div class="cartao v-cab">
           <div class="v-ola">
             <div><h1 id="saudacao"></h1><div class="subtitulo"><span id="dataHoje"></span> · <span id="resumoDia"></span></div>
               <input class="nome-dia" id="nomeDia" placeholder="✏️ Dê um nome ao dia (ex.: dia de descanso)"></div>
             <div class="v-pct" id="pctDia">0%</div>
           </div>
-          <div class="v-frases" id="frasesDia" data-widget="pensamento"></div>
+          <div class="v-rosca" id="roscaDia"></div>
+          </div>
           <div class="v-sem" id="faixaSemana"></div>
           <div class="proximo" id="proximo"></div>
           <div class="v-agora" id="agora" data-widget="agora"></div>
+          <div class="cartao v-agenda">
+          <h2 class="v-agenda-t">Agenda de hoje <span id="contagemAgenda"></span></h2>
           <form class="v-esc" id="escTarefa" autocomplete="off"><span class="e" id="escEmoji">✍️</span><input id="escTexto" placeholder="Escreva uma tarefa…" enterkeyhint="done" aria-label="Escrever uma tarefa"><button type="submit" aria-label="Adicionar tarefa">↵</button></form>
           <div class="v-det" id="escDet" hidden></div>
           <div id="atrasoAviso"></div>
           <div id="rotinaHoje" class="v-linha"></div>
           <div class="v-rev"><button class="mini" onclick="irPara('semana')">↺ Revisar a minha semana</button><span id="contagemHoje" class="info"></span></div>
+          </div>
+          <div class="v-frases" id="frasesDia" data-widget="pensamento"></div>
         </div>
         <div class="v-lado">
           <div class="cartao" data-widget="checkin">
@@ -1642,6 +1772,8 @@ let devocional = ler("devocional", {});   // { "AAAA-MM-DD": { fala, oracao, gra
 let config = Object.assign({ tema: ler("escuro", false) ? "lavanda" : "safira", ocultos: ["ciclo"], metaAgua: 8, metaSono: 8,
   suplementos: [], medalhasVistas: null, ciclo: null, desafioMes: {}, perfil: null, nome: "", sintomas: {}, treino: null }, ler("config", {}));
 if (!config.visual6) { config.tema = config.tema === "creme" ? "ceu" : "safira"; config.visual6 = true; }
+// v8: visual claro e simples para todo mundo (a pessoa ainda pode trocar em Personalizar)
+if (!config.visual8) { config.tema = config.perfil === "ele" ? "papelazul" : "papel"; config.visual8 = true; }
 
 function salvarTudo() {
   gravar("habitos", habitos); gravar("metas", metas); gravar("diario", diario); gravar("tarefas", tarefas);
@@ -1701,6 +1833,30 @@ function tarefasDeHoje() { return tarefas.filter(t => (!t.feitaEm && t.data <= H
 /* ================================================================
    PÁGINA HOJE
    ================================================================ */
+// Gráfico redondo do dia: cada cor é uma parte (forte = feito, clarinho = falta)
+function desenharRosca(hs, ts, feitosH, feitosT, d) {
+  const caixa = document.getElementById("roscaDia"); if (!caixa) return;
+  const k = semanaChave(), metaA = config.metaAgua || 8;
+  const partes = [
+    ["Agenda", "#f39a5b", ts.length, feitosT],
+    ["Hábitos", "#ec8fae", hs.length, feitosH],
+    ["Água", "#6fa6e6", metaA, Math.min(metaA, d.agua || 0)],
+    ["Metas", "#8fb87c", semanais.length, semanais.filter(m => (m.feitos[k] || 0) >= m.alvo).length],
+  ];
+  const usadas = partes.filter(x => x[2] > 0);
+  const tot = usadas.reduce((s, x) => s + x[2], 0), fe = usadas.reduce((s, x) => s + x[3], 0);
+  const r = 52, C = 2 * Math.PI * r, gap = usadas.length > 1 ? 4 : 0;
+  let off = 0, arcos = "";
+  usadas.forEach(([n, c, t, f]) => {
+    const L = Math.max(0, C * t / tot - gap), Lf = L * f / t;
+    arcos += `<circle r="${r}" cx="70" cy="70" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="18" stroke-dasharray="${L.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;
+    if (Lf > 0) arcos += `<circle r="${r}" cx="70" cy="70" fill="none" stroke="${c}" stroke-width="18" stroke-dasharray="${Lf.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;
+    off += C * t / tot;
+  });
+  const pct = tot ? Math.round(fe / tot * 100) : 0;
+  caixa.innerHTML = `<div class="rs-graf"><svg viewBox="0 0 140 140" aria-hidden="true">${arcos}</svg><div class="rs-meio"><b>${pct}%</b><small>${fe} de ${tot}</small></div></div>
+    <div class="rs-leg">${partes.map(([n, c, t, f]) => `<div><i style="background:${c}"></i>${n}<b>${t ? f + "/" + t : "–"}</b></div>`).join("")}</div>`;
+}
 function desenharHoje() {
   const hora = hoje.getHours();
   const d = dia();
@@ -1721,6 +1877,7 @@ function desenharHoje() {
   }).join("");
   if (ts.length) legenda += `<div><span><i class="ponto" style="background:var(--suave)"></i>Tarefas</span><span>${feitosT}/${ts.length}</span></div>`;
   legenda += `<div><span><i class="ponto" style="background:#6b8fc9"></i>Água</span><span>${d.agua}/${config.metaAgua}</span></div>`;
+  desenharRosca(hs, ts, feitosH, feitosT, d);
 
   // Próximo compromisso (hábito com horário ou evento de hoje)
   const agora = `${String(hora).padStart(2, "0")}:${String(hoje.getMinutes()).padStart(2, "0")}`;
@@ -1751,11 +1908,12 @@ function desenharHoje() {
   // Faixa da semana
   document.getElementById("faixaSemana").innerHTML = diasDaSemanaAtual().map(dd => {
     const chave = chaveDoDia(dd), futuro = chave > HOJE, pct = futuro ? 0 : pctHabitosDia(dd);
-    return `<div class="d ${chave === HOJE ? "hoje" : ""}" title="${futuro ? "" : pct + "% dos hábitos"}">${NOMES_DIAS[dd.getDay()].slice(0, 3)}<b>${dd.getDate()}</b><i class="pt ${pct >= 50 ? "sim" : ""}"></i></div>`;
+    return `<div class="d ${chave === HOJE ? "hoje" : ""}" title="${futuro ? "" : pct + "% dos hábitos"}">${NOMES_DIAS[dd.getDay()].slice(0, 3)}<span class="an" style="--p:${futuro ? 0 : pct}%"><b>${dd.getDate()}</b></span><i class="pt ${pct >= 50 ? "sim" : ""}"></i></div>`;
   }).join("");
 
   // Rotina do dia por período
   document.getElementById("contagemHoje").textContent = total ? `${feitos}/${total}` : "";
+  document.getElementById("contagemAgenda").textContent = total ? `${feitos}/${total}` : "";
   const rotina = document.getElementById("rotinaHoje");
   rotina.innerHTML = d.dificil && !hs.length ? '<div class="vazio">Nenhum hábito marcado como ⭐ essencial. Edite um hábito em "Hábitos" para marcar.</div>' : "";
   const horaP = { manha: "08:00", tarde: "14:00", noite: "20:00" }, ordemP = { manha: 0, tarde: 1, noite: 2 };
@@ -2705,7 +2863,14 @@ function temaEscuro(id, nome, base, fim, brilho, cor, sobre) {
     aura1: brilho + "cc", aura2: brilho + "88", aura3: cor + "40", vidro: "rgba(170,195,255,.08)", aro: "rgba(170,195,255,.14)",
     fundoimg: `radial-gradient(ellipse at 85% 5%, ${brilho} 0, transparent 45%), radial-gradient(ellipse at 10% 100%, ${brilho}aa 0, transparent 50%), linear-gradient(160deg, ${base}, ${fim})` } };
 }
+function temaPapel(id, nome, cor, corClara) {
+  const t = temaClaro(id, nome, "#f4f1ec", "#ffffff", "#1d1b19", "#7d776f", "#e9e3da", cor, corClara, "#1d1b19");
+  Object.assign(t.v, { vidro: "transparent", aro: "#e9e3da", aura1: "transparent", aura2: "transparent", aura3: "transparent" });
+  t.papel = true; return t;
+}
 const TEMAS = [
+  temaPapel("papel", "Papel rosa", "#e0668c", "#fbe9ef"),
+  temaPapel("papelazul", "Papel azul", "#3b7ddd", "#e6effc"),
   temaEscuro("safira", "Safira", "#0a1430", "#050a18", "#2b4fd8", "#6a93ff", "#ffffff"),
   temaClaro("ceu", "Céu", "#e9eef8", "rgba(255,255,255,.72)", "#0d1630", "#55617c", "#d6deef", "#2f5cf0", "#e1e8f7", "#2f5cf0"),
   temaClaro("creme", "Creme", "#ebe8e3", "#f8f6f2", "#1f1e1c", "#8f8a83", "#e2ded7", "#5f9f6e", "#edeae4", "#1f1e1c"),
@@ -2728,6 +2893,7 @@ const TEMAS = [
 function aplicarTema() {
   const t = TEMAS.find(x => x.id === config.tema) || TEMAS[0];
   document.body.classList.toggle("escuro", t.escuro);
+  document.body.classList.toggle("papel", !!t.papel);
   ["ela", "ele"].forEach(p => document.body.classList.toggle("perfil-" + p, config.perfil === p));
   Object.entries(t.v).forEach(([k, v]) => document.body.style.setProperty("--" + k, v));
   // o fundo "por trás" da página e a barra do navegador ficam da cor do tema, para nunca aparecer uma faixa diferente
@@ -3580,8 +3746,8 @@ limparFormHabito();
 const TREINO_PADRAO = { plano: { 1: "Peito e tríceps", 2: "Costas e bíceps", 3: "Pernas", 4: "Ombros e abdômen", 5: "Corpo todo", 6: "", 0: "" }, ex: "Supino", cargas: [], feitos: {}, proteina: {}, metaProt: 150 };
 function escolherPerfil(p) {
   config.perfil = p;
-  if (p === "ela") { config.tema = "rose"; config.ocultos = config.ocultos.filter(x => x !== "perfil"); }
-  if (p === "ele") { config.tema = "safira"; config.ocultos = config.ocultos.filter(x => x !== "perfil"); if (!config.treino) config.treino = JSON.parse(JSON.stringify(TREINO_PADRAO)); }
+  if (p === "ela") { config.tema = "papel"; config.ocultos = config.ocultos.filter(x => x !== "perfil"); }
+  if (p === "ele") { config.tema = "papelazul"; config.ocultos = config.ocultos.filter(x => x !== "perfil"); if (!config.treino) config.treino = JSON.parse(JSON.stringify(TREINO_PADRAO)); }
   if (p === "livre" && !config.ocultos.includes("perfil")) config.ocultos.push("perfil");
   aplicarTema(); mudou();
 }
@@ -3733,7 +3899,7 @@ function onbLigar(c) {
   c.querySelectorAll("[data-onb]").forEach(b => b.onclick = () => {
     const a = b.dataset.onb;
     if (a === "voltar") e.passo--;
-    if (a === "ir") { if (e.passo === 1 && e.perfil !== "livre") { config.tema = e.perfil === "ele" ? "safira" : "rose"; aplicarTema(); } e.passo++; }
+    if (a === "ir") { if (e.passo === 1 && e.perfil !== "livre") { config.tema = e.perfil === "ele" ? "papelazul" : "papel"; aplicarTema(); } e.passo++; }
     if (a === "pular") { e.sel = {}; e.passo = 5; }
     if (a === "fim") return onbConcluir();
     onbDesenhar();
