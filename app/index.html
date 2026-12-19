@@ -6,7 +6,7 @@
   <title>Minha Rotina</title>
   <!-- Para instalar como aplicativo no celular -->
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#0a1430">
+  <meta name="theme-color" content="#f4f1ec">
   <link rel="icon" type="image/png" href="icones/favicon.png">
   <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -338,6 +338,7 @@
     .botao:hover { transform:translateY(-1px); filter:brightness(1.08); }
     .botao:active, .botao-leve:active, .check:active, nav button:active { transform:scale(.95); }
     .botao-leve { transition:background .25s, transform .25s var(--ease); display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+    .botao-leve[hidden] { display:none; }
     .botao-leve:hover { background:var(--cor-clara); }
     .microfone { display:grid; place-items:center; }
     .check { transition:background .3s var(--ease), border-color .3s, transform .2s var(--ease); }
@@ -4140,8 +4141,23 @@ async function depoisDeEntrar() {
 function sairDaConta() {
   if (sessao) nuvem("/auth/v1/logout", { method: "POST" }).catch(() => {});
   sessao = null; assinatura = null; localStorage.removeItem("sessao"); localStorage.removeItem("assinatura");
+  const bEntrar = document.querySelector('.ac-seg [data-modo="entrar"]'); if (bEntrar) bEntrar.click();
   document.getElementById("acEmail").value = ""; const sn = document.getElementById("acSenha"); if (sn) sn.value = "";
   telaAcesso("email");
+}
+
+// "Sair desta conta": guarda tudo na nuvem e tira os dados deste aparelho, para a próxima pessoa que entrar aqui não ver (nem levar) os dados de quem saiu
+async function sairEApagarDoAparelho() {
+  const bt = document.getElementById("contaSair"); bt.disabled = true; bt.textContent = "Salvando…";
+  try {
+    clearTimeout(subirDepois); await renovarSessao();
+    await nuvem("/rest/v1/dados?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { conteudo: pacoteLocal(), atualizado: new Date().toISOString() } });
+  } catch (e) {
+    bt.disabled = false; bt.textContent = "Sair desta conta";
+    avisar("Sem internet agora. Conecte para salvar seus dados antes de sair."); return;
+  }
+  [...CHAVES_DADOS, "alteradoEm", "sincronizadoEm"].forEach(k => localStorage.removeItem(k));
+  sairDaConta(); location.reload();
 }
 
 /* --- sincronizar celular e PC (tabela "dados": uma linha por pessoa) --- */
@@ -4183,7 +4199,7 @@ function desenharConta() {
     ${assinatura && assinatura.renova_em ? `<div class="conta-l"><span>Renova em</span><b>${new Date(assinatura.renova_em + "T12:00").toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" })}</b></div>` : ""}
     <div class="conta-l"><span>Celular e PC</span><b>${sinc ? "Sincronizado " + quando : "Ainda não sincronizou"}</b></div>`;
   const g = document.getElementById("contaGerenciar"); g.hidden = !LINKS_PAGAR.gerenciar; g.href = LINKS_PAGAR.gerenciar || "#";
-  document.getElementById("contaSair").onclick = sairDaConta;
+  document.getElementById("contaSair").onclick = sairEApagarDoAparelho;
 }
 
 /* --- ao abrir o app --- */
