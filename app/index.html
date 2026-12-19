@@ -1156,6 +1156,31 @@
     .onb-escrever button { color:#fff; }
     .onb-bt, .onb-c .onb-bt { background:#1d1b19; color:#fff; }
     .onb-pular { color:#1d1b19; }
+    /* ===== v9: desenhos (copo, pílulas, medalhas, leitura) ===== */
+    .d-agua { display:flex; align-items:center; gap:14px; }
+    .d-agua .num { font-size:2.6rem; font-weight:800; line-height:1; color:#2f7fd0; }
+    .d-agua .num span { font-size:1rem; color:var(--suave); font-weight:600; }
+    .d-copinhos { display:flex; gap:4px; margin:12px 0; flex-wrap:wrap; }
+    .d-copinhos button { padding:0; border:0; background:none; cursor:pointer; line-height:0; }
+    .d-pilulas { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .d-pil { border-radius:20px; padding:10px 6px; text-align:center; position:relative; border:1.5px solid transparent; cursor:pointer; color:#1f1e1c; font:inherit; }
+    .d-pil b { display:block; font-size:.85rem; margin-top:2px; line-height:1.15; }
+    .d-pil .hr { display:inline-block; font-size:.72rem; font-weight:700; background:rgba(255,255,255,.8); border-radius:99px; padding:3px 8px; margin-top:5px; color:#1f1e1c; }
+    .d-pil .ok { position:absolute; top:6px; right:6px; width:21px; height:21px; border-radius:50%; display:grid; place-items:center; font-size:.75rem; font-weight:800; background:#fff; border:1.5px dashed #c9c1b6; color:transparent; }
+    .d-pil.sim .ok { background:#2fa36b; border:0; color:#fff; }
+    .d-pil svg { display:block; margin:0 auto; }
+    .d-meds { display:flex; justify-content:space-between; margin-top:12px; }
+    .d-med { text-align:center; font-size:.75rem; font-weight:700; color:var(--suave); width:54px; }
+    .d-med svg { display:block; margin:0 auto 2px; }
+    .d-trilho { height:6px; border-radius:9px; background:var(--cor-clara); margin:10px 2px 0; overflow:hidden; }
+    .d-trilho i { display:block; height:100%; border-radius:9px; background:linear-gradient(90deg,#f6b26b,#e0477e); }
+    .d-big { display:flex; align-items:flex-end; gap:8px; }
+    .d-big b { font-size:3rem; line-height:.9; }
+    .d-lei { display:flex; align-items:center; justify-content:space-between; margin:4px 0 10px; }
+    .d-lei .bt { width:52px; height:52px; border-radius:50%; border:1.5px solid var(--borda); background:var(--cartao); color:var(--texto); font-size:1.6rem; display:grid; place-items:center; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+    .d-lei .bt.p { background:var(--texto); color:var(--fundo); border:0; }
+    .d-barra { height:10px; border-radius:9px; background:var(--cor-clara); overflow:hidden; }
+    .d-barra i { display:block; height:100%; background:linear-gradient(90deg,#b9a2f5,#7c5ce0); border-radius:9px; }
   </style>
 </head>
 <body>
@@ -1295,6 +1320,8 @@
       <div class="v-cards">
         <div class="cartao" data-widget="sono"><h3 data-ico="moon"><span>Sono</span><span id="sonoTexto"></span></h3><div id="sonoBox"></div></div>
         <div class="cartao" data-widget="agua"><h3 data-ico="droplet"><span>Água</span><span id="aguaTexto"></span></h3><div id="agua"></div></div>
+        <div class="cartao" data-widget="suplHoje"><h3 data-ico="pill"><span>Suplementos</span><span id="suplTexto"></span></h3><div id="suplHoje"></div></div>
+        <div class="cartao" data-widget="leitura"><h3 data-ico="book-open"><span>Leitura</span><span id="leituraTexto"></span></h3><div id="leitura"></div></div>
         <div class="cartao" data-widget="semHoje"><h3 data-ico="timer"><span id="semTitulo">Dias sem…</span><button class="mini" onclick="irPara('bemestar')">ver todos</button></h3><div id="semHoje"></div></div>
         <div class="cartao" data-widget="missao"><h3 data-ico="target"><span>Meta de hoje</span></h3><div id="missao"></div></div>
       </div>
@@ -2850,7 +2877,7 @@ notas.oninput = () => gravar("notas", notas.value);
    ================================================================ */
 // Cartões da tela Hoje (você pode esconder em "Personalizar")
 const WIDGETS = [["checkin", "✍️ Conte o seu dia"], ["tarefas", "🔔 Lembretes"], ["amo", "💛 Quem eu amo"], ["aneis", "⭕ Anéis do dia"], ["agora", "⚡ Fazer agora"],
-  ["sono", "😴 Sono"], ["agua", "💧 Água"], ["semHoje", "⏱️ Dias sem…"], ["missao", "🎯 Meta de hoje"], ["mente", "🌤️ Minha mente hoje"],
+  ["sono", "😴 Sono"], ["agua", "💧 Água"], ["suplHoje", "💊 Suplementos"], ["leitura", "📖 Leitura (páginas)"], ["semHoje", "⏱️ Dias sem…"], ["missao", "🎯 Meta de hoje"], ["mente", "🌤️ Minha mente hoje"],
   ["pensamento", "✨ Frase e afirmação do dia"], ["ciclo", "🌸 Ciclo menstrual (em Bem-estar)"], ["perfil", "⭐ Cartão do meu perfil (ciclo ou treino)"]];
 
 // Temas de cores (claros e escuros com efeito de vidro)
@@ -2945,6 +2972,66 @@ function anelSvg(r, pct, cor, larg = 10) {
 }
 // Números em "pontinhos" luminosos (5x7)
 const FONTE_PIX = { 0: "01110100011001110101110011000101110", 1: "00100011000010000100001000010001110", 2: "01110100010000100010001000100011111", 3: "11110000010000101110000010000111110", 4: "00010001100101010010111110001000010", 5: "11111100001111000001000011000101110", 6: "00110010001000011110100011000101110", 7: "11111000010001000100010000100001000", 8: "01110100011000101110100011000101110", 9: "01110100011000101111000010001001100" };
+/* ===== Desenhos (copo, copinho, pílulas, medalhas, livro) ===== */
+let idDesenho = 0;
+function desenhoCopo(pct) {
+  const k = "c" + (++idDesenho), nv = 128 - Math.max(0, Math.min(100, pct)) * 1.06, cheio = pct > 0;
+  const corpo = "M22 18 L96 18 L87 128 Q86 132 82 132 L36 132 Q32 132 31 128 Z";
+  return `<svg width="112" height="134" viewBox="0 0 118 140" style="flex-shrink:0"><defs>
+    <linearGradient id="${k}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#2f7fd0"/></linearGradient>
+    <linearGradient id="${k}v" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6f3ff"/><stop offset=".5" stop-color="#f7fbff"/><stop offset="1" stop-color="#d9ebfb"/></linearGradient>
+    <clipPath id="${k}c"><path d="${corpo}"/></clipPath></defs>
+    <ellipse cx="59" cy="134" rx="40" ry="5" fill="#000" opacity=".08"/>
+    <path d="${corpo}" fill="url(#${k}v)"/>
+    <g clip-path="url(#${k}c)">
+      ${cheio ? `<path d="M0 ${nv} Q15 ${nv - 6} 30 ${nv} T60 ${nv} T90 ${nv} T120 ${nv} V140 H0Z" fill="url(#${k}a)"/>
+      <path d="M0 ${nv + 2} Q15 ${nv - 4} 30 ${nv + 2} T60 ${nv + 2} T90 ${nv + 2} T120 ${nv + 2}" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>
+      ${pct >= 20 ? `<circle cx="48" cy="118" r="3" fill="#fff" opacity=".7"/><circle cx="74" cy="122" r="2.4" fill="#fff" opacity=".6"/>` : ""}
+      ${pct >= 40 ? `<circle cx="66" cy="104" r="2.2" fill="#fff" opacity=".7"/><circle cx="56" cy="96" r="1.8" fill="#fff" opacity=".7"/>` : ""}` : ""}
+      <rect x="30" y="20" width="7" height="108" rx="3.5" fill="#fff" opacity=".75" transform="rotate(-4 33 70)"/>
+      <rect x="42" y="20" width="3" height="100" rx="1.5" fill="#fff" opacity=".55" transform="rotate(-4 43 70)"/></g>
+    <path d="${corpo}" fill="none" stroke="#7fb3e3" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="59" cy="18" rx="37" ry="5" fill="#f2f8ff" stroke="#7fb3e3" stroke-width="3"/></svg>`;
+}
+function desenhoCopinho(cheio) {
+  return `<svg width="32" height="38" viewBox="0 0 34 40"><path d="M5 4 H29 L26 36 Q25.5 38 23.5 38 H10.5 Q8.5 38 8 36Z" fill="${cheio ? "#e6f3ff" : "#faf8f5"}" stroke="${cheio ? "#7fb3e3" : "#d9d2c7"}" stroke-width="2" stroke-linejoin="round"/>${cheio ? '<path d="M7 16 Q12 13 17 16 T27.5 16 L26 36 Q25.5 38 23.5 38 H10.5 Q8.5 38 8 36Z" fill="#5aa7ea"/>' : ""}</svg>`;
+}
+// Cada suplemento ganha um desenho e uma cor pelo nome
+function tipoPilula(nome) {
+  const n = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (/omega|oleo|peixe|krill/.test(n)) return "omega";
+  if (/magnes|zinco|calcio|potassio/.test(n)) return "magnesio";
+  if (/creatina|whey|proteina|colageno|po\b/.test(n)) return "creatina";
+  if (/multi|polivit|complexo b|b12|ferro/.test(n)) return "multi";
+  if (/vitamina c|\bc\b/.test(n)) return "vitc";
+  if (/vitamina d|d3|\bd\b/.test(n)) return "vitd";
+  return ["vitd", "multi", "vitc", "magnesio"][[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
+}
+const PILULAS = {
+  vitd: ["#fff4de", "#f6c76b", "08:00", (k) => `<g transform="rotate(-35 32 32)"><defs><linearGradient id="${k}1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc56a"/><stop offset="1" stop-color="#ef8a1d"/></linearGradient><linearGradient id="${k}2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#f7cf4d"/></linearGradient></defs><path d="M32 19 H18 a13 13 0 0 0 0 26 H32Z" fill="url(#${k}1)"/><path d="M32 19 H46 a13 13 0 0 1 0 26 H32Z" fill="url(#${k}2)"/><rect x="12" y="23" width="40" height="4" rx="2" fill="#fff" opacity=".7"/></g>`],
+  multi: ["#ffe9f1", "#f3a3c0", "08:00", (k) => `<g transform="rotate(-35 32 32)"><defs><linearGradient id="${k}1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9cc0"/><stop offset="1" stop-color="#e0477e"/></linearGradient><linearGradient id="${k}2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff0e6"/><stop offset="1" stop-color="#4cc3a9"/></linearGradient></defs><path d="M32 19 H18 a13 13 0 0 0 0 26 H32Z" fill="url(#${k}1)"/><path d="M32 19 H46 a13 13 0 0 1 0 26 H32Z" fill="url(#${k}2)"/><rect x="12" y="23" width="40" height="4" rx="2" fill="#fff" opacity=".7"/></g>`],
+  vitc: ["#fff1e4", "#f7b47a", "08:00", (k) => `<defs><radialGradient id="${k}1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd2a1"/><stop offset="1" stop-color="#f07b1e"/></radialGradient></defs><circle cx="32" cy="34" r="19" fill="url(#${k}1)"/><path d="M20 34 H44" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/><ellipse cx="25" cy="25" rx="5" ry="3" fill="#fff" opacity=".8"/>`],
+  omega: ["#fff8e6", "#f2cf7a", "12:30", (k) => `<defs><radialGradient id="${k}1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe7a1"/><stop offset=".55" stop-color="#f3b62e"/><stop offset="1" stop-color="#c97a08"/></radialGradient></defs><ellipse cx="32" cy="33" rx="15" ry="22" transform="rotate(30 32 33)" fill="url(#${k}1)"/><ellipse cx="26" cy="24" rx="4" ry="8" transform="rotate(30 26 24)" fill="#fff" opacity=".75"/>`],
+  magnesio: ["#f1ecff", "#c9b9f7", "22:00", () => `<ellipse cx="32" cy="38" rx="20" ry="11" fill="#b7a4ef"/><rect x="12" y="30" width="40" height="8" fill="#b7a4ef"/><ellipse cx="32" cy="30" rx="20" ry="11" fill="#ece5ff" stroke="#c9b9f7" stroke-width="1.5"/><path d="M20 30 H44" stroke="#c4b2f3" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="25" cy="26" rx="5" ry="2" fill="#fff"/>`],
+  creatina: ["#eaf6ff", "#9ccbf0", "08:00", () => `<path d="M14 30 H50 Q50 50 32 52 Q14 50 14 30Z" fill="#7fb3e3"/><ellipse cx="32" cy="30" rx="18" ry="6" fill="#a9cdee"/><path d="M17 29 Q20 18 32 18 Q44 18 47 29 Q32 34 17 29Z" fill="#fff"/><circle cx="26" cy="23" r="2" fill="#e9eef3"/><circle cx="37" cy="22" r="2.4" fill="#e9eef3"/><rect x="48" y="33" width="12" height="6" rx="3" fill="#7fb3e3" transform="rotate(-20 48 33)"/>`]
+};
+function desenhoPilula(nome) {
+  const t = PILULAS[tipoPilula(nome)];
+  return `<svg width="58" height="58" viewBox="0 0 64 64">${t[3]("p" + (++idDesenho))}</svg>`;
+}
+// Medalha com fita: c1/c2 = cores, on = ganhou, txt = texto no meio
+function desenhoMedalha(c1, c2, on, txt, tam = 46) {
+  const k = "m" + (++idDesenho);
+  return `<svg width="${tam}" height="${tam * 1.24}" viewBox="0 0 50 62"><defs><radialGradient id="${k}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${on ? c1 : "#f2efea"}"/><stop offset="1" stop-color="${on ? c2 : "#ddd7ce"}"/></radialGradient></defs>
+    <path d="M14 30 L8 58 L16 53 L21 60 L25 34Z" fill="${on ? "#e0477e" : "#e2ddd5"}"/><path d="M36 30 L42 58 L34 53 L29 60 L25 34Z" fill="${on ? "#f08fb0" : "#ebe6df"}"/>
+    <circle cx="25" cy="22" r="19" fill="url(#${k})"/><circle cx="25" cy="22" r="13.5" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/>
+    ${on ? `<text x="25" y="27" text-anchor="middle" font-family="Urbanist,sans-serif" font-weight="800" font-size="13" fill="#fff">${txt}</text>`
+      : `<g transform="translate(19 15)" fill="none" stroke="#b8b0a5" stroke-width="2" stroke-linecap="round"><rect x="0" y="6" width="12" height="9" rx="2" fill="#b8b0a5" stroke="none"/><path d="M2.5 6 V4 a3.5 3.5 0 0 1 7 0 V6"/></g>`}</svg>`;
+}
+const CORES_MEDALHA = [["#ffd7a8", "#d98a4a"], ["#ffe7a0", "#e7a51c"], ["#e9eef5", "#9aa7b8"], ["#fff1a8", "#e2b008"], ["#d7f3ff", "#58b6e8"]];
+const DESENHO_LIVRO = `<svg width="74" height="54" viewBox="0 0 74 54"><path d="M37 10 C27 4 14 4 4 8 V48 C14 44 27 44 37 50Z" fill="#f3eefe" stroke="#7c5ce0" stroke-width="2.5" stroke-linejoin="round"/><path d="M37 10 C47 4 60 4 70 8 V48 C60 44 47 44 37 50Z" fill="#fff" stroke="#7c5ce0" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 17 C18 15 25 15 31 18 M11 25 C18 23 25 23 31 26 M11 33 C18 31 25 31 31 34 M43 18 C49 15 56 15 63 17 M43 26 C49 23 56 23 63 25" stroke="#c4b2f3" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M56 4 V20 l4 -3 4 3 V5" fill="#e0477e"/></svg>`;
+function horaSupl(s) { return (config.suplHora || {})[s] || PILULAS[tipoPilula(s)][2]; }
+
 function pixels(txt, cor, t = 6, g = 2) {
   let out = "", x = 0;
   for (const ch of txt) {
@@ -3022,15 +3109,46 @@ function desenharExtrasHoje(hs, ts, d) {
   const meta = config.metaAgua, pctA = Math.min(100, d.agua / meta * 100);
   document.getElementById("aguaTexto").textContent = `${d.agua}/${meta} copos`;
   const nivel = 94 - pctA * 0.86;
-  document.getElementById("agua").innerHTML = `<div style="display:flex;align-items:center;gap:14px">
-    <svg viewBox="0 0 80 100" width="74" style="flex-shrink:0"><defs><linearGradient id="gAgua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ad0ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient><clipPath id="cCopo"><path d="M9 7 L71 7 L63.5 93 L16.5 93 Z"/></clipPath></defs>
-      <path d="M8 6 L72 6 L64 94 L16 94 Z" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
-      <g clip-path="url(#cCopo)"><path d="M0 ${nivel} Q20 ${nivel - 5} 40 ${nivel} T80 ${nivel} V100 H0 Z" fill="url(#gAgua)" opacity=".92"/></g></svg>
-    <div><div style="display:flex;align-items:flex-end;gap:8px">${pixels(String(d.agua), "#9ad0ff", 6)}<span class="info">de ${meta} copos</span></div>
-      <div class="info" style="margin-top:6px">${litros(d.agua)} de ${litros(meta)}</div></div></div>
-    <div class="v-seg">${[...Array(meta)].map((_, i) => `<i class="${i < d.agua ? "sim" : ""}"></i>`).join("")}</div>
+  const falta = Math.max(0, meta - d.agua);
+  document.getElementById("agua").innerHTML = `<div class="d-agua">${desenhoCopo(pctA)}
+    <div><div class="num">${d.agua} <span>de ${meta} copos</span></div><div class="info" style="margin-top:6px">${litros(d.agua)} de ${litros(meta)}</div>
+      <div class="info" style="margin-top:4px;color:#2f7fd0;font-weight:700">${falta ? `Faltam ${falta} copo${falta > 1 ? "s" : ""} 💪` : "Meta batida! 🎉"}</div></div></div>
+    <div class="d-copinhos">${[...Array(Math.max(meta, Math.min(30, d.agua)))].map((_, i) => `<button data-copo="${i}" aria-label="copo ${i + 1}">${desenhoCopinho(i < d.agua)}</button>`).join("")}</div>
     <div class="v-btn3"><button data-a="1">+ copo</button><button data-a="2">+ garrafa 0,5 L</button><button data-a="-1">↶ desfazer</button></div>`;
+  document.querySelectorAll("#agua [data-copo]").forEach(b => b.onclick = () => { const i = Number(b.dataset.copo); d.agua = i < d.agua ? i : i + 1; mudou(); });
   document.querySelectorAll("#agua [data-a]").forEach(b => b.onclick = () => { d.agua = Math.max(0, Math.min(30, (d.agua || 0) + Number(b.dataset.a))); mudou(); });
+
+  // --- Suplementos na Hoje: cada um com a sua pílula desenhada e horário
+  const caixaSH = document.getElementById("suplHoje"), tomadosH = d.supl || [];
+  const lista = [...config.suplementos].sort((a, b) => horaSupl(a).localeCompare(horaSupl(b)));
+  document.getElementById("suplTexto").textContent = lista.length ? `${lista.filter(s => tomadosH.includes(s)).length} de ${lista.length}` : "";
+  caixaSH.innerHTML = lista.length ? `<div class="d-pilulas">${lista.map(s => { const t = PILULAS[tipoPilula(s)], sim = tomadosH.includes(s);
+      return `<button class="d-pil ${sim ? "sim" : ""}" data-sp="${seguro(s)}" style="background:${t[0]};border-color:${sim ? t[1] : "transparent"}"><span class="ok">✓</span>${desenhoPilula(s)}<b>${seguro(s)}</b><span class="hr" data-hora="${seguro(s)}">🕒 ${horaSupl(s)}</span></button>`; }).join("")}</div>
+      <div class="info" style="margin-top:10px">Toque na pílula quando tomar. Toque no horário pra mudar.</div>`
+    : `<div class="info" style="margin-bottom:8px">Toque para adicionar:</div><div class="d-pilulas">${["Vitamina D", "Ômega 3", "Magnésio"].map(s => `<button class="d-pil" data-ssug="${s}" style="background:${PILULAS[tipoPilula(s)][0]}">${desenhoPilula(s)}<b>+ ${s}</b></button>`).join("")}</div>
+      <button class="mini info" style="margin-top:8px" onclick="irPara('bemestar')">outro suplemento ou remédio</button>`;
+  caixaSH.querySelectorAll("[data-sp]").forEach(b => b.onclick = e => {
+    const s = b.dataset.sp;
+    if (e.target.closest("[data-hora]")) { const h = (prompt(`Horário de "${s}" (ex.: 08:00):`, horaSupl(s)) || "").trim(); if (/^\d{1,2}:\d{2}$/.test(h)) { config.suplHora = config.suplHora || {}; config.suplHora[s] = h.padStart(5, "0"); mudou(); } return; }
+    d.supl = tomadosH.includes(s) ? tomadosH.filter(x => x !== s) : [...tomadosH, s]; mudou();
+  });
+  caixaSH.querySelectorAll("[data-ssug]").forEach(b => b.onclick = () => { if (!config.suplementos.includes(b.dataset.ssug)) config.suplementos.push(b.dataset.ssug); mudou(); });
+
+  // --- Leitura: páginas do dia com − e + (segurar o + soma de 5 em 5)
+  const metaP = config.metaPaginas || 20, pg = d.paginas || 0;
+  document.getElementById("leituraTexto").textContent = `meta ${metaP} páginas`;
+  document.getElementById("leitura").innerHTML = `<div class="d-lei"><button class="bt" id="pgMenos" aria-label="menos uma página">−</button>
+      <div style="text-align:center">${DESENHO_LIVRO}<div style="font-size:2.4rem;font-weight:800;line-height:1">${pg}</div><div class="info">páginas hoje</div></div>
+      <button class="bt p" id="pgMais" aria-label="mais uma página">+</button></div>
+    <div class="d-barra"><i style="width:${Math.min(100, pg / metaP * 100)}%"></i></div>
+    <div class="info" style="margin-top:8px">${pg >= metaP ? "Meta de leitura batida! 📚" : `Faltam ${metaP - pg} páginas. Segure o + pra somar de 5 em 5.`} <button class="mini info" id="pgMeta">mudar meta</button></div>`;
+  document.getElementById("pgMenos").onclick = () => { d.paginas = Math.max(0, pg - 1); mudou(); };
+  const mais = document.getElementById("pgMais"); let segurou = null, longo = false;
+  mais.onpointerdown = () => { longo = false; segurou = setTimeout(() => { longo = true; d.paginas = pg + 5; mudou(); }, 450); };
+  mais.onpointerup = mais.onpointerleave = () => clearTimeout(segurou);
+  mais.oncontextmenu = e => e.preventDefault();
+  mais.onclick = () => { if (longo) return; d.paginas = pg + 1; mudou(); };
+  document.getElementById("pgMeta").onclick = () => { const n = Number(prompt("Meta de páginas por dia:", metaP)); if (n > 0) { config.metaPaginas = Math.round(n); mudou(); } };
 
   // --- Sono: medidor em meia-lua + horários
   const horas = d.sono || 0, metaS = config.metaSono;
@@ -3083,9 +3201,9 @@ function desenharExtrasHoje(hs, ts, d) {
   // --- Medalhas da semana (🥇 100% · 🥈 metade · 🥉 algo feito)
   let ouro = 0;
   document.getElementById("medalhasSemana").innerHTML = `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">` + diasDaSemanaAtual().map(dd => {
-    const k = chaveDoDia(dd); let m = "·";
-    if (k <= HOJE && doDia(dd).length) { const p = pctHabitosDia(dd); m = p === 100 ? "🥇" : p >= 50 ? "🥈" : p > 0 ? "🥉" : "○"; if (p === 100) ouro++; }
-    return `<div><div class="info">${NOMES_DIAS[dd.getDay()]}</div><div style="font-size:1.5rem;${k === HOJE ? "border-bottom:2px solid var(--cor)" : ""}">${m}</div></div>`;
+    const k = chaveDoDia(dd); let m = desenhoMedalha("", "", false, "", 34);
+    if (k <= HOJE && doDia(dd).length) { const p = pctHabitosDia(dd); if (p > 0) m = desenhoMedalha(...(p === 100 ? ["#fff1a8", "#e2b008"] : p >= 50 ? ["#e9eef5", "#9aa7b8"] : ["#ffd7a8", "#d98a4a"]), true, p === 100 ? "★" : p + "", 34); if (p === 100) ouro++; }
+    return `<div><div class="info">${NOMES_DIAS[dd.getDay()]}</div><div style="padding-top:4px;${k === HOJE ? "border-bottom:2px solid var(--cor)" : ""}">${m}</div></div>`;
   }).join("") + "</div>";
   document.getElementById("medSemTexto").textContent = ouro ? `${ouro}× 🥇` : "";
 
@@ -3135,8 +3253,13 @@ function desenharExtrasHoje(hs, ts, d) {
   if (contadores.length) {
     const c0 = contadores[0], n0 = Math.max(0, diasEntre(c0.inicio, HOJE)), alvo0 = n0 < 7 ? 7 : n0 < 30 ? 30 : n0 < 100 ? 100 : n0 + 100;
     document.getElementById("semTitulo").textContent = c0.nome;
-    semH.innerHTML = `<div class="v-medalha"><div>${pixels(String(n0), "#fde68a", 6)}<div style="margin-top:10px"><b>dias ${seguro(c0.nome.toLowerCase().replace(/^sem /, "sem "))}</b><div class="info">próxima medalha: ${alvo0} dias</div></div></div>
-      <svg viewBox="0 0 80 80" width="84" style="flex-shrink:0"><circle cx="40" cy="40" r="34" fill="none" stroke="var(--borda)" stroke-width="6"/><circle cx="40" cy="40" r="34" fill="none" stroke="#f9a8d4" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(1, n0 / alvo0 * 100)} 100" transform="rotate(-90 40 40)"/><text x="40" y="49" text-anchor="middle" font-size="24">🏅</text></svg></div>`;
+    const marcos = n0 < 30 ? [1, 3, 7, 14, 30] : [14, 30, 60, 100, 365], rot = { 1: "1 dia", 3: "3 dias", 7: "1 sem", 14: "2 sem", 30: "1 mês", 60: "2 meses", 100: "100 dias", 365: "1 ano" };
+    const proxM = marcos.find(m => n0 < m), anterior = [...marcos].reverse().find(m => n0 >= m) || 0;
+    const pctM = proxM ? (marcos.indexOf(proxM) - 1 + (n0 - anterior) / (proxM - anterior)) / (marcos.length - 1) * 100 : 100;
+    semH.innerHTML = `<div class="d-big"><b>${n0}</b><span class="info" style="font-size:1rem;margin-bottom:6px">dia${n0 === 1 ? "" : "s"} seguido${n0 === 1 ? "" : "s"} · recorde ${Math.max(c0.recorde || 0, n0)}</span></div>
+      <div class="d-trilho"><i style="width:${Math.max(3, pctM)}%"></i></div>
+      <div class="d-meds">${marcos.map((m, i) => `<div class="d-med">${desenhoMedalha(...CORES_MEDALHA[i], n0 >= m, m < 100 ? m + "d" : m)}<div>${rot[m]}</div></div>`).join("")}</div>
+      <div class="info" style="margin-top:10px">${proxM ? `Próxima medalha em <b>${proxM - n0} dia${proxM - n0 > 1 ? "s" : ""}</b> (${rot[proxM]}).` : "Todas as medalhas! 🏆"}</div>`;
   } else {
     document.getElementById("semTitulo").textContent = "Dias sem…";
     semH.innerHTML = `<div class="info" style="margin-bottom:10px">Conte quantos dias você está sem algo que quer deixar. Toque para começar:</div>
