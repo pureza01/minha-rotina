@@ -58,6 +58,13 @@
   .hero .acoes { display:flex; gap:12px; flex-wrap:wrap; }
   .hero .preco-mini { margin-top:18px; color:var(--t3); font-size:.95rem; }
   .hero .preco-mini b { color:var(--t2); font-weight:600; }
+  .planos-mini { margin-top:22px; display:grid; gap:6px; max-width:440px; font-size:.92rem; color:var(--t3); }
+  .planos-mini a { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; border-radius:14px; box-shadow:inset 0 0 0 1px var(--linha); transition:background .2s; }
+  .planos-mini a:hover { background:rgba(247,238,245,.05); }
+  .planos-mini b { color:var(--t2); font-weight:600; margin-left:4px; }
+  .planos-mini i { font-style:normal; font-size:.85em; }
+  .planos-mini u { text-decoration:none; color:var(--blush); font-weight:600; white-space:nowrap; }
+  .planos-mini small { margin-top:4px; font-size:.85rem; }
 
   .cena { position:relative; height:640px; }
   .fone { position:absolute; left:50%; top:0; width:300px; margin-left:-150px; border-radius:46px; padding:9px; background:#0f0816; box-shadow:0 0 0 1px rgba(255,255,255,.14), 0 50px 100px rgba(10,0,20,.6); }
@@ -230,7 +237,11 @@
         <h1><span class="ln"><span>Sua rotina,</span></span><span class="ln"><span>suas metas</span></span><span class="ln"><span>e o seu dinheiro</span></span><span class="ln"><span>num lugar só.</span></span></h1>
         <p class="sub">Um planner bonito que você instala no celular. Abre de manhã, vê o que fazer agora e acompanha o seu progresso até a noite.</p>
         <div class="acoes"><a class="bt bt-blush" href="#preco">Quero o meu</a><a class="bt bt-linha" href="#recursos">Ver o app por dentro</a></div>
-        <p class="preco-mini">A partir de <b>R$ 16,58 por mês</b> no plano anual. 7 dias de garantia.</p>
+        <div class="planos-mini">
+          <a href="https://pay.kiwify.com.br/YPilExb"><span>Anual <b>R$ 199/ano</b> <i>(R$ 16,58 por mês)</i></span><u>Assinar agora</u></a>
+          <a href="https://pay.kiwify.com.br/bkjUoPE"><span>Mensal <b>R$ 24,90/mês</b></span><u>Assinar agora</u></a>
+          <small>7 dias de garantia. Cancele quando quiser.</small>
+        </div>
       </div>
       <div class="cena">
         <div class="fone atras"><img src="img/cel-habitos.jpg" alt=""></div>
