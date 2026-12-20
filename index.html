@@ -80,13 +80,6 @@
   .selo .ic svg { width:20px; height:20px; }
   .selo.s1 { left:-10px; top:120px; }
   .selo.s2 { right:-30px; top:360px; }
-  .fone { background:#2a1d36; }
-  .aura { position:absolute; left:50%; top:46%; width:760px; height:760px; margin:-380px 0 0 -380px; border-radius:50%; background:radial-gradient(circle, rgba(255,120,180,.55) 0%, rgba(183,139,240,.35) 35%, transparent 68%); filter:blur(30px); pointer-events:none; }
-  .hero h1 { font-size:clamp(3.6rem, 8vw, 7.4rem); }
-  .flut { padding:0; border-radius:22px; overflow:hidden; background:#fff; box-shadow:0 0 0 1px rgba(255,255,255,.18), 0 30px 60px rgba(10,0,20,.55); }
-  .flut img { display:block; width:100%; }
-  .flut.f1 { width:230px; left:-60px; top:250px; transform:rotate(-4deg); }
-  .flut.f2 { width:250px; right:-40px; top:450px; transform:rotate(3deg); }
 
   svg.i { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 
@@ -197,18 +190,6 @@
     .fone.atras { width:200px; margin-left:-10px; }
     .selo { font-size:.85rem; padding:10px 12px 10px 10px; } .selo .ic { width:32px; height:32px; }
     .selo.s1 { left:0; top:80px; } .selo.s2 { right:0; top:320px; }
-    .hero h1 { font-size:3.5rem; line-height:.92; }
-    .hero .wrap > div:first-child { display:contents; }
-    .hero h1 { order:1; } .cena { order:2; } .hero .sub { order:3; } .hero .acoes { order:4; } .preco-linha { order:5; }
-    .hero .wrap { gap:0; }
-    .aura { width:520px; height:520px; margin:-260px 0 0 -260px; }
-    .hero .sub { font-size:1.05rem; margin:8px 0 22px; }
-    .hero .acoes .bt-linha { display:none; } .hero .acoes .bt { width:100%; }
-    .hero .acoes .bt { padding:14px 20px; }
-    .preco-linha { margin-top:12px; font-size:.86rem; }
-    .cena { height:475px; margin-top:22px; }
-    .flut.f1 { width:170px; left:-4px; top:190px; }
-    .flut.f2 { width:190px; right:-4px; top:330px; }
     .recursos { padding-top:90px; }
     .linha-r { grid-template-columns:1fr; gap:36px; margin-top:80px; }
     .linha-r.inv .txt { order:0; }
@@ -257,16 +238,16 @@
     <div class="brilho"></div>
     <div class="wrap">
       <div>
-        <h1><span class="ln"><span>Pare de</span></span><span class="ln"><span>recomeçar a rotina</span></span><span class="ln"><span>toda segunda.</span></span></h1>
-        <p class="sub">Hábitos, agenda, água, vitaminas e dinheiro num app só. Você abre de manhã e já sabe o que fazer agora.</p>
+        <h1><span class="ln"><span>Sua rotina,</span></span><span class="ln"><span>suas metas</span></span><span class="ln"><span>e o seu dinheiro</span></span><span class="ln"><span>num lugar só.</span></span></h1>
+        <p class="sub">Um planner bonito que você instala no celular. Abre de manhã, vê o que fazer agora e acompanha o seu progresso até a noite.</p>
         <div class="acoes"><a class="bt bt-blush" href="#preco">Quero assinar agora</a><a class="bt bt-linha" href="#recursos">Ver o app por dentro</a></div>
         <p class="preco-linha">A partir de <a href="https://pay.kiwify.com.br/YPilExb"><b>R$ 16,58</b>/mês no plano anual</a> <span>·</span> <a href="https://pay.kiwify.com.br/bkjUoPE">ou R$ 24,90 no mensal</a></p>
       </div>
-      <div class="cena"><div class="aura"></div>
-        <div class="fone atras"><img src="img/cel-habitos-v2.jpg" alt=""></div>
-        <div class="fone frente"><img src="img/cel-hoje-v2.jpg" alt="Tela Hoje do app Minha Rotina"></div>
-        <div class="selo flut f1"><img src="img/c-agua.jpg" alt="Água: copo que enche"></div>
-        <div class="selo flut f2"><img src="img/c-supl.jpg" alt="Suplementos com horário"></div>
+      <div class="cena">
+        <div class="fone atras"><img src="img/cel-habitos.jpg" alt=""></div>
+        <div class="fone frente"><img src="img/cel-hoje.jpg" alt="Tela Hoje do app Minha Rotina"></div>
+        <div class="selo s1"><span class="ic"><svg class="i"><use href="#i-flame"/></svg></span><div>12 dias seguidos<small>Ler 10 páginas</small></div></div>
+        <div class="selo s2"><span class="ic"><svg class="i"><use href="#i-gota"/></svg></span><div>6 de 8 copos<small>faltam 2 até a meta</small></div></div>
       </div>
     </div>
   </section>
@@ -297,7 +278,7 @@
           <li><svg class="i"><use href="#i-check"/></svg>Modo dia difícil, que deixa só o essencial</li>
         </ul>
       </div>
-      <div class="vitrine rosa"><div class="fone par" data-vel="-40"><img src="img/cel-hoje-v2.jpg" alt=""></div></div>
+      <div class="vitrine rosa"><div class="fone par" data-vel="-40"><img src="img/cel-hoje.jpg" alt=""></div></div>
     </div>
 
     <div class="linha-r inv">
@@ -310,7 +291,7 @@
           <li><svg class="i"><use href="#i-check"/></svg>Linha do tempo com os marcos de cada meta</li>
         </ul>
       </div>
-      <div class="vitrine lila"><div class="fone par" data-vel="-30"><img src="img/cel-habitos-v2.jpg" alt=""></div><div class="fone par" data-vel="-80"><img src="img/cel-metas-v2.jpg" alt=""></div></div>
+      <div class="vitrine lila"><div class="fone par" data-vel="-30"><img src="img/cel-habitos.jpg" alt=""></div><div class="fone par" data-vel="-80"><img src="img/cel-metas.jpg" alt=""></div></div>
     </div>
 
     <div class="linha-r">
@@ -323,7 +304,7 @@
           <li><svg class="i"><use href="#i-check"/></svg>Lista do mercado que você manda no WhatsApp</li>
         </ul>
       </div>
-      <div class="vitrine rosa"><div class="fone par" data-vel="-50"><img src="img/cel-financas-v2.jpg" alt=""></div><div class="fone par" data-vel="-10"><img src="img/cel-listas-v2.jpg" alt=""></div></div>
+      <div class="vitrine rosa"><div class="fone par" data-vel="-50"><img src="img/cel-financas.jpg" alt=""></div><div class="fone par" data-vel="-10"><img src="img/cel-listas.jpg" alt=""></div></div>
     </div>
 
     <div class="tres">
@@ -337,8 +318,8 @@
     <h2 class="sec-t">Uma rotina pra ela. Outra pra ele.</h2>
     <p class="sec-p">Na primeira vez que abre, você escolhe para quem é o app. O tema, o cartão principal e os hábitos prontos já vêm do jeito certo.</p>
     <div class="duo">
-      <div class="lado ela"><h3>Para ela</h3><p>Acompanhe o ciclo, saiba quando a próxima menstruação vem e marque como está se sentindo. Com skincare e vitaminas já na rotina.</p><img src="img/card-ela-v2.jpg" alt="Cartão Meu ciclo do app"></div>
-      <div class="lado ele"><h3>Para ele</h3><p>O treino do dia, a carga subindo semana a semana e a proteína que falta. Com creatina, barba e foco já na rotina.</p><img src="img/card-ele-v2.jpg" alt="Cartão Treino de hoje do app"></div>
+      <div class="lado ela"><h3>Para ela</h3><p>Acompanhe o ciclo, saiba quando a próxima menstruação vem e marque como está se sentindo. Com skincare e vitaminas já na rotina.</p><img src="img/card-ela.jpg" alt="Cartão Meu ciclo do app"></div>
+      <div class="lado ele"><h3>Para ele</h3><p>O treino do dia, a carga subindo semana a semana e a proteína que falta. Com creatina, barba e foco já na rotina.</p><img src="img/card-ele.jpg" alt="Cartão Treino de hoje do app"></div>
     </div>
   </div></section>
 
