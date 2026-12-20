@@ -1,6 +1,6 @@
 /* "Ajudante offline": guarda o app no celular/PC para abrir mesmo sem internet.
    Sempre que mudar o app, aumente o número da VERSAO para o navegador baixar a nova. */
-const VERSAO = "rotina-v22";
+const VERSAO = "rotina-v23";
 const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icones/icone-192.png", "./icones/icone-512.png", "./icones/favicon.png"];
 
 self.addEventListener("install", e => {

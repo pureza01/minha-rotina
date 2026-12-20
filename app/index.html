@@ -499,6 +499,32 @@
     .v-seg i { flex:1; height:7px; border-radius:4px; background:var(--cor-clara); }
     .v-seg i.sim { background:#8fc4ff; box-shadow:0 0 8px #8fc4ff; }
     .v-sono-h { display:flex; justify-content:center; align-items:flex-end; gap:4px; margin-top:-40px; position:relative; }
+    /* Sono: escolher a hora com − / + */
+    .s-num { text-align:center; margin-top:-17%; position:relative; }
+    .s-num b { display:block; white-space:nowrap; height:2.85rem; font-size:2.7rem; font-weight:800; letter-spacing:-1px; line-height:1.05; color:var(--texto); }
+    .s-num b.vazio { color:var(--suave); opacity:.45; }
+    .s-num small { display:block; color:var(--suave); font-size:.86rem; }
+    .s-linha { display:flex; align-items:center; gap:8px; background:var(--cor-clara); border-radius:16px; padding:9px 9px 9px 13px; margin-top:10px; }
+    .s-rot { flex:1; line-height:1.15; min-width:0; }
+    .s-rot b { display:block; font-size:1rem; white-space:nowrap; }
+    .s-rot span { font-size:.76rem; color:var(--suave); }
+    .s-bt { flex:none; width:44px; height:44px; border-radius:50%; border:0; background:var(--cartao); box-shadow:inset 0 0 0 1.5px var(--borda); font-size:1.5rem; font-weight:600; color:var(--texto); line-height:1; padding:0; touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:pointer; }
+    .s-bt:active { transform:scale(.93); }
+    .s-hora { min-width:70px; text-align:center; font-size:1.4rem; font-weight:800; font-variant-numeric:tabular-nums; }
+    .s-hora.sug { color:var(--suave); opacity:.6; }
+    .s-chips { display:flex; gap:6px; margin-top:8px; padding-left:4px; flex-wrap:wrap; }
+    .s-chips button { border:0; font:inherit; font-size:.8rem; padding:6px 11px; border-radius:99px; background:transparent; box-shadow:inset 0 0 0 1px var(--borda); color:var(--texto); cursor:pointer; }
+    .s-chips button.on { background:var(--destaque); color:var(--sobre-destaque); box-shadow:none; }
+    .s-salvar { width:100%; margin-top:14px; border:0; border-radius:14px; background:var(--destaque); color:var(--sobre-destaque); font:inherit; font-weight:700; font-size:1rem; padding:14px; cursor:pointer; }
+    .s-dica { text-align:center; font-size:.78rem; color:var(--suave); margin-top:10px; }
+    .s-link { border:0; background:none; padding:0; font:inherit; font-weight:700; color:#4c6fd1; cursor:pointer; }
+    #sonoBox { container-type:inline-size; }
+    @container (max-width:320px) {
+      .s-linha { flex-wrap:wrap; row-gap:6px; }
+      .s-rot { flex-basis:100%; display:flex; gap:6px; align-items:baseline; }
+      .s-hora { flex:1; }
+    }
+    .s-ok { font-size:.8rem; font-weight:700; color:#3a8a5c; background:#e4f4ea; padding:3px 10px; border-radius:99px; }
     .v-horas { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
     .v-horas label { display:flex; flex-direction:column; gap:3px; font-size:.72rem; color:var(--suave); }
     .v-horas input { min-height:42px !important; padding:8px 10px !important; font-size:.9rem !important; width:104px; }
@@ -3034,6 +3060,91 @@ const CORES_MEDALHA = [["#ffd7a8", "#d98a4a"], ["#ffe7a0", "#e7a51c"], ["#e9eef5
 const DESENHO_LIVRO = `<svg width="74" height="54" viewBox="0 0 74 54"><path d="M37 10 C27 4 14 4 4 8 V48 C14 44 27 44 37 50Z" fill="#f3eefe" stroke="#7c5ce0" stroke-width="2.5" stroke-linejoin="round"/><path d="M37 10 C47 4 60 4 70 8 V48 C60 44 47 44 37 50Z" fill="#fff" stroke="#7c5ce0" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 17 C18 15 25 15 31 18 M11 25 C18 23 25 23 31 26 M11 33 C18 31 25 31 31 34 M43 18 C49 15 56 15 63 17 M43 26 C49 23 56 23 63 25" stroke="#c4b2f3" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M56 4 V20 l4 -3 4 3 V5" fill="#e0477e"/></svg>`;
 function horaSupl(s) { return (config.suplHora || {})[s] || PILULAS[tipoPilula(s)][2]; }
 
+/* =========================================================
+   SONO: escolher a hora com − / + (15 min), atalhos e "Salvar minha noite"
+   ========================================================= */
+let sonoRasc = null;   // horário sugerido (ainda não salvo) — { dia, deitei, acordei, modo, horas }
+const sonoMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const sonoHora = n => { n = ((n % 1440) + 1440) % 1440; return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0"); };
+const sonoCalc = (a, b) => Math.round(((sonoMin(b) - sonoMin(a) + 1440) % 1440) / 15) / 4;
+const sonoTxt = h => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return mm ? `${hh}h${String(mm).padStart(2, "0")}` : `${hh}h`; };
+function desenharSono(d) {
+  const box = document.getElementById("sonoBox"); if (!box) return;
+  const metaS = config.metaSono, salvo = !!(d.deitei && d.acordei), soHoras = !salvo && d.sono != null && d.sono !== "";
+  if (!sonoRasc || sonoRasc.dia !== HOJE) sonoRasc = { dia: HOJE, deitei: "23:00", acordei: "07:00", modo: "horario", horas: metaS };
+  if (soHoras) sonoRasc.modo = "horas";
+  const modoHoras = sonoRasc.modo === "horas";
+  // valores que aparecem na tela (salvos ou sugeridos)
+  const v = { deitei: d.deitei || sonoRasc.deitei, acordei: d.acordei || sonoRasc.acordei, horas: soHoras ? Number(d.sono) : sonoRasc.horas };
+  const temNoite = salvo || soHoras;
+  const atalhosD = ["22:00", "23:00", "00:00", "01:00"], atalhosA = ["05:00", "06:00", "07:00", "08:00"];
+  const linha = (id, ico, nome, quando, valor) => `<div class="s-linha"><div class="s-rot"><b>${ico} ${nome}</b><span>${quando}</span></div>
+      <button type="button" class="s-bt" data-s="${id}" data-p="-1" aria-label="menos">−</button><div class="s-hora${temNoite ? "" : " sug"}" id="sH_${id}">${valor}</div><button type="button" class="s-bt" data-s="${id}" data-p="1" aria-label="mais">+</button></div>`;
+  const chips = (id, lista) => `<div class="s-chips">${lista.map(h => `<button type="button" data-sc="${id}" data-h="${h}">${h.slice(0, 2)}h</button>`).join("")}</div>`;
+  box.innerHTML = `<svg viewBox="-22 -6 264 128" width="100%" style="display:block" id="sonoLua"></svg>
+    <div class="s-num"><b id="sonoNum"></b><small id="sonoLeg"></small></div>
+    ${modoHoras
+      ? linha("horas", "😴", "Dormi", "quantas horas", sonoTxt(v.horas))
+      : linha("deitei", "🌙", "Fui dormir", "ontem à noite", v.deitei) + chips("deitei", atalhosD) + linha("acordei", "☀️", "Acordei", "hoje de manhã", v.acordei) + chips("acordei", atalhosA)}
+    ${temNoite
+      ? `<div class="s-dica">${modoHoras ? "toque − ou + pra corrigir" : `${v.deitei} → ${v.acordei} · toque nos horários pra corrigir`} · <button type="button" class="s-link" id="sonoApagar">Apagar</button></div>`
+      : `<button type="button" class="s-salvar" id="sonoSalvar">Salvar minha noite</button>
+         <div class="s-dica">${modoHoras ? 'Lembra o horário? <button type="button" class="s-link" id="sonoModo">Marcar horário</button>' : 'Não lembra o horário? <button type="button" class="s-link" id="sonoModo">Só dizer quantas horas</button>'}</div>`}`;
+
+  const atualizar = () => {
+    const h = temNoite ? (modoHoras ? v.horas : sonoCalc(v.deitei, v.acordei)) : 0;
+    let t = "";
+    for (let k = 0; k <= 40; k++) {
+      const a = Math.PI + Math.PI * k / 40, on = h && k <= Math.min(40, h / 12 * 40), [r1, r2] = k % 5 ? [82, 98] : [76, 100];
+      t += `<line x1="${(110 + r1 * Math.cos(a)).toFixed(1)}" y1="${(115 + r1 * Math.sin(a)).toFixed(1)}" x2="${(110 + r2 * Math.cos(a)).toFixed(1)}" y2="${(115 + r2 * Math.sin(a)).toFixed(1)}" stroke="${on ? "#6f8fe0" : "rgba(150,150,200,.2)"}" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    [["Pouco", 4], ["Ok", 16], ["Bom", 27], ["Ótimo", 37]].forEach(([s, k]) => { const a = Math.PI + Math.PI * k / 40; t += `<text x="${(110 + 112 * Math.cos(a)).toFixed(0)}" y="${(118 + 112 * Math.sin(a)).toFixed(0)}" font-size="8" fill="var(--suave)" text-anchor="middle">${s}</text>`; });
+    document.getElementById("sonoLua").innerHTML = t;
+    const num = document.getElementById("sonoNum");
+    num.textContent = h ? sonoTxt(h) : "?h"; num.classList.toggle("vazio", !h);
+    document.getElementById("sonoLeg").textContent = h ? `você dormiu · meta ${metaS}h` : `de sono · meta ${metaS}h`;
+    document.getElementById("sonoTexto").innerHTML = h ? (h >= metaS ? '<span class="s-ok">meta batida 🌙</span>' : `faltou ${sonoTxt(metaS - h)}`) : "";
+    if (modoHoras) document.getElementById("sH_horas").textContent = sonoTxt(v.horas);
+    else {
+      document.getElementById("sH_deitei").textContent = v.deitei; document.getElementById("sH_acordei").textContent = v.acordei;
+      box.querySelectorAll("[data-sc]").forEach(c => c.classList.toggle("on", v[c.dataset.sc] === c.dataset.h));
+    }
+  };
+  // grava no diário (só quando a noite já está salva) — espera soltar o botão
+  let espera;
+  const gravar = (ja) => {
+    if (!temNoite) { sonoRasc.deitei = v.deitei; sonoRasc.acordei = v.acordei; sonoRasc.horas = v.horas; return; }
+    if (modoHoras) { d.sono = v.horas; d.deitei = ""; d.acordei = ""; }
+    else { d.deitei = v.deitei; d.acordei = v.acordei; d.sono = sonoCalc(v.deitei, v.acordei); }
+    clearTimeout(espera); if (ja) mudou(); else espera = setTimeout(mudou, 900);
+  };
+  const passo = (id, p) => {
+    if (id === "horas") v.horas = Math.max(0, Math.min(16, v.horas + p * 0.25));
+    else v[id] = sonoHora(sonoMin(v[id]) + p * 15);
+    atualizar(); gravar(false);
+  };
+  box.querySelectorAll(".s-bt").forEach(b => {
+    let seg, rep;
+    const parar = () => { clearTimeout(seg); clearInterval(rep); };
+    b.onpointerdown = e => { e.preventDefault(); const id = b.dataset.s, p = Number(b.dataset.p); passo(id, p); seg = setTimeout(() => { rep = setInterval(() => passo(id, p), 110); }, 420); };
+    b.onpointerup = b.onpointerleave = b.onpointercancel = parar;
+    b.oncontextmenu = e => e.preventDefault();
+    b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); passo(b.dataset.s, Number(b.dataset.p)); } };
+  });
+  box.querySelectorAll("[data-sc]").forEach(c => c.onclick = () => { v[c.dataset.sc] = c.dataset.h; atualizar(); gravar(true); });
+  const salvar = document.getElementById("sonoSalvar");
+  if (salvar) salvar.onclick = () => {
+    if (modoHoras) { d.sono = v.horas; d.deitei = ""; d.acordei = ""; }
+    else { d.deitei = v.deitei; d.acordei = v.acordei; d.sono = sonoCalc(v.deitei, v.acordei); }
+    mudou();
+  };
+  const modo = document.getElementById("sonoModo");
+  if (modo) modo.onclick = () => { sonoRasc.modo = modoHoras ? "horario" : "horas"; desenharSono(d); };
+  const apagar = document.getElementById("sonoApagar");
+  if (apagar) apagar.onclick = () => { d.sono = null; d.deitei = ""; d.acordei = ""; sonoRasc.modo = "horario"; mudou(); };
+  atualizar();
+}
+
 function pixels(txt, cor, t = 6, g = 2) {
   let out = "", x = 0;
   for (const ch of txt) {
@@ -3152,36 +3263,8 @@ function desenharExtrasHoje(hs, ts, d) {
   mais.onclick = () => { if (longo) return; d.paginas = pg + 1; mudou(); };
   document.getElementById("pgMeta").onclick = () => { const n = Number(prompt("Meta de páginas por dia:", metaP)); if (n > 0) { config.metaPaginas = Math.round(n); mudou(); } };
 
-  // --- Sono: medidor em meia-lua + horários
-  const horas = d.sono || 0, metaS = config.metaSono;
-  const ponto = f => { const ang = Math.PI * (1 - Math.min(1, f)); return [(100 + 80 * Math.cos(ang)).toFixed(1), (100 - 80 * Math.sin(ang)).toFixed(1)]; };
-  const [mx, my] = ponto(metaS / 12);
-  document.getElementById("sonoTexto").textContent = horas ? (horas >= metaS ? "meta batida 🌙" : `faltou ${(metaS - horas).toLocaleString("pt-BR")}h`) : "";
-  let tracos = "";
-  for (let k = 0; k <= 40; k++) {
-    const a = Math.PI + Math.PI * k / 40, on = horas && k <= Math.min(40, horas / 12 * 40), [r1, r2] = k % 5 ? [82, 98] : [76, 100];
-    tracos += `<line x1="${(110 + r1 * Math.cos(a)).toFixed(1)}" y1="${(115 + r1 * Math.sin(a)).toFixed(1)}" x2="${(110 + r2 * Math.cos(a)).toFixed(1)}" y2="${(115 + r2 * Math.sin(a)).toFixed(1)}" stroke="${on ? "#e9d5ff" : "rgba(160,160,200,.25)"}" stroke-width="2.4" stroke-linecap="round"/>`;
-  }
-  [["Ruim", 4], ["Ok", 16], ["Bom", 27], ["Ótimo", 37]].forEach(([t, k]) => { const a = Math.PI + Math.PI * k / 40; tracos += `<text x="${(110 + 112 * Math.cos(a)).toFixed(0)}" y="${(118 + 112 * Math.sin(a)).toFixed(0)}" font-size="8" fill="var(--suave)" text-anchor="middle">${t}</text>`; });
-  document.getElementById("sonoBox").innerHTML = `<svg viewBox="-22 -6 264 128" width="100%" style="display:block">${tracos}</svg>
-    <div class="v-sono-h">${horas ? pixels(String(Math.round(horas)), "#fde68a", 5) : '<b style="font-size:2rem">–</b>'}<b style="color:var(--suave)">h</b></div>
-    <div class="info" style="text-align:center;margin-top:6px">meta ${metaS}h${d.deitei && d.acordei ? ` · ${d.deitei} → ${d.acordei}` : ""}</div>
-    <div class="v-horas">
-      <label>Deitei <input type="time" id="deitei" value="${d.deitei || ""}"></label>
-      <label>Acordei <input type="time" id="acordei" value="${d.acordei || ""}"></label>
-      <label>ou horas <input type="number" id="sono" min="0" max="16" step="0.5" value="${d.sono ?? ""}"></label>
-    </div>`;
-  const calcSono = () => {
-    d.deitei = document.getElementById("deitei").value; d.acordei = document.getElementById("acordei").value;
-    if (d.deitei && d.acordei) {
-      const [h1, m1] = d.deitei.split(":").map(Number), [h2, m2] = d.acordei.split(":").map(Number);
-      d.sono = Math.round(((h2 * 60 + m2 - h1 * 60 - m1 + 1440) % 1440) / 30) / 2;
-    }
-    mudou();
-  };
-  document.getElementById("deitei").onchange = calcSono;
-  document.getElementById("acordei").onchange = calcSono;
-  document.getElementById("sono").onchange = e => { d.sono = e.target.value === "" ? null : Number(e.target.value); mudou(); };
+  // --- Sono: medidor em meia-lua + "Fui dormir" / "Acordei" com − e +
+  desenharSono(d);
 
   // --- Vence em breve
   const limite = chaveDoDia(somarDias(hoje, 7)), itens = [];
