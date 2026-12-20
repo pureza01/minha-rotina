@@ -4917,6 +4917,12 @@ setTimeout(() => document.documentElement.classList.remove("carregando"), 60);
 if (!config.perfil) abrirPrimeiroAcesso();
 iniciarLogin();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+// Virou o dia com o app aberto (ou o celular guardou a página de ontem): recarrega pra começar o dia novo zerado
+function conferirVirada() { if (chaveDoDia(new Date()) !== HOJE) { try { salvarTudo(); } catch (e) {} location.reload(); } }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) conferirVirada(); });
+window.addEventListener("pageshow", conferirVirada);
+window.addEventListener("focus", conferirVirada);
+setInterval(conferirVirada, 60000);
 </script>
 </body>
 </html>
