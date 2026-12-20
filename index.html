@@ -46,6 +46,7 @@
   .bt-linha { color:var(--t1); box-shadow:inset 0 0 0 1.5px var(--linha); }
   .bt-linha:hover { box-shadow:inset 0 0 0 1.5px rgba(247,238,245,.35); }
   .bt-peq { padding:11px 20px; font-size:.95rem; }
+  .topo-bts { display:flex; gap:8px; align-items:center; }
 
   /* HERO: texto à esquerda, celular à direita (o momento marcante da página) */
   .hero { position:relative; padding:56px 0 120px; overflow-x:clip; }
@@ -170,7 +171,7 @@
   .fixa { display:none; }
 
   @media (max-width:960px) {
-    header nav { display:none; } header .bt { margin-left:auto; }
+    header nav { display:none; } header .topo-bts { margin-left:auto; } header .bt-peq { padding:10px 16px; }
     .hero { padding:24px 0 70px; }
     .hero .wrap { grid-template-columns:1fr; }
     .cena { height:520px; margin-top:20px; }
@@ -218,7 +219,7 @@
 <header><div class="wrap">
   <a class="logo" href="#"><img src="img/icone-192.png" alt="">Minha Rotina</a>
   <nav><a href="#recursos">O que tem</a><a href="#preco">Preço</a><a href="#duvidas">Dúvidas</a></nav>
-  <a class="bt bt-blush bt-peq" href="#preco">Assinar</a>
+  <div class="topo-bts"><a class="bt bt-linha bt-peq" href="/app/">Entrar</a><a class="bt bt-blush bt-peq" href="#preco">Assinar</a></div>
 </div></header>
 
 <main>
