@@ -518,6 +518,25 @@
     .s-salvar { width:100%; margin-top:14px; border:0; border-radius:14px; background:var(--destaque); color:var(--sobre-destaque); font:inherit; font-weight:700; font-size:1rem; padding:14px; cursor:pointer; }
     .s-dica { text-align:center; font-size:.78rem; color:var(--suave); margin-top:10px; }
     .s-link { border:0; background:none; padding:0; font:inherit; font-weight:700; color:#4c6fd1; cursor:pointer; }
+    .s-perg { font-size:1.25rem; font-weight:800; line-height:1.18; margin:10px 0 2px; }
+    .s-perg small { display:block; font-size:.86rem; color:var(--suave); font-weight:500; margin-top:4px; }
+    .s-leve { width:100%; margin-top:8px; border:0; border-radius:14px; background:var(--cor-clara); color:var(--texto); font:inherit; font-weight:600; font-size:.95rem; padding:12px; cursor:pointer; }
+    .s-lista { list-style:none; margin:12px 0 0; padding:0; }
+    .s-lista li { display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.12); font-size:.95rem; }
+    .s-lista li:last-child { border:0; }
+    .s-lista li b { margin-left:auto; color:#c9d6ff; }
+    .cartao.s-noite, body.papel .cartao.s-noite { background:linear-gradient(160deg,#1f2747,#2d2a52); color:#fff; border-color:transparent; }
+    .cartao.s-noite h3, body.papel .cartao.s-noite h3 { color:#fff; }
+    .cartao.s-noite .s-perg small, .cartao.s-noite .s-dica { color:#b9bfe0; }
+    .cartao.s-noite .s-salvar { background:#fff; color:#1d1d1f; }
+    .cartao.s-noite .s-leve { background:rgba(255,255,255,.1); color:#fff; }
+    .cartao.s-noite .s-link { color:#c9d6ff; }
+    /* Agenda: lembrete do sono e item que passou do horário */
+    .v-lemb { background:#e2e9fb !important; color:#4c6fd1 !important; }
+    .v-linha li.passou { opacity:.62; }
+    .v-linha li.passou > .check { border:2px dashed var(--suave); color:var(--suave); background:none; font-weight:800; cursor:default; }
+    .v-linha li.passou .passo .check { cursor:default; }
+    .pra-amanha { border:0; background:none; padding:0 4px; font:inherit; font-size:.78rem; font-weight:700; color:#4c6fd1; white-space:nowrap; cursor:pointer; }
     #sonoBox { container-type:inline-size; }
     @container (max-width:320px) {
       .s-linha { flex-wrap:wrap; row-gap:6px; }
@@ -1940,6 +1959,7 @@ function desenharHoje() {
   const proximos = [
     ...hs.filter(h => h.horario && h.horario > agora && !h.feitos.includes(HOJE)).map(h => ({ hora: h.horario, texto: h.icone + " " + h.nome })),
     ...eventos.filter(e => e.data === HOJE && e.hora && e.hora > agora).map(e => ({ hora: e.hora, texto: "🗓️ " + e.titulo })),
+    ...lembretesSono(d).filter(l => l.id === "celular" && !l.feito && l.hora > agora).map(l => ({ hora: l.hora, texto: l.ico + " " + l.txt })),
   ].sort((a, b) => a.hora.localeCompare(b.hora));
   const caixaProx = document.getElementById("proximo");
   if (proximos.length) {
@@ -1981,12 +2001,15 @@ function desenharHoje() {
   PERIODOS.forEach(p => {
     const doPeriodo = hs.filter(h => h.periodo === p.id).sort((a, b) => (a.horario || "99").localeCompare(b.horario || "99"));
     const tsP = ts.filter(t => perT(t) === p.id).sort((a, b) => !!a.feitaEm - !!b.feitaEm);
-    const tot = doPeriodo.length + tsP.length;
+    const lembs = d.dificil ? [] : lembretesSono(d).filter(l => l.p === p.id);
+    const passouP = ordemP[p.id] < ordemP[periodoAgora()];
+    const tot = doPeriodo.length + tsP.length + lembs.length;
     if (d.dificil && !tot) return;
-    const n = doPeriodo.filter(h => h.feitos.includes(HOJE)).length + tsP.filter(t => t.feitaEm).length;
+    const n = doPeriodo.filter(h => h.feitos.includes(HOJE)).length + tsP.filter(t => t.feitaEm).length + lembs.filter(l => l.feito).length;
     rotina.insertAdjacentHTML("beforeend", `<div class="periodo"><span>${p.titulo}</span><span>${tot ? n + "/" + tot : ""}</span></div>`);
     const ul = document.createElement("ul");
-    [...doPeriodo.map(h => [h, itemHabito(h)]), ...tsP.map(t => [t, itemTarefa(t)])].forEach(([x, li]) => {
+    [...lembs.filter(l => l.ordem < 0).map(l => [l, itemLembSono(l, d)]), ...doPeriodo.map(h => [h, itemHabito(h)]), ...tsP.map(t => [t, itemTarefa(t)]), ...lembs.filter(l => l.ordem > 0).map(l => [l, itemLembSono(l, d)])].forEach(([x, li]) => {
+      if (passouP && !(x.feitos ? x.feitos.includes(HOJE) : "feitaEm" in x ? x.feitaEm : x.feito)) marcarPassou(li, x);
       if (x === proximoItem) { li.classList.add("agora"); (li.querySelector(".apagar") || li.querySelector(".check")).insertAdjacentHTML("beforebegin", '<span class="v-tag">AGORA</span>'); }
       ul.appendChild(li);
     });
@@ -3061,49 +3084,107 @@ const DESENHO_LIVRO = `<svg width="74" height="54" viewBox="0 0 74 54"><path d="
 function horaSupl(s) { return (config.suplHora || {})[s] || PILULAS[tipoPilula(s)][2]; }
 
 /* =========================================================
-   SONO: escolher a hora com − / + (15 min), atalhos e "Salvar minha noite"
+   SONO: muda com a hora do dia. Manhã/tarde = "Como você dormiu?" (já com os horários do primeiro acesso);
+   1h antes de dormir = cartão escuro com "Vou dormir agora". − / + anda 15 min.
    ========================================================= */
-let sonoRasc = null;   // horário sugerido (ainda não salvo) — { dia, deitei, acordei, modo, horas }
+let sonoRasc = null;   // ajustes ainda não salvos — { dia, deitei, acordei, modo, horas, passada }
 const sonoMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 const sonoHora = n => { n = ((n % 1440) + 1440) % 1440; return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0"); };
 const sonoCalc = (a, b) => Math.round(((sonoMin(b) - sonoMin(a) + 1440) % 1440) / 15) / 4;
 const sonoTxt = h => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return mm ? `${hh}h${String(mm).padStart(2, "0")}` : `${hh}h`; };
+const sonoRotina = () => { const r = config.rotina || {}; return { acordo: r.acordo || "07:00", durmo: r.durmo || "23:00" }; };
+const agoraMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+// lembretes do sono que entram na Agenda de hoje
+function lembretesSono(d) {
+  const { acordo, durmo } = sonoRotina(), cel = sonoHora(sonoMin(durmo) - 30), l = d.lemb || {};
+  const per = t => { const h = Number(t.slice(0, 2)); return h < 4 ? "noite" : h < 12 ? "manha" : h < 18 ? "tarde" : "noite"; };
+  return [
+    { id: "acordar", ico: "🌅", txt: "Acordar", hora: acordo, p: per(acordo), feito: !!(l.acordar || d.acordei || d.sono), ordem: -1 },
+    { id: "celular", ico: "📵", txt: "Largar o celular", hora: cel, p: per(cel), feito: !!l.celular, ordem: 1 },
+  ];
+}
+function itemLembSono(l, d) {
+  const li = document.createElement("li");
+  li.className = "lemb-sono" + (l.feito ? " feito" : "");
+  li.innerHTML = `<div class="icone">${l.ico}</div><div class="nome"><span class="hora">${l.hora}</span>${l.txt} <span class="v-tarefa v-lemb">lembrete</span>
+    <div class="info">${l.feito ? "feito" : l.id === "celular" ? "30 min antes de dormir" : "bom dia ☀️"}</div></div>
+    <button class="check" title="Marcar">${l.feito ? "✓" : ""}</button>`;
+  li.querySelector(".check").onclick = () => { d.lemb = d.lemb || {}; d.lemb[l.id] = !l.feito; mudou(); };
+  return li;
+}
+// item de um período que já passou e não foi feito: bolinha riscada, sem marcar
+function marcarPassou(li, x) {
+  li.classList.add("passou");
+  li.querySelectorAll(".check").forEach(c => { c.disabled = true; c.onclick = null; c.title = "Passou do horário"; });
+  const c = li.querySelector(":scope > .check"); if (c) c.textContent = "×";
+  const info = li.querySelector(".nome .info"); if (info) info.textContent = "passou do horário";
+  if (x && x.texto !== undefined && "feitaEm" in x) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "pra-amanha"; b.textContent = "Pra amanhã →";
+    b.onclick = () => { x.data = chaveDoDia(somarDias(hoje, 1)); avisar("Passou pra amanhã ✓"); mudou(); };
+    (li.querySelector(".apagar") || c).insertAdjacentElement("beforebegin", b);
+  }
+}
 function desenharSono(d) {
   const box = document.getElementById("sonoBox"); if (!box) return;
-  const metaS = config.metaSono, salvo = !!(d.deitei && d.acordei), soHoras = !salvo && d.sono != null && d.sono !== "";
-  if (!sonoRasc || sonoRasc.dia !== HOJE) sonoRasc = { dia: HOJE, deitei: "23:00", acordei: "07:00", modo: "horario", horas: metaS };
+  const cartao = box.closest(".cartao"), metaS = config.metaSono, { acordo, durmo } = sonoRotina();
+  const AMANHA = chaveDoDia(somarDias(hoje, 1)), agora = agoraMin(), vd = config.vouDormir;
+  const salvo = !!(d.deitei && d.acordei), soHoras = !salvo && d.sono != null && d.sono !== "";
+  if (!sonoRasc || sonoRasc.dia !== HOJE) sonoRasc = { dia: HOJE, deitei: vd && vd.dia === HOJE ? vd.hora : durmo, acordei: acordo, modo: "horario", horas: metaS, passada: false };
   if (soHoras) sonoRasc.modo = "horas";
+  // janela da noite: de 1h antes do horário de dormir até 4h depois
+  const ate = (agora - (sonoMin(durmo) - 60) + 1440) % 1440, noite = ate <= 300;
+  const jaFoi = vd && (vd.dia === AMANHA || (vd.dia === HOJE && agora < sonoMin(acordo)));
+  cartao.classList.toggle("s-noite", noite && !sonoRasc.passada);
+  if (noite && !sonoRasc.passada) {
+    const falta = (sonoMin(durmo) - agora + 1440) % 1440, faltaTxt = falta > 300 ? "Já passou da hora de dormir" : falta >= 60 ? `Falta ${sonoTxt(falta / 60)} pra hora de dormir` : falta ? `Falta ${falta} min pra hora de dormir` : "É hora de dormir";
+    document.getElementById("sonoTexto").textContent = "";
+    box.innerHTML = jaFoi
+      ? `<div class="s-perg">💤 Boa noite${config.nome ? ", " + seguro(config.nome) : ""}!<small>Você foi dormir às ${vd.hora}. Amanhã cedo eu pergunto como foi a noite.</small></div>
+         <div class="s-dica"><button type="button" class="s-link" id="sonoDesfazer">Desfazer</button></div>`
+      : `<div class="s-perg">🌙 ${faltaTxt}<small>Você costuma dormir às ${durmo}.</small></div>
+         <ul class="s-lista"><li>📵 Largar o celular<b>${sonoHora(sonoMin(durmo) - 30)}</b></li><li>😴 Deitar<b>${durmo}</b></li></ul>
+         <button type="button" class="s-salvar" id="sonoJa">😴 Vou dormir agora</button>
+         <button type="button" class="s-leve" id="sonoMudarHora">Mudar meu horário de dormir</button>
+         <div class="s-dica">${d.sono || salvo ? "" : '<button type="button" class="s-link" id="sonoPassada">Marcar a noite passada</button>'}</div>`;
+    const ja = document.getElementById("sonoJa");
+    if (ja) ja.onclick = () => { const n = new Date(); config.vouDormir = { dia: n.getHours() < 12 ? HOJE : AMANHA, hora: sonoHora(agoraMin()) }; d.lemb = d.lemb || {}; d.lemb.celular = true; mudou(); avisar("Boa noite 💤"); };
+    const mh = document.getElementById("sonoMudarHora");
+    if (mh) mh.onclick = () => { const r = prompt("Que horas você costuma dormir? (ex.: 23:00)", durmo); if (r && /^\d{1,2}:\d{2}$/.test(r.trim())) { const [h, m] = r.trim().split(":").map(Number); if (h < 24 && m < 60) { config.rotina = Object.assign({}, config.rotina, { durmo: sonoHora(h * 60 + m) }); mudou(); } } };
+    const ps = document.getElementById("sonoPassada"); if (ps) ps.onclick = () => { sonoRasc.passada = true; desenharSono(d); };
+    const dz = document.getElementById("sonoDesfazer"); if (dz) dz.onclick = () => { config.vouDormir = null; mudou(); };
+    return;
+  }
   const modoHoras = sonoRasc.modo === "horas";
-  // valores que aparecem na tela (salvos ou sugeridos)
   const v = { deitei: d.deitei || sonoRasc.deitei, acordei: d.acordei || sonoRasc.acordei, horas: soHoras ? Number(d.sono) : sonoRasc.horas };
   const temNoite = salvo || soHoras;
+  const hr = new Date().getHours(), saud = hr < 12 ? "☀️ Bom dia" : hr < 18 ? "🌤️ Boa tarde" : "🌙 Boa noite";
   const atalhosD = ["22:00", "23:00", "00:00", "01:00"], atalhosA = ["05:00", "06:00", "07:00", "08:00"];
   const linha = (id, ico, nome, quando, valor) => `<div class="s-linha"><div class="s-rot"><b>${ico} ${nome}</b><span>${quando}</span></div>
-      <button type="button" class="s-bt" data-s="${id}" data-p="-1" aria-label="menos">−</button><div class="s-hora${temNoite ? "" : " sug"}" id="sH_${id}">${valor}</div><button type="button" class="s-bt" data-s="${id}" data-p="1" aria-label="mais">+</button></div>`;
+      <button type="button" class="s-bt" data-s="${id}" data-p="-1" aria-label="menos">−</button><div class="s-hora" id="sH_${id}">${valor}</div><button type="button" class="s-bt" data-s="${id}" data-p="1" aria-label="mais">+</button></div>`;
   const chips = (id, lista) => `<div class="s-chips">${lista.map(h => `<button type="button" data-sc="${id}" data-h="${h}">${h.slice(0, 2)}h</button>`).join("")}</div>`;
-  box.innerHTML = `<svg viewBox="-22 -6 264 128" width="100%" style="display:block" id="sonoLua"></svg>
+  box.innerHTML = `${temNoite ? "" : `<div class="s-perg">${saud}${config.nome ? ", " + seguro(config.nome) : ""}! Como você dormiu?<small>${modoHoras ? "Diz quantas horas e salva." : "Confere se os horários estão certos e salva."}</small></div>`}
+    <svg viewBox="-22 -6 264 128" width="100%" style="display:block" id="sonoLua"></svg>
     <div class="s-num"><b id="sonoNum"></b><small id="sonoLeg"></small></div>
     ${modoHoras
       ? linha("horas", "😴", "Dormi", "quantas horas", sonoTxt(v.horas))
       : linha("deitei", "🌙", "Fui dormir", "ontem à noite", v.deitei) + chips("deitei", atalhosD) + linha("acordei", "☀️", "Acordei", "hoje de manhã", v.acordei) + chips("acordei", atalhosA)}
     ${temNoite
       ? `<div class="s-dica">${modoHoras ? "toque − ou + pra corrigir" : `${v.deitei} → ${v.acordei} · toque nos horários pra corrigir`} · <button type="button" class="s-link" id="sonoApagar">Apagar</button></div>`
-      : `<button type="button" class="s-salvar" id="sonoSalvar">Salvar minha noite</button>
-         <div class="s-dica">${modoHoras ? 'Lembra o horário? <button type="button" class="s-link" id="sonoModo">Marcar horário</button>' : 'Não lembra o horário? <button type="button" class="s-link" id="sonoModo">Só dizer quantas horas</button>'}</div>`}`;
+      : `<button type="button" class="s-salvar" id="sonoSalvar">Isso mesmo, salvar</button>
+         <div class="s-dica">${modoHoras ? 'Lembra o horário? <button type="button" class="s-link" id="sonoModo">Marcar horário</button>' : 'Não lembra? <button type="button" class="s-link" id="sonoModo">Só dizer quantas horas</button>'}</div>`}`;
 
   const atualizar = () => {
-    const h = temNoite ? (modoHoras ? v.horas : sonoCalc(v.deitei, v.acordei)) : 0;
+    const h = modoHoras ? v.horas : sonoCalc(v.deitei, v.acordei);
     let t = "";
     for (let k = 0; k <= 40; k++) {
       const a = Math.PI + Math.PI * k / 40, on = h && k <= Math.min(40, h / 12 * 40), [r1, r2] = k % 5 ? [82, 98] : [76, 100];
-      t += `<line x1="${(110 + r1 * Math.cos(a)).toFixed(1)}" y1="${(115 + r1 * Math.sin(a)).toFixed(1)}" x2="${(110 + r2 * Math.cos(a)).toFixed(1)}" y2="${(115 + r2 * Math.sin(a)).toFixed(1)}" stroke="${on ? "#6f8fe0" : "rgba(150,150,200,.2)"}" stroke-width="3" stroke-linecap="round"/>`;
+      t += `<line x1="${(110 + r1 * Math.cos(a)).toFixed(1)}" y1="${(115 + r1 * Math.sin(a)).toFixed(1)}" x2="${(110 + r2 * Math.cos(a)).toFixed(1)}" y2="${(115 + r2 * Math.sin(a)).toFixed(1)}" stroke="${on ? (temNoite ? "#6f8fe0" : "#b8c8f0") : "rgba(150,150,200,.2)"}" stroke-width="3" stroke-linecap="round"/>`;
     }
     [["Pouco", 4], ["Ok", 16], ["Bom", 27], ["Ótimo", 37]].forEach(([s, k]) => { const a = Math.PI + Math.PI * k / 40; t += `<text x="${(110 + 112 * Math.cos(a)).toFixed(0)}" y="${(118 + 112 * Math.sin(a)).toFixed(0)}" font-size="8" fill="var(--suave)" text-anchor="middle">${s}</text>`; });
     document.getElementById("sonoLua").innerHTML = t;
-    const num = document.getElementById("sonoNum");
-    num.textContent = h ? sonoTxt(h) : "?h"; num.classList.toggle("vazio", !h);
-    document.getElementById("sonoLeg").textContent = h ? `você dormiu · meta ${metaS}h` : `de sono · meta ${metaS}h`;
-    document.getElementById("sonoTexto").innerHTML = h ? (h >= metaS ? '<span class="s-ok">meta batida 🌙</span>' : `faltou ${sonoTxt(metaS - h)}`) : "";
+    document.getElementById("sonoNum").textContent = sonoTxt(h);
+    document.getElementById("sonoLeg").textContent = temNoite ? `você dormiu · meta ${metaS}h` : `se estiver certo · meta ${metaS}h`;
+    document.getElementById("sonoTexto").innerHTML = temNoite ? (h >= metaS ? '<span class="s-ok">meta batida 🌙</span>' : `faltou ${sonoTxt(metaS - h)}`) : "";
     if (modoHoras) document.getElementById("sH_horas").textContent = sonoTxt(v.horas);
     else {
       document.getElementById("sH_deitei").textContent = v.deitei; document.getElementById("sH_acordei").textContent = v.acordei;
@@ -3112,7 +3193,7 @@ function desenharSono(d) {
   };
   // grava no diário (só quando a noite já está salva) — espera soltar o botão
   let espera;
-  const gravar = (ja) => {
+  const gravar = ja => {
     if (!temNoite) { sonoRasc.deitei = v.deitei; sonoRasc.acordei = v.acordei; sonoRasc.horas = v.horas; return; }
     if (modoHoras) { d.sono = v.horas; d.deitei = ""; d.acordei = ""; }
     else { d.deitei = v.deitei; d.acordei = v.acordei; d.sono = sonoCalc(v.deitei, v.acordei); }
@@ -3136,7 +3217,7 @@ function desenharSono(d) {
   if (salvar) salvar.onclick = () => {
     if (modoHoras) { d.sono = v.horas; d.deitei = ""; d.acordei = ""; }
     else { d.deitei = v.deitei; d.acordei = v.acordei; d.sono = sonoCalc(v.deitei, v.acordei); }
-    mudou();
+    sonoRasc.passada = false; mudou();
   };
   const modo = document.getElementById("sonoModo");
   if (modo) modo.onclick = () => { sonoRasc.modo = modoHoras ? "horario" : "horas"; desenharSono(d); };
