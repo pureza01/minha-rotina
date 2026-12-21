@@ -1901,7 +1901,7 @@
     <form id="acFormEmail"><label for="acEmail">E-mail da compra</label><input id="acEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required>
     <label for="acSenha" id="acSenhaRot" style="margin-top:16px">Senha</label>
     <div class="ac-senha"><input id="acSenha" type="password" autocomplete="current-password" placeholder="sua senha" minlength="6" required><button type="button" id="acMostrar">mostrar</button></div>
-    <div class="ac-dica" id="acDica" hidden>Pelo menos 6 letras ou números.</div>
+    <div class="ac-dica" id="acDica" hidden>Pelo menos 8 letras ou números (misture os dois).</div>
     <a class="ac-esq" id="acEsqueci" href="mailto:contato@minharotinaapp.com.br?subject=Esqueci%20minha%20senha%20do%20Minha%20Rotina">Esqueci a senha</a>
     <button class="ac-bt" id="acEnviar" type="submit" style="width:100%">Entrar</button></form>
     <div class="ac-erro" id="acErro1"></div>
@@ -4831,7 +4831,8 @@ function prepararTelasAcesso() {
     const bt = document.getElementById("acEnviar"), erro = document.getElementById("acErro1");
     const email = document.getElementById("acEmail").value.trim().toLowerCase(), senha = document.getElementById("acSenha").value;
     if (!email || !senha) return;
-    if (senha.length < 6) { erro.textContent = "A senha precisa ter pelo menos 6 letras ou números."; return; }
+    if (senha.length < 6 || (modoAcesso === "primeiro" && senha.length < 8)) { erro.textContent = modoAcesso === "primeiro" ? "Crie uma senha com pelo menos 8 letras ou números." : "A senha precisa ter pelo menos 6 letras ou números."; return; }
+    if (modoAcesso === "primeiro" && /^(\d)\1+$|^(12345678|123456789|1234567890|87654321|senha123|password|abcdefgh|qwertyui)/i.test(senha)) { erro.textContent = "Essa senha é fácil de adivinhar. Misture letras e números."; return; }
     const texto = bt.textContent; bt.disabled = true; bt.textContent = modoAcesso === "primeiro" ? "Criando…" : "Entrando…"; erro.textContent = "";
     try {
       let j;
