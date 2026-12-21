@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Rotina">
   <!-- Fontes (baixadas da internet; sem internet, o navegador usa uma parecida) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400..800&family=Fraunces:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400..800&family=Fraunces:ital,wght@0,500;0,600;1,500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
   <style>
     /* ================================================================
        APARÊNCIA (CSS): cores, tamanhos, espaçamentos
@@ -1200,6 +1200,23 @@
     .onb-pv div { border-color:#ece7df; }
     .onb-escrever button { color:#fff; }
     .onb-bt, .onb-c .onb-bt { background:#1d1b19; color:#fff; }
+    /* passo 5 do primeiro acesso: cor e quadros */
+    .onb-prev { border-radius:22px; padding:14px; border:1px solid rgba(0,0,0,.08); box-shadow:0 10px 30px rgba(0,0,0,.08); margin:4px 0 6px; transition:background .3s; }
+    .pv-ola { font-weight:800; font-size:1.05rem; margin-bottom:10px; }
+    .pv-cab { display:flex; align-items:center; gap:12px; border-radius:16px; padding:10px 12px; border:1px solid; }
+    .pv-cab b { display:block; font-size:1.05rem; } .pv-cab small { font-size:.75rem; }
+    .pv-ring { width:40px; height:40px; border-radius:50%; flex-shrink:0; background:conic-gradient(var(--c) 0 60%, var(--c2) 60% 100%); -webkit-mask:radial-gradient(circle,transparent 11px,#000 12px); mask:radial-gradient(circle,transparent 11px,#000 12px); }
+    .pv-bt { margin-left:auto; font-size:.78rem; font-weight:800; padding:8px 12px; border-radius:99px; white-space:nowrap; }
+    .pv-mini { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; }
+    .pv-mini span { border:1px solid; border-radius:12px; padding:7px 4px; text-align:center; font-size:1.05rem; line-height:1.1; }
+    .pv-mini small { display:block; line-height:1.35; font-size:.62rem; font-weight:600; margin-top:2px; opacity:.8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pv-mini em { grid-column:1/-1; font-size:.8rem; text-align:center; padding:6px; }
+    .onb-cores { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .onb-cor { background:none; border:0; padding:0; font:inherit; font-size:.75rem; font-weight:600; color:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; }
+    .onb-cor i { width:52px; height:52px; border-radius:50%; display:grid; place-items:center; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); position:relative; }
+    .onb-cor i b { width:22px; height:22px; border-radius:50%; }
+    .onb-cor.on i { box-shadow:0 0 0 3px #f4f1ec, 0 0 0 5.5px var(--onb); }
+    .onb-cor.on i:after { content:"✓"; position:absolute; right:-4px; bottom:-2px; width:19px; height:19px; border-radius:50%; background:var(--onb); color:#fff; font-size:.68rem; font-weight:800; display:grid; place-items:center; }
     .onb-pular { color:#1d1b19; }
     /* ===== v9: desenhos (copo, pílulas, medalhas, leitura) ===== */
     .d-agua { display:flex; align-items:center; gap:14px; }
@@ -1228,7 +1245,148 @@
     .d-lei .bt.p { background:var(--texto); color:var(--fundo); border:0; }
     .d-barra { height:10px; border-radius:9px; background:var(--cor-clara); overflow:hidden; }
     .d-barra i { display:block; height:100%; background:linear-gradient(90deg,#b9a2f5,#7c5ce0); border-radius:9px; }
-  </style>
+  
+    /* ===== v10: menu em cima (PC), Planner e topo novo do Hoje ===== */
+    .nav-mais-bt, .nav-add { display:none; }
+    @media (min-width:761px) {
+      .app { flex-direction:column; }
+      nav#menu { position:sticky; top:10px; z-index:30; width:auto; height:auto; margin:10px 16px 0; padding:7px 10px; flex-direction:row; flex-wrap:wrap; align-items:center; gap:3px; border-radius:26px; overflow:visible; }
+      nav#menu .logo { padding:0 16px 0 8px; font-size:1.1rem; }
+      nav#menu .indicador { display:none; }
+      nav#menu > button { display:flex; align-items:center; gap:7px; padding:9px 15px; font-weight:600; }
+      nav#menu > button .ic { width:18px; height:18px; }
+      nav#menu .nav-mais-bt { display:flex; }
+      nav#menu button.ativo, body.papel nav#menu button.ativo { background:var(--destaque); color:var(--sobre-destaque); }
+      nav#menu button.ativo i, body.papel nav#menu button.ativo i { background:none; box-shadow:none; color:inherit; }
+      nav#menu .nav-mais-bt.ativo { background:var(--cor-clara); color:var(--texto); }
+      nav#menu .nav-add { display:flex; margin-left:auto; background:var(--cor-clara); color:var(--texto); }
+      .nav-mais { display:none; position:absolute; top:calc(100% + 8px); min-width:230px; padding:8px; flex-direction:column; gap:2px; background:var(--cartao); border:1px solid var(--borda); border-radius:20px; box-shadow:0 18px 40px -14px rgba(40,25,30,.35); }
+      nav#menu.mais-on .nav-mais { display:flex; }
+      .nav-mais button { display:flex; align-items:center; gap:10px; padding:10px 14px; }
+      .nav-mais button .ic { width:18px; height:18px; }
+      body.escuro .nav-mais { backdrop-filter:blur(18px); background:var(--fundo); }
+      main { padding-top:18px; }
+    }
+    @media (max-width:760px) {
+      .nav-mais { display:contents; }
+      nav#menu .nav-mais-bt, nav#menu .nav-add { display:none; }
+    }
+    /* Topo do Hoje: paisagem que floresce */
+    .pl-topo { display:grid; grid-template-columns:minmax(0,2fr) minmax(280px,1fr); gap:16px; margin-bottom:12px; }
+    .pl-hero { position:relative; overflow:hidden; border-radius:28px; min-height:290px; padding:24px 26px 20px; color:#fff;
+      background:linear-gradient(180deg, color-mix(in srgb, var(--cor) 88%, #fff), color-mix(in srgb, var(--cor) 42%, #ffd3bd) 58%, #fde3c8); }
+    .pl-hero::before { content:""; position:absolute; right:26px; top:18px; width:58px; height:58px; border-radius:50%; background:#fff3d6; box-shadow:0 0 0 16px rgba(255,243,214,.25); opacity:.9; }
+    .pl-pais { position:absolute; left:0; right:0; bottom:0; height:44%; pointer-events:none; }
+    .pl-morros { position:absolute; inset:0; width:100%; height:100%; display:block; }
+    .pl-casa { position:absolute; right:22px; top:4%; }
+    .pl-planta { position:absolute; line-height:0; }
+    .pl-in { position:relative; z-index:1; }
+    .pl-l1 { display:flex; align-items:flex-end; gap:16px; }
+    .pl-num { font-family:"Fraunces", Georgia, serif; font-size:5rem; line-height:.82; font-weight:500; text-shadow:0 2px 14px rgba(120,40,70,.18); }
+    .pl-dt { font-size:.85rem; font-weight:700; opacity:.95; padding-bottom:2px; }
+    .pl-dt::first-letter { text-transform:uppercase; }
+    .pl-hero h1 { font-family:"Fraunces", Georgia, serif; font-weight:500; font-size:2rem; color:#fff; margin:0; text-shadow:0 2px 12px rgba(120,40,70,.2); }
+    .pl-fr { font-family:"Caveat", cursive; font-size:1.55rem; margin-top:8px; line-height:1.1; text-shadow:0 1px 8px rgba(120,40,70,.18); }
+    .pl-flores { display:inline-flex; margin-top:10px; background:rgba(255,255,255,.3); backdrop-filter:blur(6px); padding:5px 12px; border-radius:99px; font-size:.8rem; font-weight:700; }
+    .pl-hero input.pl-nome { display:block; margin-top:10px; width:min(300px,100%); background:rgba(255,255,255,.22) !important; border:0 !important; color:#fff !important; border-radius:12px; padding:7px 11px !important; font-size:.85rem; min-height:0 !important; box-shadow:none !important; }
+    .pl-hero input.pl-nome::placeholder { color:rgba(255,255,255,.9); }
+    .pl-ate { display:flex; flex-direction:column; justify-content:center; }
+    .pl-ate .v-rosca { margin-top:4px; }
+    @media (max-width:900px) { .pl-topo { grid-template-columns:1fr; } }
+    @media (max-width:760px) { .pl-hero { min-height:270px; padding:20px 18px 16px; border-radius:24px; } .pl-num { font-size:3.9rem; } .pl-hero h1 { font-size:1.5rem; } .pl-fr { font-size:1.35rem; } .pl-hero::before { width:40px; height:40px; right:18px; } }
+    /* Linha do dia */
+    .pl-linha { margin-bottom:16px; }
+    .pl-lin { position:relative; height:76px; margin:0 8px; }
+    .pl-lin .tr, .pl-lin .fe { position:absolute; left:0; top:35px; height:3px; border-radius:9px; }
+    .pl-lin .tr { right:0; background:var(--borda); }
+    .pl-lin .fe { background:var(--cor); }
+    .pl-lin .pt { position:absolute; top:29px; width:15px; height:15px; border-radius:50%; border:3px solid var(--cor); background:var(--cartao); transform:translateX(-50%); }
+    .pl-lin .pt.ok { background:var(--cor); }
+    .pl-lin .ag { position:absolute; top:28px; width:17px; height:17px; border-radius:50%; background:var(--texto); transform:translateX(-50%); box-shadow:0 0 0 5px color-mix(in srgb, var(--cor) 30%, transparent); }
+    .pl-lin .lb { position:absolute; transform:translateX(-50%); font-size:.72rem; font-weight:600; color:var(--suave); white-space:nowrap; }
+    .pl-lin .lb.c { top:4px; } .pl-lin .lb.b { top:52px; }
+    .pl-horas { position:relative; height:16px; margin:0 8px; font-size:.68rem; color:var(--suave); }
+    .pl-horas span { position:absolute; transform:translateX(-50%); }
+    @media (max-width:760px) { .pl-lin .lb { font-size:.66rem; } }
+    /* Hábitos em quadradinhos */
+    .pl-habs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .pl-hab { position:relative; overflow:hidden; border:0; border-radius:16px; padding:9px 10px 9px; min-height:88px; text-align:left; display:flex; flex-direction:column; color:#2a2326; font:inherit; cursor:pointer; transition:transform .15s; }
+    .pl-hab:active { transform:scale(.96); }
+    .pl-hab .ck { width:22px; height:22px; border-radius:50%; border:2px solid rgba(0,0,0,.15); background:rgba(255,255,255,.75); display:grid; place-items:center; font-size:.72rem; color:#fff; font-weight:800; }
+    .pl-hab.ok .ck { background:var(--cor); border-color:var(--cor); }
+    .pl-hab .sq { position:absolute; right:9px; top:10px; font-size:.68rem; font-weight:700; color:#7a6c71; }
+    .pl-hab .n { font-size:.8rem; font-weight:700; margin-top:auto; padding-top:10px; line-height:1.15; padding-right:16px; }
+    .pl-hab .s { font-size:.68rem; color:#7d7176; font-weight:600; }
+    .pl-hab .fl { position:absolute; right:6px; bottom:4px; font-size:1.3rem; }
+    @media (max-width:380px) { .pl-habs { grid-template-columns:repeat(2,1fr); } }
+    /* Próximos dias, mês em cores, nota */
+    .pl-pd { display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--borda); }
+    .pl-pd:last-child { border-bottom:0; }
+    .pl-pd i { width:8px; height:8px; border-radius:50%; margin-top:6px; flex-shrink:0; }
+    .pl-pd small { color:var(--suave); font-size:.75rem; }
+    .pl-px { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; max-width:320px; margin:0 auto; }
+    .pl-px b { text-align:center; font-size:.68rem; color:var(--suave); font-weight:700; }
+    .pl-px i { aspect-ratio:1; border-radius:7px; background:color-mix(in srgb, var(--borda) 60%, var(--cartao)); display:grid; place-items:center; font-style:normal; font-size:.62rem; font-weight:700; color:var(--suave); }
+    .pl-px i.vz { background:none; }
+    .pl-px i.fut { background:none; box-shadow:inset 0 0 0 1px var(--borda); }
+    .pl-px i.l1, .pl-leg i.l1 { background:color-mix(in srgb, var(--cor) 22%, #fff); }
+    .pl-px i.l2, .pl-leg i.l2 { background:color-mix(in srgb, var(--cor) 55%, #fff); color:#fff; }
+    .pl-px i.l3, .pl-leg i.l3 { background:var(--cor); color:#fff; }
+    .pl-px i.hj { outline:2px solid var(--texto); outline-offset:1px; }
+    .pl-leg { display:flex; align-items:center; justify-content:center; gap:4px; font-size:.68rem; color:var(--suave); margin-top:10px; }
+    .pl-leg i { width:10px; height:10px; border-radius:3px; background:color-mix(in srgb, var(--borda) 60%, var(--cartao)); }
+    textarea.pl-nota { width:100%; resize:vertical; min-height:96px; background:#fbf6e8 !important; color:#4a4038 !important; border:0 !important; border-radius:14px; }
+    /* Página Planner */
+    .pl-tit { font-size:2.4rem !important; font-weight:500; }
+    .pl-seg { display:inline-flex; gap:2px; padding:4px; border-radius:99px; background:var(--cor-clara); }
+    .pl-seg button { border:0; background:none; padding:8px 16px; border-radius:99px; font-weight:700; color:var(--suave); }
+    .pl-seg button.on { background:var(--cartao); color:var(--texto); box-shadow:0 1px 4px rgba(0,0,0,.08); }
+    .pl-nav { display:flex; align-items:center; gap:8px; margin:-4px 0 16px; flex-wrap:wrap; }
+    .pl-nav b { font-size:1.15rem; margin:0 6px; }
+    .pl-sem { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; align-items:start; }
+    @media (max-width:1200px) { .pl-sem { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:900px) { .pl-sem { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:600px) { .pl-sem { grid-template-columns:1fr; } }
+    .pl-dia { border-radius:22px; padding:12px 14px 8px; color:#2a2326; min-height:120px; transition:box-shadow .2s; }
+    .pl-dia.hj { box-shadow:0 0 0 2px var(--texto); }
+    .pl-dia.passou { opacity:.75; }
+    .pl-dia .dh { display:flex; align-items:baseline; gap:6px; margin-bottom:4px; }
+    .pl-dia .dh b { font-family:"Fraunces", Georgia, serif; font-size:1.7rem; font-weight:500; }
+    .pl-dia .dh b.cx { font-family:inherit; font-size:1.05rem; font-weight:800; }
+    .pl-dia .dh span { font-size:.8rem; font-weight:700; color:#6f6468; }
+    .pl-dia .dh em { margin-left:auto; font-style:normal; font-size:.7rem; font-weight:800; color:#c44d73; }
+    .pl-caixa { background:var(--cartao); border:2px dashed var(--borda); color:var(--texto); }
+    .pl-caixa .dh em { color:var(--suave); font-weight:600; }
+    .pl-it { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid rgba(0,0,0,.06); font-size:.9rem; font-weight:600; }
+    .pl-it .pl-ck { width:20px; height:20px; flex-shrink:0; border-radius:50%; border:2px solid #d3c8cc; background:rgba(255,255,255,.8); padding:0; display:grid; place-items:center; font-size:.65rem; color:#fff; font-weight:800; }
+    .pl-it.ok .pl-ck { background:var(--cor); border-color:var(--cor); }
+    .pl-it.ok .t { text-decoration:line-through; opacity:.5; }
+    .pl-it .h { font-size:.78rem; color:#8a7e83; flex-shrink:0; }
+    .pl-it .t { flex:1; min-width:0; overflow-wrap:anywhere; }
+    .pl-it .pl-x { border:0; background:none; color:#a89ca0; opacity:0; padding:2px 4px; font-size:.8rem; }
+    .pl-it:hover .pl-x { opacity:1; }
+    @media (hover:none) { .pl-it .pl-x { opacity:.6; } }
+    .pl-it.arrastando { opacity:.4; }
+    .pl-para { display:flex; gap:4px; }
+    .pl-para button { border:0; border-radius:99px; padding:3px 8px; font-size:.7rem; font-weight:700; background:var(--cor-clara); color:var(--texto); }
+    .solta-on { box-shadow:0 0 0 3px var(--cor) !important; }
+    .pl-add input { width:100%; border:0 !important; background:none !important; box-shadow:none !important; padding:8px 0 !important; min-height:0 !important; font-size:.88rem; color:inherit !important; }
+    .pl-add input::placeholder { color:#8d8287; }
+    .pl-diav { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:16px; align-items:start; }
+    .pl-col { display:flex; flex-direction:column; gap:16px; }
+    @media (max-width:900px) { .pl-diav { grid-template-columns:1fr; } }
+    .pl-hr { display:flex; gap:12px; border-top:1px solid var(--borda); min-height:44px; padding:6px 0; }
+    .pl-hr > span { width:34px; font-size:.75rem; color:var(--suave); flex-shrink:0; padding-top:4px; }
+    .pl-hr > div { flex:1; display:flex; flex-direction:column; gap:4px; min-width:0; }
+    .pl-bloco { border-radius:12px; padding:0 10px; color:#2a2326; }
+    .pl-bloco .pl-it { border:0; }
+    .pl-bloco.hab { background:var(--cor-clara); color:var(--texto); padding:8px 10px; font-size:.88rem; display:flex; gap:6px; align-items:center; justify-content:flex-start; text-align:left; }
+    .pl-bloco.hab b { display:inline; }
+    @media (min-width:761px) { .pl-planta svg { transform:scale(1.35); transform-origin:50% 100%; } }
+    .pl-bloco.hab small { color:var(--suave); }
+    .pl-bloco.hab.ok { opacity:.55; text-decoration:line-through; }
+    body.papel .pl-dia, body.papel .pl-hab { border:0; }
+</style>
 </head>
 <body>
 <!-- Brilhos que flutuam devagar no fundo -->
@@ -1245,10 +1403,10 @@
 <div class="veu" id="veu"></div>
 <div class="rapidos" id="rapidos">
   <button data-rapido="hoje" title="Hoje"><i data-ico="house"></i></button>
-  <button data-rapido="financas" title="Finanças"><i data-ico="wallet"></i></button>
+  <button data-rapido="planner" title="Planner"><i data-ico="calendar-days"></i></button>
   <button data-rapido="mais" class="mais" title="Adicionar"><i data-ico="plus"></i></button>
+  <button data-rapido="financas" title="Finanças"><i data-ico="wallet"></i></button>
   <button data-rapido="estudos" title="Estudos"><i data-ico="graduation-cap"></i></button>
-  <button data-rapido="semana" title="Minha semana"><i data-ico="calendar-range"></i></button>
 </div>
 <div class="flut" id="barraInstalar" hidden>
   <div class="ap"><img src="icones/icone-192.png" alt=""></div>
@@ -1279,35 +1437,43 @@
     <span class="indicador" id="indicador"></span>
     <div class="logo">Minha <span>Rotina</span></div>
     <button data-pagina="hoje" class="ativo"><i data-ico="house"></i><span>Hoje</span></button>
-    <button data-pagina="semana"><i data-ico="calendar-range"></i><span>Semana</span></button>
-    <button data-pagina="calendario"><i data-ico="calendar-days"></i><span>Calendário</span></button>
+    <button data-pagina="planner"><i data-ico="calendar-days"></i><span>Planner</span></button>
     <button data-pagina="habitos"><i data-ico="circle-check-big"></i><span>Hábitos</span></button>
     <button data-pagina="metas"><i data-ico="target"></i><span>Metas</span></button>
-    <button data-pagina="estudos"><i data-ico="graduation-cap"></i><span>Estudos</span></button>
-    <button data-pagina="devocional"><i data-ico="book-open"></i><span>Devocional</span></button>
-    <button data-pagina="visao"><i data-ico="telescope"></i><span>Visão</span></button>
-    <button data-pagina="bemestar"><i data-ico="leaf"></i><span>Bem-estar</span></button>
+    <button data-pagina="notas"><i data-ico="notebook-pen"></i><span>Diário</span></button>
     <button data-pagina="financas"><i data-ico="wallet"></i><span>Finanças</span></button>
-    <button data-pagina="listas"><i data-ico="list-checks"></i><span>Listas</span></button>
-    <button data-pagina="notas"><i data-ico="notebook-pen"></i><span>Notas</span></button>
-    <div class="espaco"></div>
-    <button data-pagina="personalizar"><i data-ico="palette"></i><span>Personalizar</span></button>
+    <button class="nav-mais-bt" id="navMaisBt" type="button"><i data-ico="menu"></i><span>Mais</span></button>
+    <div class="nav-mais" id="navMais">
+      <button data-pagina="estudos"><i data-ico="graduation-cap"></i><span>Estudos</span></button>
+      <button data-pagina="devocional"><i data-ico="book-open"></i><span>Devocional</span></button>
+      <button data-pagina="visao"><i data-ico="telescope"></i><span>Visão</span></button>
+      <button data-pagina="bemestar"><i data-ico="leaf"></i><span>Bem-estar</span></button>
+      <button data-pagina="listas"><i data-ico="list-checks"></i><span>Listas</span></button>
+      <button data-pagina="semana"><i data-ico="calendar-range"></i><span>Resumo da semana</span></button>
+      <button data-pagina="personalizar"><i data-ico="palette"></i><span>Personalizar</span></button>
+    </div>
+    <button class="nav-add" id="navAdd" type="button"><i data-ico="plus"></i><span>Adicionar tarefa</span></button>
   </nav>
 
   <main>
     <!-- ===== PÁGINA HOJE ===== -->
     <section class="pagina ativa" id="hoje">
+      <div class="pl-topo">
+        <div class="pl-hero" id="plHero">
+          <div class="pl-pais" id="plPais"></div>
+          <div class="pl-in">
+            <div class="pl-l1"><div class="pl-num" id="plNum"></div><div><div class="pl-dt" id="dataHoje"></div><h1 id="saudacao"></h1></div></div>
+            <div class="pl-fr" id="resumoDia"></div>
+            <div class="pl-flores" id="plFlores"></div>
+            <input class="pl-nome" id="nomeDia" placeholder="✏️ Dê um nome ao dia (ex.: dia de descanso)">
+          </div>
+        </div>
+        <div class="cartao pl-ate"><h3 data-ico="activity"><span>Seu dia até agora</span><span class="info" id="pctDia"></span></h3><div class="v-rosca" id="roscaDia"></div></div>
+      </div>
+      <div class="v-sem" id="faixaSemana"></div>
+      <div class="cartao pl-linha" data-widget="linhaDia"><h3 data-ico="alarm-clock"><span>Linha do dia</span><span class="info" id="plProx"></span></h3><div id="plLinha"></div></div>
       <div class="v-topo">
         <div class="v-dia">
-          <div class="cartao v-cab">
-          <div class="v-ola">
-            <div><h1 id="saudacao"></h1><div class="subtitulo"><span id="dataHoje"></span> · <span id="resumoDia"></span></div>
-              <input class="nome-dia" id="nomeDia" placeholder="✏️ Dê um nome ao dia (ex.: dia de descanso)"></div>
-            <div class="v-pct" id="pctDia">0%</div>
-          </div>
-          <div class="v-rosca" id="roscaDia"></div>
-          </div>
-          <div class="v-sem" id="faixaSemana"></div>
           <div class="proximo" id="proximo"></div>
           <div class="v-agora" id="agora" data-widget="agora"></div>
           <div class="cartao v-agenda">
@@ -1321,6 +1487,7 @@
           <div class="v-frases" id="frasesDia" data-widget="pensamento"></div>
         </div>
         <div class="v-lado">
+          <div class="cartao" data-widget="habTiles"><h3 data-ico="flower-2"><span>Hábitos</span><span class="info" id="plHabConta"></span></h3><div class="pl-habs" id="plHabs"></div></div>
           <div class="cartao" data-widget="checkin">
             <h3 data-ico="notebook-pen"><span>Conte o seu dia</span></h3>
             <div class="info" style="margin-bottom:10px">Escreva o que fez e o app marca tudo sozinho.</div>
@@ -1371,6 +1538,9 @@
         <div class="cartao" data-widget="leitura"><h3 data-ico="book-open"><span>Leitura</span><span id="leituraTexto"></span></h3><div id="leitura"></div></div>
         <div class="cartao" data-widget="semHoje"><h3 data-ico="timer"><span id="semTitulo">Dias sem…</span><button class="mini" onclick="irPara('bemestar')">ver todos</button></h3><div id="semHoje"></div></div>
         <div class="cartao" data-widget="missao"><h3 data-ico="target"><span>Meta de hoje</span></h3><div id="missao"></div></div>
+        <div class="cartao" data-widget="proxDias"><h3 data-ico="calendar-clock"><span>Próximos dias</span><button class="mini" onclick="irPara('planner')">Planner</button></h3><div id="plProxDias"></div></div>
+        <div class="cartao" data-widget="mesCores"><h3 data-ico="calendar-days"><span id="plMesTit">Mês em cores</span><span class="info" id="plMesConta"></span></h3><div id="plMesCores"></div></div>
+        <div class="cartao" data-widget="notaDia"><h3 data-ico="notebook-pen"><span>Nota do dia</span></h3><textarea class="pl-nota" id="plNota" rows="4" placeholder="Pensamentos, lembretes, pequenas vitórias…"></textarea></div>
       </div>
 
       <div class="cartao" data-widget="mente" style="margin-bottom:16px">
@@ -1405,8 +1575,17 @@
       </div>
     </section>
 
+    <!-- ===== PÁGINA PLANNER (dia / semana; o mês é o calendário) ===== -->
+    <section class="pagina" id="planner">
+      <div class="topo"><div><h1 class="serifa pl-tit">Planner</h1><div class="subtitulo">Planeje por dia, semana ou mês. Tudo num lugar só.</div></div>
+        <div class="pl-seg"><button data-v="dia">Dia</button><button data-v="semana">Semana</button><button data-v="mes">Mês</button></div></div>
+      <div class="pl-nav"><button class="botao-leve" id="plAnt" aria-label="Anterior">‹</button><button class="botao-leve" id="plSeg" aria-label="Seguinte">›</button><b id="plTitulo"></b><button class="botao-leve" id="plHoje">Hoje</button></div>
+      <div id="plCorpo"></div>
+    </section>
+
     <!-- ===== PÁGINA CALENDÁRIO ===== -->
     <section class="pagina" id="calendario">
+      <div class="topo"><div><h1 class="serifa pl-tit">Planner</h1></div><div class="pl-seg"><button data-v="dia">Dia</button><button data-v="semana">Semana</button><button data-v="mes" class="on">Mês</button></div></div>
       <div class="topo">
         <div style="display:flex;align-items:center;gap:10px">
           <button class="botao-leve" id="mesAnterior">‹</button>
@@ -1936,7 +2115,8 @@ function desenharHoje() {
   const hora = hoje.getHours();
   const d = dia();
   document.getElementById("saudacao").textContent = (hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite") + (config.nome ? ", " + config.nome : "") + " " + (config.perfil === "ele" ? "💪" : hora < 12 ? "☀️" : hora < 18 ? "🌤️" : "🌙");
-  document.getElementById("dataHoje").textContent = hoje.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  document.getElementById("dataHoje").textContent = hoje.toLocaleDateString("pt-BR", { weekday: "long" }) + " · " + hoje.toLocaleDateString("pt-BR", { month: "long" });
+  document.getElementById("plNum").textContent = hoje.getDate();
   const campoNome = document.getElementById("nomeDia");
   if (document.activeElement !== campoNome) campoNome.value = d.nomeDia || "";
 
@@ -1945,7 +2125,10 @@ function desenharHoje() {
   const feitosH = hs.filter(h => h.feitos.includes(HOJE)).length, feitosT = ts.filter(t => t.feitaEm).length;
   const total = hs.length + ts.length, feitos = feitosH + feitosT;
   document.getElementById("pctDia").textContent = (total ? Math.round(feitos / total * 100) : 0) + "%";
-  document.getElementById("resumoDia").textContent = total ? `${feitos} de ${total} feitos` : "nada planejado ainda";
+  const faltam = total - feitos;
+  document.getElementById("resumoDia").textContent = !total ? "Um dia em branco pra planejar com calma." : faltam ? `Falta${faltam > 1 ? "m" : ""} ${faltam} coisa${faltam > 1 ? "s" : ""}. Uma de cada vez.` : "Tudo feito hoje. Pode descansar! 🎉";
+  document.getElementById("pctDia").textContent = total ? `${feitos}/${total}` : "";
+  desenharPaisagem(hs, ts, feitosH, feitosT);
   let legenda = AREAS.map(a => {
     const daArea = hs.filter(h => h.area === a);
     return daArea.length ? `<div><span><i class="ponto" style="background:${corDaArea(a)}"></i>${a}</span><span>${daArea.filter(h => h.feitos.includes(HOJE)).length}/${daArea.length}</span></div>` : "";
@@ -2064,6 +2247,7 @@ function desenharHoje() {
   ligarMetaDia(document.getElementById("missao"), d);
 
   desenharExtrasHoje(hs, ts, d);
+  desenharLinhaDia(hs, d); desenharHabTiles(hs); desenharProxDias(); desenharMesCores(); desenharNotaDia(d);
 }
 
 // Um item de hábito na lista de hoje (com passos, se tiver)
@@ -2929,7 +3113,7 @@ notas.oninput = () => gravar("notas", notas.value);
 // Cartões da tela Hoje (você pode esconder em "Personalizar")
 const WIDGETS = [["checkin", "✍️ Conte o seu dia"], ["tarefas", "🔔 Lembretes"], ["amo", "💛 Quem eu amo"], ["aneis", "⭕ Anéis do dia"], ["agora", "⚡ Fazer agora"],
   ["sono", "😴 Sono"], ["agua", "💧 Água"], ["suplHoje", "💊 Suplementos"], ["leitura", "📖 Leitura (páginas)"], ["semHoje", "⏱️ Dias sem…"], ["missao", "🎯 Meta de hoje"], ["mente", "🌤️ Minha mente hoje"],
-  ["pensamento", "✨ Frase e afirmação do dia"], ["ciclo", "🌸 Ciclo menstrual (em Bem-estar)"], ["perfil", "⭐ Cartão do meu perfil (ciclo ou treino)"]];
+  ["pensamento", "✨ Frase e afirmação do dia"], ["linhaDia", "🕐 Linha do dia"], ["habTiles", "🌷 Hábitos em quadradinhos"], ["proxDias", "⏭️ Próximos dias"], ["mesCores", "🟪 Mês em cores"], ["notaDia", "📝 Nota do dia"], ["ciclo", "🌸 Ciclo menstrual (em Bem-estar)"], ["perfil", "⭐ Cartão do meu perfil (ciclo ou treino)"]];
 
 // Temas de cores (claros e escuros com efeito de vidro)
 function temaClaro(id, nome, fundo, cartao, texto, suave, borda, cor, corClara, destaque) {
@@ -3953,7 +4137,7 @@ document.querySelectorAll("[data-rapido]").forEach(b => b.onclick = () => {
     b.classList.remove("pulo"); void b.offsetWidth; b.classList.add("pulo");
     avisar(`💧 +1 copo · ${d.agua} de ${config.metaAgua}`);
   }
-  if (acao === "semana") irPara("semana");
+  if (acao === "semana" || acao === "planner") irPara(acao);
   if (acao === "financas" || acao === "estudos") irPara(acao);
   if (acao === "rotina") {
     irPara("hoje");
@@ -4011,16 +4195,271 @@ function pedirMosaico() {
 })();
 
 /* ================================================================
+   v10: PLANNER (dia / semana) + topo novo do Hoje
+   ================================================================ */
+const PL_CORES = ["#fde4ec", "#fdf0d9", "#e3f1ea", "#fbe7dc", "#efe6fb", "#e6ecfb", "#fdf3d6"];
+const PL_FLORES = [["#ff8fb1", "🌷"], ["#ffd36b", "🌼"], ["#c9a7ff", "🌸"], ["#ffb38a", "🌻"], ["#ff8fb1", "🌺"], ["#9fd3ff", "🌷"], ["#ffd36b", "🌼"], ["#c9a7ff", "🌸"]];
+const plAgora = () => { const n = new Date(); return String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); };
+const plMin = h => { const [a, b] = h.split(":").map(Number); return a * 60 + (b || 0); };
+
+// Paisagem do topo: cada coisa feita vira uma flor
+function desenharPaisagem(hs, ts, feitosH, feitosT) {
+  const usarHab = hs.length > 0, tot = usarHab ? hs.length : ts.length, fe = usarHab ? feitosH : feitosT;
+  const n = Math.min(8, tot || 3), abertas = Math.min(n, tot ? Math.round(fe / tot * n) : 0);
+  const flor = c => `<svg viewBox="-12 -12 24 46" width="24" height="46"><path d="M0 0 V34" stroke="#4f8a5b" stroke-width="2.5"/><ellipse cx="6" cy="17" rx="6" ry="3" fill="#5f9b67" transform="rotate(-30 6 17)"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${(Math.cos(a * Math.PI / 180) * 5).toFixed(1)}" cy="${(Math.sin(a * Math.PI / 180) * 5).toFixed(1)}" r="4.6" fill="${c}"/>`).join("")}<circle r="3" fill="#ffcf4d"/></svg>`;
+  const broto = `<svg viewBox="-6 -8 12 38" width="12" height="38"><path d="M0 0 V30" stroke="#5f9b67" stroke-width="2.5"/><ellipse cx="0" cy="-2" rx="3" ry="5" fill="#7fb486"/></svg>`;
+  let plantas = "";
+  for (let i = 0; i < n; i++) {
+    const x = n === 1 ? 45 : 6 + i * (72 / (n - 1));
+    plantas += `<span class="pl-planta" style="left:${x.toFixed(1)}%;bottom:${8 + (i % 2) * 6}px">${i < abertas ? flor(PL_FLORES[i][0]) : broto}</span>`;
+  }
+  document.getElementById("plPais").innerHTML = `<svg class="pl-morros" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q90 4 190 24 T400 14 V100 H0Z" fill="#a9cf9c"/><path d="M0 62 Q120 38 230 58 T400 50 V100 H0Z" fill="#86bb85"/></svg>
+    <svg class="pl-casa" viewBox="-14 -14 70 30" width="70" height="30" aria-hidden="true"><g fill="#5f9b67"><path d="M-12 16 l6 -18 l6 18z"/><path d="M0 16 l5 -14 l5 14z"/></g><g transform="translate(36,6)"><rect x="-9" y="-2" width="18" height="12" fill="#fff"/><path d="M-11 -2 L0 -11 L11 -2Z" fill="#d85f7f"/><rect x="-2" y="4" width="4" height="6" fill="#d85f7f"/></g></svg>${plantas}`;
+  document.getElementById("plFlores").textContent = usarHab ? `🌸 ${feitosH} de ${hs.length} hábito${hs.length > 1 ? "s" : ""} floresce${feitosH === 1 ? "u" : "ram"}`
+    : ts.length ? `🌸 ${feitosT} de ${ts.length} tarefa${ts.length > 1 ? "s" : ""} feita${feitosT === 1 ? "" : "s"}` : "🌱 Cada hábito feito vira uma flor aqui";
+}
+
+// Linha do dia: compromissos com horário numa linha só
+function desenharLinhaDia(hs, d) {
+  const agora = plAgora();
+  const itens = [
+    ...hs.filter(h => h.horario).map(h => ({ hora: h.horario, txt: h.nome, ok: h.feitos.includes(HOJE) })),
+    ...eventos.filter(e => e.data === HOJE && e.hora).map(e => ({ hora: e.hora, txt: e.titulo, ok: !!e.feito || e.hora < agora })),
+    ...(d.dificil ? [] : lembretesSono(d)).map(l => ({ hora: l.hora, txt: l.txt, ok: !!l.feito })),
+  ].sort((a, b) => a.hora.localeCompare(b.hora));
+  const ini = Math.min(6 * 60, ...itens.map(i => plMin(i.hora))), fim = Math.max(23 * 60, ...itens.map(i => plMin(i.hora)));
+  const pos = h => ((plMin(h) - ini) / (fim - ini) * 100);
+  const pAgora = Math.max(0, Math.min(100, pos(agora)));
+  let html = `<div class="pl-lin"><div class="tr"></div><div class="fe" style="width:${pAgora.toFixed(1)}%"></div>`;
+  const ultimo = { c: -99, b: -99 };
+  itens.forEach((it, i) => {
+    const x = pos(it.hora), lado = i % 2 ? "b" : "c";
+    html += `<div class="pt ${it.ok ? "ok" : ""}" style="left:${x.toFixed(1)}%" title="${it.hora} ${seguro(it.txt)}"></div>`;
+    if (x - ultimo[lado] > 15) { html += `<div class="lb ${lado}" style="left:${Math.min(Math.max(x, 8), 92).toFixed(1)}%">${it.hora} ${seguro(it.txt.length > 18 ? it.txt.slice(0, 17) + "…" : it.txt)}</div>`; ultimo[lado] = x; }
+  });
+  html += `<div class="ag" style="left:${pAgora.toFixed(1)}%" title="agora"></div></div><div class="pl-horas">`;
+  for (let m = Math.ceil(ini / 180) * 180; m <= fim; m += 180) html += `<span style="left:${((m - ini) / (fim - ini) * 100).toFixed(1)}%">${Math.floor(m / 60) % 24}h</span>`;
+  html += "</div>";
+  if (!itens.length) html += '<div class="info" style="margin-top:6px">Coloque horário nos hábitos ou escreva no Planner algo como "dentista às 15h" e aparece aqui.</div>';
+  document.getElementById("plLinha").innerHTML = html;
+  const prox = itens.find(i => !i.ok && i.hora > agora);
+  document.getElementById("plProx").textContent = prox ? `Próximo: ${prox.txt} às ${prox.hora}` : "";
+}
+
+// Hábitos em quadradinhos coloridos (toque pra marcar)
+function desenharHabTiles(hs) {
+  const caixa = document.getElementById("plHabs");
+  const feitos = hs.filter(h => h.feitos.includes(HOJE)).length;
+  document.getElementById("plHabConta").textContent = hs.length ? `${feitos} de ${hs.length} feitos` : "";
+  if (!hs.length) { caixa.innerHTML = '<div class="vazio">Nenhum hábito pra hoje. <button class="mini" onclick="irPara(\'habitos\')">Criar um hábito</button></div>'; return; }
+  caixa.innerHTML = hs.map((h, i) => {
+    const ok = h.feitos.includes(HOJE), seq = sequencia(h);
+    const sub = h.horario || (PERIODOS.find(p => p.id === h.periodo) || {}).titulo || "";
+    return `<button class="pl-hab ${ok ? "ok" : ""}" data-i="${i}" style="background:${PL_CORES[i % PL_CORES.length]}"><span class="ck">${ok ? "✓" : ""}</span>${seq ? `<span class="sq">🔥${seq}</span>` : ""}
+      <span class="n">${seguro(h.icone)} ${seguro(h.nome)}</span><span class="s">${seguro(sub)}</span><span class="fl">${ok ? PL_FLORES[i % PL_FLORES.length][1] : ""}</span></button>`;
+  }).join("");
+  caixa.querySelectorAll(".pl-hab").forEach(b => b.onclick = () => { marcar(hs[Number(b.dataset.i)], HOJE); mudou(); });
+}
+
+// Próximos 7 dias: tarefas e compromissos
+function plQuando(ch, hora) {
+  const dd = diasEntre(HOJE, ch);
+  const nome = dd === 1 ? "amanhã" : deChave(ch).toLocaleDateString("pt-BR", { weekday: "long" }).split("-")[0];
+  return nome + (hora ? " · " + hora : "");
+}
+function desenharProxDias() {
+  const lim = chaveDoDia(somarDias(hoje, 7));
+  const itens = [...tarefas.filter(t => !t.feitaEm && t.data > HOJE && t.data <= lim).map(t => ({ ch: t.data, hora: "", txt: t.texto, cor: "#f2a25c" })),
+    ...eventos.filter(e => e.data > HOJE && e.data <= lim).map(e => ({ ch: e.data, hora: e.hora || "", txt: e.titulo, cor: "var(--cor)" }))]
+    .sort((a, b) => (a.ch + (a.hora || "99")).localeCompare(b.ch + (b.hora || "99"))).slice(0, 6);
+  document.getElementById("plProxDias").innerHTML = itens.length ? itens.map(i => `<div class="pl-pd"><i style="background:${i.cor}"></i><div><div>${seguro(i.txt)}</div><small>${plQuando(i.ch, i.hora)}</small></div></div>`).join("")
+    : '<div class="vazio">Nada marcado pros próximos 7 dias. Use o Planner pra organizar a semana.</div>';
+}
+
+// Mês em cores: quanto mais feito no dia, mais forte a cor
+function pctDiaGeral(ch) {
+  const data = deChave(ch), hs = doDia(data), ts = tarefas.filter(t => t.data === ch || t.feitaEm === ch);
+  const tot = hs.length + ts.length;
+  return tot ? (hs.filter(h => h.feitos.includes(ch)).length + ts.filter(t => t.feitaEm).length) / tot * 100 : 0;
+}
+function desenharMesCores() {
+  const a = hoje.getFullYear(), m = hoje.getMonth(), n = new Date(a, m + 1, 0).getDate(), ini = new Date(a, m, 1).getDay();
+  const nomeMes = hoje.toLocaleDateString("pt-BR", { month: "long" });
+  document.getElementById("plMesTit").textContent = nomeMes[0].toUpperCase() + nomeMes.slice(1) + " em cores";
+  let bons = 0, cel = DIAS_LETRA.map(l => `<b>${l}</b>`).join("") + "<i class='vz'></i>".repeat(ini);
+  for (let dd = 1; dd <= n; dd++) {
+    const ch = `${a}-${String(m + 1).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+    const p = ch > HOJE ? -1 : pctDiaGeral(ch), lv = p < 0 ? "fut" : p === 0 ? "" : p < 34 ? "l1" : p < 67 ? "l2" : "l3";
+    if (p >= 67) bons++;
+    cel += `<i class="${lv}${ch === HOJE ? " hj" : ""}" title="${p >= 0 ? Math.round(p) + "% feito" : ""}">${dd}</i>`;
+  }
+  document.getElementById("plMesCores").innerHTML = `<div class="pl-px">${cel}</div><div class="pl-leg">menos <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i> mais</div>`;
+  document.getElementById("plMesConta").textContent = bons ? `${bons} dia${bons > 1 ? "s" : ""} forte${bons > 1 ? "s" : ""}` : "";
+}
+
+// Nota do dia (guarda sozinha enquanto escreve)
+let plNotaTempo = null;
+function ligarNota(el, ch) {
+  const d = dia(ch);
+  if (document.activeElement !== el) el.value = d.nota || "";
+  el.oninput = () => { d.nota = el.value; clearTimeout(plNotaTempo); plNotaTempo = setTimeout(() => { salvarTudo(); if (typeof agendarSubida === "function") agendarSubida(); }, 600); };
+}
+function desenharNotaDia() { ligarNota(document.getElementById("plNota"), HOJE); }
+
+/* ---------- Página Planner ---------- */
+let plVista = "semana", plRef = HOJE;
+function plSemana(ch) { const d = deChave(ch); return [...Array(7)].map((_, i) => chaveDoDia(somarDias(d, i - d.getDay()))); }
+function plItens(ch) {
+  const agora = plAgora();
+  return [...eventos.filter(e => e.data === ch).map(e => ({ k: "ev", x: e, hora: e.hora || "", txt: e.titulo, ico: "", ok: !!e.feito })),
+    ...tarefas.filter(t => t.data === ch).map(t => ({ k: "t", x: t, hora: "", txt: t.texto, ico: t.icone || "", ok: !!t.feitaEm }))]
+    .sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99") || a.ok - b.ok);
+}
+function plItemHTML(it, comHora = true) {
+  return `<div class="pl-it ${it.ok ? "ok" : ""}" draggable="true" data-k="${it.k}" data-id="${it.x.id}">
+    <button class="pl-ck" title="Marcar como feito">${it.ok ? "✓" : ""}</button>${comHora && it.hora ? `<span class="h">${it.hora}</span>` : ""}
+    <span class="t">${it.ico ? seguro(it.ico) + " " : ""}${seguro(it.txt)}</span><button class="pl-x" title="Apagar">✕</button></div>`;
+}
+const PL_HORA = /(?:^|\s)(?:[àa]s?\s+)?(\d{1,2})(?::(\d{2})|h(\d{2})?)(?:s|oras)?(?=\s|$|[,.])/i;
+function plAdicionar(texto, ch) {
+  texto = texto.trim(); if (!texto) return false;
+  const m = texto.match(PL_HORA);
+  if (m && Number(m[1]) < 24) {
+    const hora = String(m[1]).padStart(2, "0") + ":" + (m[2] || m[3] || "00");
+    const titulo = texto.replace(m[0], " ").replace(/\s+/g, " ").trim() || texto;
+    eventos.push({ id: Date.now() + Math.random(), data: ch, hora, titulo });
+  } else novaTarefa(texto, ch);
+  mudou(); return true;
+}
+function plAcharItem(k, id) {
+  if (k === "t") return tarefas.find(t => String(t.id) === id);
+  if (k === "ev") return eventos.find(e => String(e.id) === id);
+  return (config.caixa || []).find(c => String(c.id) === id);
+}
+function plMover(k, id, para) {
+  const x = plAcharItem(k, id); if (!x) return;
+  if (para === "caixa") {
+    if (k === "cx") return;
+    config.caixa = config.caixa || [];
+    config.caixa.push({ id: Date.now() + Math.random(), texto: k === "t" ? x.texto : x.titulo });
+    if (k === "t") tarefas = tarefas.filter(t => t !== x); else eventos = eventos.filter(e => e !== x);
+  } else if (k === "cx") { novaTarefa(x.texto, para); config.caixa = config.caixa.filter(c => c !== x); }
+  else x.data = para;
+  mudou();
+}
+function plLigar(corpo) {
+  corpo.querySelectorAll(".pl-it").forEach(el => {
+    const k = el.dataset.k, id = el.dataset.id;
+    el.querySelector(".pl-ck").onclick = () => {
+      const x = plAcharItem(k, id); if (!x) return;
+      if (k === "t") x.feitaEm = x.feitaEm ? null : HOJE;
+      else if (k === "ev") x.feito = !x.feito;
+      else { config.caixa = config.caixa.filter(c => c !== x); avisar("Feito ✓"); }
+      mudou();
+    };
+    el.querySelector(".pl-x").onclick = () => {
+      if (k === "t") tarefas = tarefas.filter(t => String(t.id) !== id);
+      else if (k === "ev") eventos = eventos.filter(e => String(e.id) !== id);
+      else config.caixa = config.caixa.filter(c => String(c.id) !== id);
+      mudou(); avisar("Apagado");
+    };
+    el.ondragstart = ev => { ev.dataTransfer.setData("text/plain", k + "|" + id); el.classList.add("arrastando"); };
+    el.ondragend = () => el.classList.remove("arrastando");
+  });
+  corpo.querySelectorAll("[data-solta]").forEach(z => {
+    z.ondragover = ev => { ev.preventDefault(); z.classList.add("solta-on"); };
+    z.ondragleave = () => z.classList.remove("solta-on");
+    z.ondrop = ev => { ev.preventDefault(); z.classList.remove("solta-on"); const [k, id] = ev.dataTransfer.getData("text/plain").split("|"); if (k) plMover(k, id, z.dataset.solta); };
+  });
+  corpo.querySelectorAll(".pl-add").forEach(f => f.onsubmit = ev => {
+    ev.preventDefault(); const i = f.querySelector("input"), v = i.value;
+    if (f.dataset.d === "caixa") { if (!v.trim()) return; config.caixa = config.caixa || []; config.caixa.push({ id: Date.now() + Math.random(), texto: v.trim() }); mudou(); }
+    else plAdicionar(v, f.dataset.d);
+    setTimeout(() => { const n = document.querySelector(`#plCorpo .pl-add[data-d="${f.dataset.d}"] input`); if (n) n.focus(); }, 30);
+  });
+  corpo.querySelectorAll("[data-para]").forEach(b => b.onclick = () => plMover("cx", b.dataset.id, b.dataset.para));
+}
+function plCaixaHTML() {
+  const cx = config.caixa || [], amanha = chaveDoDia(somarDias(hoje, 1));
+  return `<div class="pl-dia pl-caixa" data-solta="caixa"><div class="dh"><b class="cx">📥 Sem data</b><em>${matchMedia("(pointer:fine)").matches ? "arraste pra um dia" : "ainda sem dia"}</em></div>
+    ${cx.map(c => `<div class="pl-it" draggable="true" data-k="cx" data-id="${c.id}"><button class="pl-ck" title="Feito"></button><span class="t">${seguro(c.texto)}</span>
+      <span class="pl-para"><button data-para="${HOJE}" data-id="${c.id}">Hoje</button><button data-para="${amanha}" data-id="${c.id}">Amanhã</button></span><button class="pl-x" title="Apagar">✕</button></div>`).join("")}
+    <form class="pl-add" data-d="caixa" autocomplete="off"><input placeholder="+ guardar uma ideia sem dia" enterkeyhint="done"></form></div>`;
+}
+function desenharPlanner() {
+  const corpo = document.getElementById("plCorpo"); if (!corpo) return;
+  document.querySelectorAll("#planner .pl-seg button").forEach(b => b.classList.toggle("on", b.dataset.v === plVista));
+  const tit = document.getElementById("plTitulo");
+  if (plVista === "semana") {
+    const sem = plSemana(plRef), a = deChave(sem[0]), b = deChave(sem[6]);
+    tit.textContent = a.getMonth() === b.getMonth() ? `${a.getDate()} – ${b.getDate()} de ${b.toLocaleDateString("pt-BR", { month: "long" })}`
+      : `${a.getDate()} ${a.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")} – ${b.getDate()} ${b.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}`;
+    corpo.innerHTML = `<div class="pl-sem">${sem.map((ch, i) => {
+      const dt = deChave(ch), its = plItens(ch);
+      return `<div class="pl-dia ${ch === HOJE ? "hj" : ""} ${ch < HOJE ? "passou" : ""}" data-solta="${ch}" style="background:${PL_CORES[dt.getDay()]}">
+        <div class="dh"><b>${dt.getDate()}</b><span>${NOMES_DIAS[dt.getDay()].slice(0, 3)}</span>${ch === HOJE ? "<em>HOJE</em>" : ""}</div>
+        ${its.map(it => plItemHTML(it)).join("")}
+        <form class="pl-add" data-d="${ch}" autocomplete="off"><input placeholder="+ adicionar" enterkeyhint="done" aria-label="Adicionar no dia ${dt.getDate()}"></form></div>`;
+    }).join("")}${plCaixaHTML()}</div><div class="info" style="margin-top:10px">Dica: escreva com horário (ex.: "dentista às 15h") e ele entra na hora certa.</div>`;
+  } else {
+    const dt = deChave(plRef), its = plItens(plRef), habs = doDia(dt).filter(h => h.horario);
+    const nome = dt.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+    tit.textContent = nome[0].toUpperCase() + nome.slice(1);
+    const comHora = [...its.filter(i => i.hora), ...habs.map(h => ({ k: "h", x: h, hora: h.horario, txt: h.nome, ico: h.icone, ok: h.feitos.includes(plRef) }))];
+    let linhas = "";
+    const hIni = Math.min(6, ...comHora.map(i => Number(i.hora.slice(0, 2)))), hFim = Math.max(22, ...comHora.map(i => Number(i.hora.slice(0, 2))));
+    for (let h = hIni; h <= hFim; h++) {
+      const daHora = comHora.filter(i => Number(i.hora.slice(0, 2)) === h).sort((a, b) => a.hora.localeCompare(b.hora));
+      linhas += `<div class="pl-hr"><span>${h}h</span><div>${daHora.map((it, j) => it.k === "h"
+        ? `<div class="pl-bloco hab ${it.ok ? "ok" : ""}"><b>${it.hora}</b> ${seguro(it.ico)} ${seguro(it.txt)} <small>hábito</small></div>`
+        : `<div class="pl-bloco" style="background:${PL_CORES[(h + j) % PL_CORES.length]}">${plItemHTML(it)}</div>`).join("")}</div></div>`;
+    }
+    const sem = its.filter(i => !i.hora);
+    corpo.innerHTML = `<div class="pl-diav"><div class="cartao"><h3><span>Horários</span><span class="info">${comHora.length} marcado${comHora.length === 1 ? "" : "s"}</span></h3><div class="pl-hrs">${linhas}</div></div>
+      <div class="pl-col"><div class="cartao" data-solta="${plRef}"><h3><span>Tarefas</span><span class="info">${sem.filter(i => i.ok).length}/${sem.length}</span></h3>${sem.map(it => plItemHTML(it)).join("") || '<div class="info" style="margin-bottom:8px">Nada solto nesse dia.</div>'}
+        <form class="pl-add" data-d="${plRef}" autocomplete="off"><input placeholder="+ tarefa (ou &quot;reunião às 10h&quot;)" enterkeyhint="done"></form></div>
+      <div class="cartao"><h3><span>Nota do dia</span></h3><textarea class="pl-nota" id="plNotaDia" rows="5" placeholder="Pensamentos, lembretes, pequenas vitórias…"></textarea></div></div></div>`;
+    ligarNota(document.getElementById("plNotaDia"), plRef);
+  }
+  plLigar(corpo);
+}
+document.querySelectorAll(".pl-seg button").forEach(b => b.onclick = () => {
+  if (b.dataset.v === "mes") { irPara("calendario"); return; }
+  plVista = b.dataset.v; irPara("planner");
+});
+document.getElementById("plAnt").onclick = () => { plRef = chaveDoDia(somarDias(deChave(plRef), plVista === "dia" ? -1 : -7)); desenharPlanner(); };
+document.getElementById("plSeg").onclick = () => { plRef = chaveDoDia(somarDias(deChave(plRef), plVista === "dia" ? 1 : 7)); desenharPlanner(); };
+document.getElementById("plHoje").onclick = () => { plRef = HOJE; desenharPlanner(); };
+
+// Menu "Mais" (no PC abre uma listinha) e "Adicionar tarefa"
+document.getElementById("navMaisBt").onclick = ev => {
+  ev.stopPropagation();
+  const bt = document.getElementById("navMaisBt"), caixa = document.getElementById("navMais");
+  caixa.style.left = Math.max(8, bt.offsetLeft) + "px";
+  menu.classList.toggle("mais-on");
+};
+document.addEventListener("click", ev => { if (!ev.target.closest("#navMais")) menu.classList.remove("mais-on"); });
+document.getElementById("navAdd").onclick = () => {
+  irPara("hoje");
+  setTimeout(() => { const i = document.getElementById("escTexto"); if (i) { i.scrollIntoView({ behavior: "smooth", block: "center" }); i.focus({ preventScroll: true }); } }, 60);
+};
+
+/* ================================================================
    MENU, TEMA E INÍCIO
    ================================================================ */
 function irPara(id) {
+  const navId = id === "calendario" ? "planner" : id;
   document.querySelectorAll(".pagina").forEach(p => p.classList.toggle("ativa", p.id === id));
-  document.querySelectorAll("nav [data-pagina]").forEach(b => b.classList.toggle("ativo", b.dataset.pagina === id));
+  document.querySelectorAll("nav [data-pagina]").forEach(b => b.classList.toggle("ativo", b.dataset.pagina === navId));
+  const maisAtivo = !!document.querySelector("#navMais [data-pagina].ativo");
+  document.getElementById("navMaisBt").classList.toggle("ativo", maisAtivo);
+  menu.classList.remove("mais-on");
   window.scrollTo(0, 0);
   moverIndicador(); animarEntrada(id); pedirMosaico();
-  const bt = document.querySelector(`nav [data-pagina="${id}"] span`);
+  const bt = document.querySelector(`nav [data-pagina="${navId}"] span`);
   if (bt) document.getElementById("paginaMovel").textContent = bt.textContent;
-  document.querySelectorAll("[data-rapido]").forEach(b => b.classList.toggle("ativo", b.dataset.rapido === id));
+  document.querySelectorAll("[data-rapido]").forEach(b => b.classList.toggle("ativo", b.dataset.rapido === navId));
+  if (id === "planner") desenharPlanner();
 }
 document.querySelectorAll("nav [data-pagina]").forEach(b => b.onclick = () => irPara(b.dataset.pagina));
 
@@ -4088,15 +4527,31 @@ function onbGrupos() {
   if (onbE.proprios.length) g.push(["Do meu jeito", onbE.proprios]);
   return g;
 }
+// Passo 5 ("Deixe com a sua cara"): cores e quadros da tela Hoje que a pessoa escolhe
+const ONB_CORES = { claras: ["papel", "papelazul", "algodao", "matcha", "outono", "ceu", "cafe", "creme"], escuras: ["noite", "safira", "rose", "lavanda"],
+  nomes: { papel: "Rosa", papelazul: "Azul", algodao: "Lilás", ceu: "Céu", cafe: "Café" } };
+function onbCartoes() {
+  const l = [["agua", "💧", "Água"], ["sono", "😴", "Sono"], ["suplHoje", "💊", "Vitaminas"], ["leitura", "📖", "Leitura"], ["pensamento", "✨", "Frase do dia"],
+    ["missao", "🎯", "Meta de hoje"], ["mente", "🌤️", "Como estou"], ["amo", "💛", "Quem eu amo"], ["checkin", "✍️", "Conte seu dia"], ["semHoje", "⏱️", "Dias sem…"], ["tarefas", "🔔", "Lembretes"]];
+  if (onbE && onbE.perfil === "ela") l.splice(4, 0, ["perfil", "🌸", "Meu ciclo"]);
+  if (onbE && onbE.perfil === "ele") l.splice(4, 0, ["perfil", "💪", "Meu treino"]);
+  return l;
+}
+function onbPrepararCara() {
+  const e = onbE;
+  e.tema = e.perfil === "ele" ? "papelazul" : e.perfil === "ela" ? "papel" : (TEMAS.some(t => t.id === config.tema) ? config.tema : "papel");
+  e.mostrar = onbCartoes().map(x => x[0]).filter(id => !(config.ocultos || []).includes(id) || id === "perfil");
+}
 function onbEscolhidos() { return Object.values(onbE.sel); }
 function onbDesenhar() {
   const e = onbE, c = document.getElementById("onbC");
   // mesma tela: guarda onde a pessoa estava rolando (não volta pro topo a cada toque)
   const antes = c.querySelector(".onb-corpo"), pos = antes && onbUltimoPasso === e.passo ? antes.scrollTop : 0;
   c.className = "onb-c " + (e.perfil || "");
-  const pts = [1, 2, 3, 4, 5].map(n => `<i class="${n <= e.passo ? "on" : ""}"></i>`).join("");
-  const topo = `<div class="onb-top">${e.passo > 1 && e.passo < 5 ? '<button class="onb-volta" data-onb="voltar" aria-label="Voltar">‹</button>' : ""}<div class="onb-pts">${pts}</div></div>
-    <div class="onb-k">Passo ${e.passo} de 5</div>`;
+  const tOnb = e.tema && TEMAS.find(t => t.id === e.tema); c.style.setProperty("--onb", tOnb ? tOnb.v.cor : ""); if (!tOnb) c.style.removeProperty("--onb");
+  const pts = [1, 2, 3, 4, 5, 6].map(n => `<i class="${n <= e.passo ? "on" : ""}"></i>`).join("");
+  const topo = `<div class="onb-top">${e.passo > 1 && e.passo < 6 ? '<button class="onb-volta" data-onb="voltar" aria-label="Voltar">‹</button>' : ""}<div class="onb-pts">${pts}</div></div>
+    <div class="onb-k">Passo ${e.passo} de 6</div>`;
   const dd = (lista, chave) => `<div class="onb-dd">${DIAS_LETRA.map((l, i) => `<button type="button" class="${lista.includes(i) ? "on" : ""}" data-dia="${i}" data-chave="${chave}" aria-label="${NOMES_DIAS[i]}">${l}</button>`).join("")}</div>`;
   let corpo = "", bt = "", extra = "";
   if (e.passo === 1) {
@@ -4134,6 +4589,26 @@ function onbDesenhar() {
     bt = `<button class="onb-bt" data-onb="ir">Montar minha rotina</button>`;
   }
   if (e.passo === 5) {
+    const t = TEMAS.find(x => x.id === e.tema) || TEMAS[0];
+    const bolinha = x => `<button type="button" class="onb-cor ${x.id === e.tema ? "on" : ""}" data-tema="${x.id}" aria-label="${x.nome}"><i style="background:${x.v.fundoimg};background-color:${x.v.fundo}"><b style="background:${x.v.cor}"></b></i><span>${ONB_CORES.nomes[x.id] || x.nome}</span></button>`;
+    const claros = ONB_CORES.claras.map(id => TEMAS.find(x => x.id === id)).filter(Boolean), escuros = ONB_CORES.escuras.map(id => TEMAS.find(x => x.id === id)).filter(Boolean);
+    const cards = onbCartoes(), vis = cards.filter(([id]) => e.mostrar.includes(id));
+    const cartao = t.escuro ? "rgba(255,255,255,.08)" : t.v.cartao;
+    corpo = `<h2>Deixe com a sua cara</h2><p>Escolha a cor e o que aparece na sua tela. Dá pra mudar quando quiser.</p>
+      <div class="onb-prev" style="background:${t.v.fundoimg};background-color:${t.v.fundo};color:${t.v.texto}">
+        <div class="pv-ola">Bom dia${e.nome ? ", " + seguro(e.nome) : ""}!</div>
+        <div class="pv-cab" style="background:${cartao};border-color:${t.v.borda}"><span class="pv-ring" style="--c:${t.v.cor};--c2:${t.v["cor-clara"]}"></span><div><b>3 de 5</b><small style="color:${t.v.suave}">feitos hoje</small></div><span class="pv-bt" style="background:${t.v.destaque};color:${t.v["sobre-destaque"]}">+ Tarefa</span></div>
+        <div class="pv-mini">${vis.slice(0, 6).map(([, ic, nm]) => `<span style="background:${cartao};border-color:${t.v.borda}">${ic}<small>${nm}</small></span>`).join("") || `<em style="color:${t.v.suave}">Só a sua rotina, sem quadros extras</em>`}</div>
+      </div>
+      <div class="onb-lbl">Cor do app</div>
+      <div class="onb-cores">${claros.map(bolinha).join("")}</div>
+      <div class="onb-lbl" style="margin-top:10px">🌙 Escuras</div>
+      <div class="onb-cores">${escuros.map(bolinha).join("")}</div>
+      <div class="onb-lbl">O que aparece na tela Hoje <span class="onb-tag">${vis.length} ligado${vis.length === 1 ? "" : "s"}</span></div>
+      <div class="onb-grid">${cards.map(([id, ic, nm]) => `<button type="button" class="onb-it ${e.mostrar.includes(id) ? "on" : ""}" data-mostrar="${id}"><span class="e">${ic}</span>${nm}</button>`).join("")}</div>`;
+    bt = `<button class="onb-bt" data-onb="ir">Pronto, ficou do meu jeito</button>`;
+  }
+  if (e.passo === 6) {
     const dw = hoje.getDay(), nomeDia = hoje.toLocaleDateString("pt-BR", { weekday: "long" });
     const doDiaE = onbEscolhidos().filter(i => i.dias.includes(dw)).sort((a, b) => ["manha", "tarde", "noite"].indexOf(a.periodo) - ["manha", "tarde", "noite"].indexOf(b.periodo));
     const trabalha = !e.folgas.includes(dw) && e.tipos.some(t => ["Trabalho fora", "Home office", "Estudo"].includes(t));
@@ -4186,11 +4661,14 @@ function onbLigar(c) {
     onbDesenhar();
     const corpo = c.querySelector(".onb-corpo"); corpo.scrollTop = corpo.scrollHeight;
   };
+  c.querySelectorAll("[data-tema]").forEach(b => b.onclick = () => { e.tema = b.dataset.tema; onbDesenhar(); });
+  c.querySelectorAll("[data-mostrar]").forEach(b => b.onclick = () => { const id = b.dataset.mostrar; e.mostrar = e.mostrar.includes(id) ? e.mostrar.filter(x => x !== id) : [...e.mostrar, id]; onbDesenhar(); });
   c.querySelectorAll("[data-onb]").forEach(b => b.onclick = () => {
     const a = b.dataset.onb;
     if (a === "voltar") e.passo--;
-    if (a === "ir") { if (e.passo === 1 && e.perfil !== "livre") { config.tema = e.perfil === "ele" ? "papelazul" : "papel"; aplicarTema(); } e.passo++; }
+    if (a === "ir") { if (e.passo === 1 && e.perfil !== "livre") { config.tema = e.perfil === "ele" ? "papelazul" : "papel"; aplicarTema(); } if (e.passo === 1) e.tema = null; e.passo++; if (e.passo === 5 && !e.tema) onbPrepararCara(); }
     if (a === "pular") { e.sel = {}; e.passo = 5; }
+    if (e.passo === 5 && !e.tema) onbPrepararCara();
     if (a === "fim") return onbConcluir();
     onbDesenhar();
   });
@@ -4206,6 +4684,9 @@ function onbConcluir() {
   });
   document.getElementById("onboarding").hidden = true;
   escolherPerfil(e.perfil || "livre");
+  if (e.tema) { config.tema = e.tema; aplicarTema(); }
+  if (e.mostrar) { const ids = onbCartoes().map(x => x[0]); config.ocultos = [...config.ocultos.filter(x => !ids.includes(x)), ...ids.filter(x => !e.mostrar.includes(x))]; }
+  mudou();
   onbE = null;
 }
 function desenharPerfilHoje() {
@@ -4808,7 +5289,7 @@ document.querySelectorAll(".devGrat").forEach((el, i) => el.addEventListener("in
 document.getElementById("devFeito").onclick = () => { const d = devHoje(); d.feito = !d.feito; if (d.feito) avisar("Devocional feito 🙏"); mudou(); };
 
 function desenharTudo() {
-  desenharHoje(); desenharChipsCheckin(); desenharAtraso(); desenharAmo(); desenharPerfilHoje(); desenharSemana(); desenharCalendario(); desenharHabitos();
+  desenharHoje(); desenharChipsCheckin(); desenharAtraso(); desenharAmo(); desenharPerfilHoje(); desenharSemana(); desenharCalendario(); desenharPlanner(); desenharHabitos();
   desenharMetas(); desenharEstudos(); desenharDevocional(); desenharVisao(); desenharFinancas(); desenharListas();
   desenharBemEstar(); desenharPersonalizar(); verificarMedalhasNovas();
   colocarIcones();
